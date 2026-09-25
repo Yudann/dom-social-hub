@@ -12,23 +12,28 @@ function formatDate(dateString: string) {
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Asia/Jakarta",
   });
 }
 
 function toDateKey(date: string | Date) {
   const d = typeof date === "string" ? new Date(date) : date;
 
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-
-  return `${y}-${m}-${day}`;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
 }
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700",
+
   processing: "bg-blue-100 text-blue-700",
+
   completed: "bg-emerald-100 text-emerald-700",
+
   cancelled: "bg-red-100 text-red-700",
 };
 
@@ -36,8 +41,14 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={`
-        inline-flex items-center rounded-full px-2.5 py-1
-        text-xs font-medium capitalize
+        inline-flex
+        items-center
+        rounded-full
+        px-2.5
+        py-1
+        text-xs
+        font-medium
+        capitalize
         ${STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-700"}
       `}
     >
@@ -63,9 +74,7 @@ export default async function DashboardPage({
   );
 
   const filteredOrders = (() => {
-    if (!from) {
-      return orders;
-    }
+    if (!from) return orders;
 
     const start = from;
     const end = to ?? from;
@@ -77,13 +86,13 @@ export default async function DashboardPage({
     });
   })();
 
-  // revenue berdasarkan transaksi selesai
   const filteredRevenue = filteredOrders.reduce(
     (sum: number, o: any) =>
       sum +
       (o.status === "completed" || o.payment_status === "paid"
-        ? (o.total_amount ?? 0)
+        ? Number(o.total_amount ?? 0)
         : 0),
+
     0,
   );
 
@@ -92,7 +101,7 @@ export default async function DashboardPage({
   const displayedOrders = isFiltering ? filteredOrders : orders.slice(0, 8);
 
   /*
-    Chart 7 hari terakhir
+    CHART 7 HARI
   */
 
   const days = Array.from({
@@ -100,7 +109,7 @@ export default async function DashboardPage({
   }).map((_, i) => {
     const d = new Date();
 
-    d.setHours(0, 0, 0, 0);
+    d.setHours(12, 0, 0, 0);
 
     d.setDate(d.getDate() - (6 - i));
 
@@ -108,23 +117,21 @@ export default async function DashboardPage({
   });
 
   const salesByDay = days.map((day) => {
-    const dayStr = toDateKey(day);
+    const key = toDateKey(day);
 
     const total = orders
-      .filter((o: any) => toDateKey(o.created_at) === dayStr)
+      .filter((order: any) => toDateKey(order.created_at) === key)
       .reduce(
-        (sum: number, o: any) =>
-          sum +
-          (o.status === "completed" || o.payment_status === "paid"
-            ? (o.total_amount ?? 0)
-            : 0),
+        (sum: number, order: any) => sum + Number(order.total_amount ?? 0),
+
         0,
       );
 
     return {
-      label: day.toLocaleDateString("id-ID", {
+      label: new Intl.DateTimeFormat("id-ID", {
         weekday: "short",
-      }),
+        timeZone: "Asia/Jakarta",
+      }).format(day),
 
       total,
     };
@@ -133,128 +140,156 @@ export default async function DashboardPage({
   const maxSale = Math.max(...salesByDay.map((d) => d.total), 1);
 
   return (
-    <main className="space-y-6 p-4 sm:p-6">
-      {/* Header */}
-
+    <main
+      className="
+        space-y-6
+        p-4
+        sm:p-6
+      "
+    >
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Dashboard</h1>
+        <h1
+          className="
+            text-2xl
+            font-bold
+            sm:text-3xl
+          "
+        >
+          Dashboard
+        </h1>
 
-        <p className="text-sm text-muted-foreground">
+        <p
+          className="
+            text-sm
+            text-muted-foreground
+          "
+        >
           Ringkasan transaksi dan aktivitas restoran
         </p>
       </div>
 
-      {/* Stats */}
+      <div
+        className="
+          grid
+          grid-cols-2
+          gap-3
+          lg:grid-cols-4
+        "
+      >
+        <StatCard title="Total Produk" value={stats.totalProducts} />
+
+        <StatCard title="Total Order" value={stats.totalOrders} />
+
+        <StatCard title="Order Pending" value={stats.pendingOrders} />
+
+        <StatCard title="Revenue" value={formatRupiah(stats.revenue)} />
+      </div>
 
       <div
         className="
-        grid grid-cols-2 gap-3
-        sm:gap-4
-        lg:grid-cols-4
+          grid
+          gap-4
+          lg:grid-cols-2
         "
       >
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground">Total Produk</p>
-
-          <p className="mt-1 text-2xl font-bold">{stats.totalProducts}</p>
-        </div>
-
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground">Total Order</p>
-
-          <p className="mt-1 text-2xl font-bold">{stats.totalOrders}</p>
-        </div>
-
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground">Order Pending</p>
-
-          <p className="mt-1 text-2xl font-bold text-amber-600">
-            {stats.pendingOrders}
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground">Revenue</p>
-
-          <p className="mt-1 text-2xl font-bold text-emerald-600">
-            {formatRupiah(stats.revenue)}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Chart */}
-
         <div
           className="
-          rounded-2xl bg-white
-          p-5 shadow-sm
-        "
+            rounded-2xl
+            bg-white
+            p-5
+            shadow-sm
+          "
         >
-          <h2 className="mb-5 font-semibold">Penjualan 7 Hari Terakhir</h2>
+          <h2
+            className="
+              mb-6
+              font-semibold
+            "
+          >
+            Penjualan 7 Hari Terakhir
+          </h2>
 
           <div
             className="
-            flex
-            h-56
-            items-end
-            gap-3
-          "
+              flex
+              h-64
+              items-end
+              gap-3
+            "
           >
             {salesByDay.map((day, i) => (
               <div
                 key={i}
                 className="
-                    flex
-                    flex-1
-                    flex-col
-                    items-center
-                    gap-2
+                      group
+                      flex-1
+                      flex
+                      flex-col
+                      items-center
+                      gap-2
                     "
               >
                 <span
                   className="
-                      text-[10px]
-                      text-muted-foreground
-                    "
+                        text-[10px]
+                        text-muted-foreground
+                      "
                 >
                   {formatRupiah(day.total)}
                 </span>
 
                 <div
                   className="
-                      flex
-                      h-full
-                      w-full
-                      items-end
-                    "
+    relative
+    flex
+    h-52
+    w-full
+    items-end
+    rounded-xl
+    bg-neutral-100
+    overflow-hidden
+  "
                 >
                   <div
                     className="
-                        w-full
-                        rounded-t-lg
-                        bg-black
-                        "
+      absolute
+      bottom-0
+      w-full
+      rounded-xl
+      bg-gradient-to-t
+      from-black
+      to-neutral-500
+      transition-all
+      duration-700
+    "
                     style={{
-                      height: `${Math.max((day.total / maxSale) * 100, 5)}%`,
+                      height: `${
+                        day.total === 0
+                          ? 5
+                          : Math.max((day.total / maxSale) * 100, 10)
+                      }%`,
                     }}
                   />
                 </div>
 
-                <span className="text-xs">{day.label}</span>
+                <span
+                  className="
+                        text-xs
+                      "
+                >
+                  {day.label}
+                </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Calendar */}
-
         <div
           className="
-          flex
-          justify-end
-          items-start
-        "
+            flex
+            items-start
+            justify-end
+          "
         >
           <TransactionCalendarDialog
             transactionDates={transactionDates}
@@ -267,57 +302,90 @@ export default async function DashboardPage({
       {isFiltering && (
         <div
           className="
-          rounded-3xl
-          bg-black
-          p-5
-          text-white
-          "
+              rounded-3xl
+              bg-black
+              p-5
+              text-white
+            "
         >
-          <p className="text-sm opacity-70">Revenue Periode Ini</p>
+          <p
+            className="
+                text-sm
+                opacity-70
+              "
+          >
+            Revenue Periode Ini
+          </p>
 
-          <p className="text-2xl font-bold">{formatRupiah(filteredRevenue)}</p>
+          <p
+            className="
+                text-2xl
+                font-bold
+              "
+          >
+            {formatRupiah(filteredRevenue)}
+          </p>
 
-          <p className="mt-1 text-sm opacity-70">
+          <p
+            className="
+                text-sm
+                opacity-70
+              "
+          >
             {filteredOrders.length} transaksi ditemukan
           </p>
         </div>
       )}
 
-      {/* Orders */}
-
       <div
         className="
-      rounded-2xl
-      bg-white
-      p-5
-      shadow-sm
-      "
+          rounded-2xl
+          bg-white
+          p-5
+          shadow-sm
+        "
       >
-        <h2 className="mb-4 font-semibold">
+        <h2
+          className="
+            mb-4
+            font-semibold
+          "
+        >
           {isFiltering ? "Transaksi Sesuai Filter" : "Order Terbaru"}
         </h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground">
-                <th className="pb-3 text-left">Order</th>
-
-                <th className="pb-3 text-left">Customer</th>
-
-                <th className="pb-3 text-left">Status</th>
-
-                <th className="pb-3 text-right">Total</th>
-              </tr>
-            </thead>
-
+        <div
+          className="
+            overflow-x-auto
+          "
+        >
+          <table
+            className="
+              w-full
+              text-sm
+            "
+          >
             <tbody>
               {displayedOrders.map((order: any) => (
-                <tr key={order.id} className="border-b last:border-0">
-                  <td className="py-3">
-                    <p className="font-medium">{order.order_number}</p>
+                <tr
+                  key={order.id}
+                  className="
+                        border-b
+                      "
+                >
+                  <td
+                    className="
+                          py-3
+                        "
+                  >
+                    {order.order_number}
 
-                    <p className="text-xs text-muted-foreground">
+                    <p
+                      className="
+                            text-xs
+                            text-muted-foreground
+                          "
+                    >
                       {formatDate(order.created_at)}
                     </p>
                   </td>
@@ -330,10 +398,9 @@ export default async function DashboardPage({
 
                   <td
                     className="
-                      py-3
-                      text-right
-                      font-semibold
-                      "
+                          text-right
+                          font-semibold
+                        "
                   >
                     {formatRupiah(order.total_amount ?? 0)}
                   </td>
@@ -344,5 +411,37 @@ export default async function DashboardPage({
         </div>
       </div>
     </main>
+  );
+}
+
+function StatCard({ title, value }: { title: string; value: string | number }) {
+  return (
+    <div
+      className="
+        rounded-2xl
+        bg-white
+        p-4
+        shadow-sm
+      "
+    >
+      <p
+        className="
+          text-xs
+          text-muted-foreground
+        "
+      >
+        {title}
+      </p>
+
+      <p
+        className="
+          mt-1
+          text-2xl
+          font-bold
+        "
+      >
+        {value}
+      </p>
+    </div>
   );
 }
