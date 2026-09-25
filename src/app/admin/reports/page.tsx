@@ -1,0 +1,1 @@
+export default function Page(){return <div className="rounded-2xl border p-6">Revenue Summary<br/>Transaction Summary<br/>Product Sales Summary</div>}
