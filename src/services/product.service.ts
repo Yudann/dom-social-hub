@@ -5,9 +5,9 @@ import {
   UpdateProductPayload,
 } from "@/types/product";
 
-function calculateStockStatus(stock: number) {
-  if (stock === 0) return "out_of_stock";
-  if (stock <= 10) return "low_stock";
+function calculateStockStatus(stock:number){
+  if(stock===0) return "out_of_stock";
+  if(stock<=10) return "low_stock";
   return "available";
 }
 
@@ -22,6 +22,7 @@ export async function getProducts() {
         slug
       )
     `)
+    .neq("status", "inactive")
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
@@ -105,7 +106,9 @@ export async function updateProductService(
 export async function deleteProductService(id: string) {
   const { error } = await supabase
     .from("products")
-    .delete()
+    .update({
+      status: "inactive",
+    })
     .eq("id", id);
 
   if (error) throw new Error(error.message);
@@ -116,7 +119,8 @@ export async function deleteProductService(id: string) {
 export async function getProductStats() {
   const { data, error } = await supabase
     .from("products")
-    .select("id, stock, status");
+    .select("id, stock, status")
+    .neq("status", "inactive");
 
 
   if (error) {
@@ -137,7 +141,7 @@ export async function getProductStats() {
     lowStock: products.filter(
       (p) =>
         p.stock > 0 &&
-        p.stock <= 5
+        p.stock <= 10
     ).length,
 
     outOfStock: products.filter(
