@@ -1,6 +1,14 @@
+"use client";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import CategoryForm from "./CategoryForm";
 import { Category } from "@/types/category";
 
@@ -16,7 +24,9 @@ export default function CategoryDialog({ category }: { category?: Category }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{category ? "Edit Category" : "Add Category"}</DialogTitle>
+          <DialogTitle>
+            {category ? "Edit Category" : "Add Category"}
+          </DialogTitle>
         </DialogHeader>
         <CategoryForm category={category} onSuccess={() => setOpen(false)} />
       </DialogContent>
