@@ -1,7 +1,57 @@
-import Link from "next/link";
-import { ShieldCheck, Calculator, Utensils } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { Utensils, Loader2 } from "lucide-react";
+import { loginService } from "@/services/auth.service";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message);
+      }
+
+      if (data.user.role === "admin") {
+        router.push("/admin/dashboard");
+      }
+
+      if (data.user.role === "cashier") {
+        router.push("/cashier");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login gagal");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm">
@@ -12,31 +62,52 @@ export default function LoginPage() {
         </div>
 
         <h1 className="mt-6 text-center text-3xl font-bold">Dapur Ina Aina</h1>
+
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Pilih akses sistem restoran
+          Masuk ke sistem restoran
         </p>
 
-        <div className="mt-8 space-y-4">
-          <Link href="/admin/dashboard" className="block">
-            <div className="flex items-center gap-4 rounded-2xl border p-4 transition hover:bg-neutral-50">
-              <ShieldCheck className="h-6 w-6" />
-              <div>
-                <p className="font-semibold">Administrator</p>
-                <p className="text-sm text-muted-foreground">Kelola sistem restoran</p>
-              </div>
-            </div>
-          </Link>
+        <form onSubmit={handleLogin} className="mt-8 space-y-4">
+          <div>
+            <label className="text-sm font-medium">Email</label>
 
-          <Link href="/cashier" className="block">
-            <div className="flex items-center gap-4 rounded-2xl border p-4 transition hover:bg-neutral-50">
-              <Calculator className="h-6 w-6" />
-              <div>
-                <p className="font-semibold">Kasir</p>
-                <p className="text-sm text-muted-foreground">Kelola transaksi pelanggan</p>
-              </div>
-            </div>
-          </Link>
-        </div>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@dapurinaaina.com"
+              className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">Password</label>
+
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••"
+              className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-black text-white transition hover:opacity-90 disabled:opacity-50"
+          >
+            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Masuk"}
+          </button>
+        </form>
       </div>
     </main>
   );

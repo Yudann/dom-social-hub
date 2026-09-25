@@ -21,6 +21,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import SidebarUser from "./SidebarUser";
 const groups = [
   [
     "MAIN",
@@ -114,12 +115,7 @@ export default function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <div className="rounded-xl border p-3">
-          <b className="group-data-[collapsible=icon]:hidden">Admin</b>
-          <p className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-            Restaurant Owner
-          </p>
-        </div>
+        <SidebarUser />
       </SidebarFooter>
     </Sidebar>
   );
