@@ -18,64 +18,68 @@ export default function Menu({ products }: { products: Product[] }) {
       acc[category].push(product);
 
       return acc;
-    }, {})
+    }, {}),
   );
   const { add, total, items } = useCart();
 
   return (
-    <main className="min-h-screen bg-neutral-50 px-4 pb-32 pt-6 sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-neutral-50 px-3 pb-32 pt-6 sm:px-6 lg:px-10">
       {/* Header */}
 
       <section className="mx-auto max-w-7xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mb-6 px-1 sm:mb-8">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
             Dapur Ina Aina
           </h1>
 
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
             Pilih menu favorit kamu hari ini 🍜
           </p>
         </div>
 
         {/* Product Grid by Category */}
 
-        <div className="space-y-10">
+        <div className="space-y-8 sm:space-y-10">
           {groupedProducts.map(([category, categoryProducts]) => (
             <section key={category}>
-              <h2 className="mb-4 text-2xl font-bold">{category}</h2>
+              <h2 className="mb-3 px-1 text-lg font-bold sm:mb-4 sm:text-2xl">
+                {category}
+              </h2>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                 {categoryProducts.map((product) => (
                   <div
                     key={product.id}
-                    className="group overflow-hidden rounded-3xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    className="group overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-3xl"
                   >
-                    <div className="p-3">
+                    <div className="p-2 sm:p-3">
                       {product.image_url ? (
                         <img
                           src={product.image_url}
                           alt={product.name}
-                          className="h-48 w-full rounded-2xl object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="aspect-square w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:rounded-2xl"
                         />
                       ) : (
-                        <div className="flex h-48 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-muted-foreground">
+                        <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-neutral-100 text-xs text-muted-foreground sm:rounded-2xl sm:text-sm">
                           No Image
                         </div>
                       )}
                     </div>
 
-                    <div className="space-y-3 px-4 pb-4">
-                      <h3 className="font-semibold">{product.name}</h3>
+                    <div className="space-y-2 px-3 pb-3 sm:space-y-3 sm:px-4 sm:pb-4">
+                      <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
+                        {product.name}
+                      </h3>
 
-                      <p className="text-lg font-bold">
+                      <p className="text-base font-bold sm:text-lg">
                         Rp{product.price.toLocaleString("id-ID")}
                       </p>
 
                       <Button
                         onClick={() => add(product)}
-                        className="h-11 w-full rounded-2xl"
+                        className="h-9 w-full rounded-xl text-xs sm:h-11 sm:rounded-2xl sm:text-sm"
                       >
-                        <Plus className="mr-2 h-4 w-4" />
+                        <Plus className="mr-1 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                         Tambah
                       </Button>
                     </div>
