@@ -1,0 +1,84 @@
+import { Category } from "./category";
+
+
+export type ProductStatus =
+  | "available"
+  | "low_stock"
+  | "out_of_stock";
+
+
+
+export interface Product {
+
+  id: string;
+
+  category_id: string;
+
+
+  name: string;
+
+
+  description: string | null;
+
+
+  image_url: string | null;
+
+
+  price: number;
+
+
+  stock: number;
+
+
+  status: ProductStatus;
+
+
+  category?: Category;
+
+
+  created_at: string;
+
+
+  updated_at: string;
+
+}
+
+
+
+
+
+export interface CreateProductPayload {
+
+  category_id: string;
+
+  name: string;
+
+  description?: string | null;
+
+  image_url?: string | null;
+
+  price: number;
+
+  stock: number;
+
+}
+
+
+
+
+
+export interface UpdateProductPayload {
+
+  category_id?: string;
+
+  name?: string;
+
+  description?: string | null;
+
+  image_url?: string | null;
+
+  price?: number;
+
+  stock?: number;
+
+}
