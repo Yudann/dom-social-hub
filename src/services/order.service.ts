@@ -113,3 +113,36 @@ export async function getOrderById(id:string){
 
  return data;
 }
+
+
+export async function confirmPayment(
+  orderId: string,
+  method: string
+) {
+  const { data: payment, error: paymentError } = await supabase
+ .from("payments")
+  .update({
+    payment_status: "paid",
+  })
+  .eq("order_id", orderId);
+
+
+if(paymentError){
+  throw new Error(paymentError.message);
+}
+
+  const { error: orderError } = await supabase
+    .from("orders")
+    .update({
+      payment_status: "paid",
+      payment_method: method,
+      status: "processing",
+    })
+    .eq("id", orderId);
+
+  if (orderError) {
+    throw new Error(orderError.message);
+  }
+
+  return payment;
+}

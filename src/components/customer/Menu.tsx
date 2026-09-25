@@ -7,6 +7,19 @@ import { useCart } from "@/stores/cart";
 import { Product } from "@/types/product";
 
 export default function Menu({ products }: { products: Product[] }) {
+  const groupedProducts = Object.entries(
+    products.reduce((acc: Record<string, Product[]>, product) => {
+      const category = product.category?.name ?? "Other";
+
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+
+      acc[category].push(product);
+
+      return acc;
+    }, {})
+  );
   const { add, total, items } = useCart();
 
   return (
@@ -24,91 +37,52 @@ export default function Menu({ products }: { products: Product[] }) {
           </p>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid by Category */}
 
-        <div
-          className="
-          grid 
-          gap-5
-          sm:grid-cols-2
-          lg:grid-cols-3
-          xl:grid-cols-4
-          "
-        >
-          {products.map((product) => (
-            <div
-              key={product.id}
-              className="
-              group
-              overflow-hidden
-              rounded-3xl
-              bg-white
-              shadow-sm
-              transition-all
-              duration-300
-              hover:-translate-y-1
-              hover:shadow-xl
-              "
-            >
-              {/* Image */}
+        <div className="space-y-10">
+          {groupedProducts.map(([category, categoryProducts]) => (
+            <section key={category}>
+              <h2 className="mb-4 text-2xl font-bold">{category}</h2>
 
-              <div className="p-3">
-                {product.image_url ? (
-                  <img
-                    src={product.image_url}
-                    alt={product.name}
-                    className="
-                    h-48
-                    w-full
-                    rounded-2xl
-                    object-cover
-                    transition-transform
-                    duration-300
-                    group-hover:scale-[1.03]
-                    "
-                  />
-                ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {categoryProducts.map((product) => (
                   <div
-                    className="
-                    flex
-                    h-48
-                    items-center
-                    justify-center
-                    rounded-2xl
-                    bg-neutral-100
-                    text-sm
-                    text-muted-foreground
-                    "
+                    key={product.id}
+                    className="group overflow-hidden rounded-3xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    No Image
+                    <div className="p-3">
+                      {product.image_url ? (
+                        <img
+                          src={product.image_url}
+                          alt={product.name}
+                          className="h-48 w-full rounded-2xl object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="flex h-48 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-muted-foreground">
+                          No Image
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-3 px-4 pb-4">
+                      <h3 className="font-semibold">{product.name}</h3>
+
+                      <p className="text-lg font-bold">
+                        Rp{product.price.toLocaleString("id-ID")}
+                      </p>
+
+                      <Button
+                        onClick={() => add(product)}
+                        className="h-11 w-full rounded-2xl"
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Tambah
+                      </Button>
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
-
-              {/* Content */}
-
-              <div className="space-y-3 px-4 pb-4">
-                <div>
-                  <h2 className="font-semibold">{product.name}</h2>
-
-                  <p className="mt-1 text-lg font-bold">
-                    Rp{product.price.toLocaleString("id-ID")}
-                  </p>
-                </div>
-
-                <Button
-                  onClick={() => add(product)}
-                  className="
-                  h-11
-                  w-full
-                  rounded-2xl
-                  "
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  Tambah
-                </Button>
-              </div>
-            </div>
+            </section>
           ))}
         </div>
       </section>

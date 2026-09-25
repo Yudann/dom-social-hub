@@ -1,21 +1,27 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
-export default function ProductStats() {
+import { getProductStats } from "@/services/product.service";
+
+export default async function ProductStats() {
+  const stats = await getProductStats();
+
   const items = [
-    ["Total Products", "128"],
-    ["Available", "120"],
-    ["Low Stock", "6"],
-    ["Out of Stock", "2"],
+    ["Total Products", stats.total],
+    ["Available", stats.available],
+    ["Low Stock", stats.lowStock],
+    ["Out of Stock", stats.outOfStock],
   ];
+
   return (
     <div className="grid gap-4 md:grid-cols-4">
-      {items.map((i) => (
-        <Card key={i[0]}>
+      {items.map(([title, value]) => (
+        <Card key={title}>
           <CardHeader>
-            <CardTitle className="text-sm">{i[0]}</CardTitle>
+            <CardTitle className="text-sm">{title}</CardTitle>
           </CardHeader>
+
           <CardContent>
-            <p className="text-2xl font-semibold">{i[1]}</p>
+            <p className="text-2xl font-semibold">{value}</p>
           </CardContent>
         </Card>
       ))}

@@ -112,3 +112,60 @@ export async function deleteProductService(id: string) {
 
   return true;
 }
+
+export async function getProductStats() {
+  const { data, error } = await supabase
+    .from("products")
+    .select("id, stock, status");
+
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+
+  const products = data ?? [];
+
+
+  return {
+    total: products.length,
+
+    available: products.filter(
+      (p) => p.status === "available"
+    ).length,
+
+    lowStock: products.filter(
+      (p) =>
+        p.stock > 0 &&
+        p.stock <= 5
+    ).length,
+
+    outOfStock: products.filter(
+      (p) => p.stock === 0
+    ).length,
+  };
+}
+
+export async function getProductsGrouped() {
+  const products = await getProducts();
+
+  const grouped = (products ?? []).reduce(
+    (acc: Record<string, any[]>, product: any) => {
+      const category = product.category?.name ?? "Other";
+
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+
+      acc[category].push(product);
+
+      return acc;
+    },
+    {}
+  );
+
+  return Object.entries(grouped).map(([category, products]) => ({
+    category,
+    products,
+  }));
+}
