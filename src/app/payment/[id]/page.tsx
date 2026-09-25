@@ -1,0 +1,46 @@
+import { getOrderById } from "@/services/order.service";
+import { notFound } from "next/navigation";
+import PaymentHeader from "@/components/customer/payment/PaymentHeader";
+import PaymentSummaryCard from "@/components/customer/payment/PaymentSummaryCard";
+import PaymentInstructionCard from "@/components/customer/payment/PaymentInstructionCard";
+import PaymentItemsCard from "@/components/customer/payment/PaymentItemsCard";
+import PaymentFooterBar from "@/components/customer/payment/PaymentFooterBar";
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  if (!id) {
+    notFound();
+  }
+
+  const order = await getOrderById(id);
+
+  if (!order) {
+    notFound();
+  }
+
+  return (
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-28 pt-4 sm:px-6 lg:px-8">
+        <PaymentHeader paymentMethod={order.payment_method} />
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-6">
+            <PaymentSummaryCard order={order} />
+            <PaymentItemsCard order={order} />
+          </div>
+
+          <div className="space-y-6">
+            <PaymentInstructionCard order={order} />
+          </div>
+        </div>
+      </div>
+
+      <PaymentFooterBar order={order} />
+    </main>
+  );
+}
