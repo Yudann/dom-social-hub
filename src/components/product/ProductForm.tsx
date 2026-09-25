@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Product } from "@/types/product";
+import {
+  createProductService,
+  updateProductService,
+} from "@/services/product.service";
+import { getCategories } from "@/services/category.service";
+import { useRouter } from "next/navigation";
+
+type Category = {
+  id: string;
+  name: string;
+};
+
+export default function ProductForm({
+  product,
+  onSuccess,
+}: {
+  product?: Product;
+  onSuccess?: () => void;
+}) {
+  const router = useRouter();
+
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [preview, setPreview] = useState(product?.image_url ?? null);
+  const [file, setFile] = useState<File | undefined>();
+
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const data = await getCategories();
+
+        setCategories(data);
+      } catch (error) {
+        console.error("Failed load categories", error);
+      }
+    }
+
+    loadCategories();
+  }, []);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+    try {
+      setLoading(true);
+
+      const payload = {
+        name: String(formData.get("name")),
+        category_id: String(formData.get("category_id")),
+        price: Number(formData.get("price")),
+        stock: Number(formData.get("stock")),
+        description: String(formData.get("description") || ""),
+      };
+
+      if (product) {
+        await updateProductService(product.id, payload, file);
+      } else {
+        await createProductService(payload, file);
+      }
+
+      router.refresh();
+      onSuccess?.();
+    } catch (error) {
+      console.error(error);
+      alert("Failed save product");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      {preview ? (
+        <img
+          src={preview}
+          alt="Preview"
+          className="h-32 w-32 rounded-2xl object-cover"
+        />
+      ) : (
+        <div className="flex h-32 w-32 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
+          No Image
+        </div>
+      )}
+
+      <Input
+        name="image"
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          const selected = e.target.files?.[0];
+
+          if (selected) {
+            setFile(selected);
+            setPreview(URL.createObjectURL(selected));
+          }
+        }}
+      />
+
+      <Input
+        name="name"
+        placeholder="Product name"
+        defaultValue={product?.name}
+        required
+      />
+
+      <select
+        name="category_id"
+        defaultValue={product?.category_id ?? ""}
+        className="h-10 w-full rounded-md border px-3 text-sm"
+        required
+      >
+        <option value="" disabled>
+          Select category
+        </option>
+
+        {categories.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
+      </select>
+
+      <Input
+        name="price"
+        type="number"
+        placeholder="Price"
+        defaultValue={product?.price}
+        required
+      />
+
+      <Input
+        name="stock"
+        type="number"
+        placeholder="Stock"
+        defaultValue={product?.stock}
+        required
+      />
+
+      <Input
+        name="description"
+        placeholder="Description"
+        defaultValue={product?.description ?? ""}
+      />
+      <Button type="submit" disabled={loading} className="w-full">
+        {loading ? "Saving..." : "Save Product"}
+      </Button>
+    </form>
+  );
+}
