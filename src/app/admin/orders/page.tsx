@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import OrderPage from "@/components/order/OrderPage";
 import { getOrders } from "@/services/order.service";
 

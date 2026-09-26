@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getOrders } from "@/services/order.service";
 
 export default async function ReportsPage() {
@@ -16,11 +18,17 @@ export default async function ReportsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="text-sm">Tanggal Mulai</label>
-            <input type="date" className="mt-2 h-11 w-full rounded-xl border px-3" />
+            <input
+              type="date"
+              className="mt-2 h-11 w-full rounded-xl border px-3"
+            />
           </div>
           <div>
             <label className="text-sm">Tanggal Akhir</label>
-            <input type="date" className="mt-2 h-11 w-full rounded-xl border px-3" />
+            <input
+              type="date"
+              className="mt-2 h-11 w-full rounded-xl border px-3"
+            />
           </div>
         </div>
       </div>
@@ -29,13 +37,14 @@ export default async function ReportsPage() {
         <h2 className="font-semibold">Daftar Transaksi</h2>
 
         <div className="mt-4 space-y-3">
-          {orders?.map((order:any) => (
-            <div key={order.id} className="rounded-xl border p-4 flex justify-between">
+          {orders?.map((order: any) => (
+            <div
+              key={order.id}
+              className="rounded-xl border p-4 flex justify-between"
+            >
               <div>
                 <p className="font-semibold">{order.order_number}</p>
-                <p className="text-sm text-muted-foreground">
-                  {order.status}
-                </p>
+                <p className="text-sm text-muted-foreground">{order.status}</p>
               </div>
 
               <p className="font-semibold">

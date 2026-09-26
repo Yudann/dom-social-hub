@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";

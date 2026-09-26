@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getOrderById } from "@/services/order.service";
 import { notFound } from "next/navigation";
 import PaymentHeader from "@/components/customer/payment/PaymentHeader";

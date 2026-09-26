@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getProducts } from "@/services/product.service";
 import Menu from "@/components/customer/Menu";
 

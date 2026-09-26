@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import CategoryPage from "@/components/category/CategoryPage";
 import { getCategories } from "@/services/category.service";
 

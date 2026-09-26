@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getOrderById } from "@/services/order.service";
 import { CheckCircle2, Clock3, ChefHat, Utensils } from "lucide-react";
 
