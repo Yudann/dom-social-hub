@@ -8,6 +8,7 @@ type CashierItem = {
   price: number;
   image_url?: string | null;
   quantity: number;
+  stock: number;
 };
 
 const Context = createContext<any>(null);
@@ -21,7 +22,7 @@ export function CashierCartProvider({children}:{children:React.ReactNode}) {
 
       if(found){
         return old.map(x=>x.product_id===product.id
-          ? {...x, quantity:x.quantity+1}
+          ? {...x, quantity:Math.min(x.quantity+1, x.stock)}
           : x);
       }
 
@@ -30,6 +31,7 @@ export function CashierCartProvider({children}:{children:React.ReactNode}) {
         name:product.name,
         price:product.price,
         image_url:product.image_url,
+        stock:product.stock,
         quantity:1
       }];
     });
@@ -38,7 +40,7 @@ export function CashierCartProvider({children}:{children:React.ReactNode}) {
   const change=(id:string,value:number)=>{
     setItems(old=>old.map(x=>
       x.product_id===id
-      ? {...x,quantity:Math.max(1,x.quantity+value)}
+      ? {...x,quantity:Math.min(Math.max(1,x.quantity+value),x.stock)}
       : x
     ));
   };

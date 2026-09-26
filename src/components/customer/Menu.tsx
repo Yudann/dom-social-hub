@@ -75,9 +75,28 @@ export default function Menu({ products }: { products: Product[] }) {
                         Rp{product.price.toLocaleString("id-ID")}
                       </p>
 
+                      <p
+                        className={`text-xs font-medium ${
+                          product.stock === 0
+                            ? "text-red-600"
+                            : product.stock <= 10
+                            ? "text-yellow-600"
+                            : "text-emerald-600"
+                        }`}
+                      >
+                        {product.stock === 0
+                          ? "Stok habis"
+                          : `Stok tersedia: ${product.stock}`}
+                      </p>
+
                       <Button
+                        disabled={product.stock === 0}
                         onClick={() => add(product)}
-                        className="h-9 w-full rounded-xl text-xs sm:h-11 sm:rounded-2xl sm:text-sm"
+                        className={`h-9 w-full rounded-xl text-xs sm:h-11 sm:rounded-2xl sm:text-sm ${
+                          product.stock === 0
+                            ? "cursor-not-allowed bg-neutral-300"
+                            : ""
+                        }`}
                       >
                         <Plus className="mr-1 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                         Tambah

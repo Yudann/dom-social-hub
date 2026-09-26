@@ -23,6 +23,32 @@ export async function getOrders() {
 }
 
 export async function createOrder(payload: CreateOrderPayload) {
+  // Phase 1: Stock validation sebelum membuat transaksi
+  const productIds = payload.items.map((item) => item.product_id);
+
+  const { data: products, error: stockError } = await supabase
+    .from("products")
+    .select("id, name, stock")
+    .in("id", productIds);
+
+  if (stockError) {
+    throw new Error(stockError.message);
+  }
+
+  for (const item of payload.items) {
+    const product = products?.find((p) => p.id === item.product_id);
+
+    if (!product) {
+      throw new Error("Produk tidak ditemukan");
+    }
+
+    if (product.stock < item.quantity) {
+      throw new Error(
+        `Stock ${product.name} tidak mencukupi. Tersedia ${product.stock}`
+      );
+    }
+  }
+
   const total_amount = payload.items.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -58,6 +84,24 @@ export async function createOrder(payload: CreateOrderPayload) {
     );
 
   if (itemError) throw new Error(itemError.message);
+
+  // Phase 1: Kurangi stok setelah order berhasil dibuat
+  for (const item of payload.items) {
+    const product = products?.find((p) => p.id === item.product_id);
+
+    if (!product) continue;
+
+    const { error: updateStockError } = await supabase
+      .from("products")
+      .update({
+        stock: product.stock - item.quantity,
+      })
+      .eq("id", item.product_id);
+
+    if (updateStockError) {
+      throw new Error(updateStockError.message);
+    }
+  }
 
   return order;
 }

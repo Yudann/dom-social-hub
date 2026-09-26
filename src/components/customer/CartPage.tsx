@@ -19,6 +19,7 @@ type CartItem = {
   price: number;
   quantity: number;
   image_url?: string | null;
+  stock: number;
 };
 
 export default function CartPage() {
@@ -122,6 +123,12 @@ export default function CartPage() {
               <div className="flex flex-1 flex-col justify-between">
                 <div>
                   <h2 className="font-semibold">{item.name}</h2>
+
+                  <p className={`mt-1 text-xs font-medium ${
+                    item.stock <= 10 ? "text-yellow-600" : "text-emerald-600"
+                  }`}>
+                    Stok tersedia: {item.stock}
+                  </p>
 
                   <p className="mt-1 font-bold">
                     Rp

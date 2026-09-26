@@ -10,10 +10,11 @@ export default async function ProductStats() {
     ["Available", stats.available],
     ["Low Stock", stats.lowStock],
     ["Out of Stock", stats.outOfStock],
+    ["Need Restock", stats.lowStock + stats.outOfStock],
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-4">
+    <div className="grid gap-4 md:grid-cols-5">
       {items.map(([title, value]) => (
         <Card key={title}>
           <CardHeader>

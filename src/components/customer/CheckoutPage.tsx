@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
 import { CreditCard, Banknote, QrCode } from "lucide-react";
+import { useEffect } from "react";
+import TablePicker from "@/components/table/TablePicker";
+import { getRestaurantTables } from "@/services/table.service";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -13,6 +16,11 @@ export default function CheckoutPage() {
   const [table, setTable] = useState("");
   const [pay, setPay] = useState("cash");
   const [loading, setLoading] = useState(false);
+  const [tables, setTables] = useState<any[]>([]);
+
+  useEffect(() => {
+    getRestaurantTables().then(setTables).catch(console.error);
+  }, []);
 
   async function submit() {
     if (!name || !table || !items.length) return;
@@ -41,7 +49,10 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-bold">Checkout</h1>
 
         <input className="w-full rounded-xl border p-3" placeholder="Nama" value={name} onChange={e=>setName(e.target.value)} />
-        <input className="w-full rounded-xl border p-3" placeholder="Nomor meja" value={table} onChange={e=>setTable(e.target.value)} />
+        <div className="space-y-2">
+          <p className="font-medium">Pilih Meja</p>
+          <TablePicker tables={tables} value={table} onChange={setTable} />
+        </div>
 
         <div className="space-y-2">
           {[

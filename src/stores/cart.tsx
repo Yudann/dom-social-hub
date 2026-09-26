@@ -9,6 +9,7 @@ export type CartItem = {
   price: number;
   image_url?: string | null;
   quantity: number;
+  stock: number;
 };
 
 const CartContext = createContext<any>(null);
@@ -37,7 +38,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (found) {
         return old.map((x) =>
           x.product_id === product.id
-            ? { ...x, quantity: x.quantity + 1 }
+            ? { 
+                ...x, 
+                quantity: Math.min(x.quantity + 1, product.stock)
+              }
             : x
         );
       }
@@ -49,6 +53,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           name: product.name,
           price: product.price,
           image_url: product.image_url,
+          stock: product.stock,
           quantity: 1,
         },
       ];
@@ -59,7 +64,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((old) =>
       old.map((x) =>
         x.product_id === id
-          ? { ...x, quantity: Math.max(1, x.quantity + value) }
+          ? {
+              ...x,
+              quantity: Math.min(
+                Math.max(1, x.quantity + value),
+                x.stock
+              ),
+            }
           : x
       )
     );
