@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { getOrderById } from "@/services/order.service";
 import Link from "next/link";
+import ReceiptCard from "@/components/order/ReceiptCard";
 
 export default async function Page({
   params,
@@ -42,6 +43,8 @@ export default async function Page({
         <p className="mt-5 text-xl font-bold">
           Total Rp{order.total_amount.toLocaleString("id-ID")}
         </p>
+
+        <ReceiptCard order={order} />
 
         <Link
           href="/cashier/billing"

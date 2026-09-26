@@ -12,7 +12,6 @@ export default function BillingPage({products}:{products:{category:string; produ
   const router=useRouter();
 
   const [search,setSearch]=useState("");
-  const [table,setTable]=useState("");
   const [name,setName]=useState("");
   const [loading,setLoading]=useState(false);
 
@@ -36,7 +35,6 @@ export default function BillingPage({products}:{products:{category:string; produ
 
     const order=await createOrder({
       customer_name:name || "Walk In Customer",
-      table_number:table,
       source:"cashier",
       payment_method:"pending",
       items:items.map(i=>({
@@ -118,7 +116,6 @@ export default function BillingPage({products}:{products:{category:string; produ
           ))}
           </div>
           <input className="mt-5 h-12 w-full rounded-xl border px-4" placeholder="Nama customer" value={name} onChange={e=>setName(e.target.value)}/>
-          <input className="mt-3 h-12 w-full rounded-xl border px-4" placeholder="Nomor meja" value={table} onChange={e=>setTable(e.target.value)}/>
           <div className="mt-5 flex justify-between font-bold text-lg">
             <span>Total</span><span>Rp{total.toLocaleString("id-ID")}</span>
           </div>

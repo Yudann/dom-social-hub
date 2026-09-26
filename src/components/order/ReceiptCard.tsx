@@ -1,36 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import { Order, OrderItem } from "@/types/order";
 
-export default function ReceiptCard({ order }: { order: Order }) {
+export default function ReceiptCard({ order, showHome = false }: { order: Order; showHome?: boolean }) {
+  function downloadPdf() {
+    window.print();
+  }
+
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-sm">
+    <div className="rounded-3xl bg-white p-6 shadow-sm print:shadow-none">
       <div className="text-center border-b pb-4">
         <h2 className="text-xl font-bold">Dapur Ina Aina</h2>
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
       </div>
 
       <div className="mt-4 space-y-1 text-sm">
-        <p>
-          Order: <b>{order.order_number}</b>
-        </p>
-        <p>
-          Customer: <b>{order.customer_name || "Walk In"}</b>
-        </p>
-        <p>
-          Status: <b className="capitalize">{order.status}</b>
-        </p>
-        <p>
-          Pembayaran: <b>{order.payment_method || "-"}</b>
-        </p>
+        <p>Order: <b>{order.order_number}</b></p>
+        <p>Customer: <b>{order.customer_name || "Walk In"}</b></p>
+        <p>Status: <b className="capitalize">{order.status}</b></p>
+        <p>Pembayaran: <b>{order.payment_method || "-"}</b></p>
       </div>
 
       <div className="my-5 border-t pt-4 space-y-3">
-        {order.items?.map((item: OrderItem) => (
+        {(order.items || order.order_items || []).map((item: any) => (
           <div key={item.id} className="flex justify-between text-sm">
-            <span>
-              {item.product?.name} x{item.quantity}
-            </span>
+            <span>{item.product?.name} x{item.quantity}</span>
             <span>Rp{item.subtotal.toLocaleString("id-ID")}</span>
           </div>
         ))}
@@ -42,11 +37,20 @@ export default function ReceiptCard({ order }: { order: Order }) {
       </div>
 
       <button
-        onClick={() => window.print()}
+        onClick={downloadPdf}
         className="mt-5 w-full rounded-xl bg-[#10D777] py-3 font-semibold text-white"
       >
-        Download / Print Struk
+        Download PDF Struk
       </button>
+
+      {showHome && (
+        <Link
+          href="/"
+          className="mt-3 block w-full rounded-xl border py-3 text-center font-semibold"
+        >
+          Kembali ke Home
+        </Link>
+      )}
     </div>
   );
 }

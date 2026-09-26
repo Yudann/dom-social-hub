@@ -131,7 +131,7 @@ export default async function Page({
             </div>
           </div>
         </div>
-        <ReceiptCard order={order} />
+        <ReceiptCard order={order} showHome />
       </div>
     </main>
   );
