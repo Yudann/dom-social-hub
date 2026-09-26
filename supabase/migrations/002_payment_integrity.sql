@@ -30,6 +30,13 @@ where not exists (
   select 1 from public.payments p where p.order_id = o.id
 );
 
--- This project intentionally exposes the demo data through the public client.
-alter table public.payments disable row level security;
+-- Keep RLS enabled while allowing the public demo client to persist payments.
+alter table public.payments enable row level security;
 
+drop policy if exists "public manage payments" on public.payments;
+create policy "public manage payments"
+  on public.payments
+  for all
+  to anon, authenticated
+  using (true)
+  with check (true);
