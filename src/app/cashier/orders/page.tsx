@@ -19,7 +19,7 @@ export default async function Page() {
                 <div>
                   <h2 className="font-bold">{order.order_number}</h2>
                   <p className="text-sm text-muted-foreground">
-                    {order.customer_name || "Walk In"} • Meja {order.table_number || "-"}
+                    {order.customer_name || "Walk In"}
                   </p>
                   <p className="mt-1 font-semibold">
                     Rp{order.total_amount.toLocaleString("id-ID")}

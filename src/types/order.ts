@@ -16,7 +16,6 @@ export interface Order {
   id: string;
   order_number: string;
   customer_name: string | null;
-  table_number?: string | null;
   status: OrderStatus;
   source: OrderSource;
   payment_method?: PaymentMethod;
@@ -28,7 +27,6 @@ export interface Order {
 
 export interface CreateOrderPayload {
   customer_name: string;
-  table_number?: string;
   payment_method?: PaymentMethod;
   source?: OrderSource;
   items: {

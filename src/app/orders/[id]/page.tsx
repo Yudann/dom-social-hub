@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { getOrderById } from "@/services/order.service";
 import { CheckCircle2, Clock3, ChefHat, Utensils } from "lucide-react";
+import ReceiptCard from "@/components/order/ReceiptCard";
 
 export default async function Page({
   params,
@@ -130,6 +131,7 @@ export default async function Page({
             </div>
           </div>
         </div>
+        <ReceiptCard order={order} />
       </div>
     </main>
   );

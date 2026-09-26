@@ -59,7 +59,6 @@ export async function createOrder(payload: CreateOrderPayload) {
     .insert({
       order_number: generateOrderNumber(),
       customer_name: payload.customer_name,
-      table_number: payload.table_number ?? null,
       source: payload.source ?? "customer",
       payment_method: payload.payment_method ?? "cash",
       payment_status: "pending",
