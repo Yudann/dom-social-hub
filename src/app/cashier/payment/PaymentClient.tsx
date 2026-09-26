@@ -5,18 +5,20 @@ import { Button } from "@/components/ui/button";
 import { confirmPayment } from "@/services/order.service";
 import { useRouter } from "next/navigation";
 import { Banknote, QrCode, CreditCard } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 
 export default function PaymentClient({order}:{order:any}) {
  const [method,setMethod]=useState("cash");
  const [loading,setLoading]=useState(false);
+ const [confirmOpen,setConfirmOpen]=useState(false);
  const router=useRouter();
 
  if(!order) return <main className="p-6">Order tidak ditemukan</main>;
 
  async function pay(){
    setLoading(true);
-   await confirmPayment(order.id, method);
-   router.push(`/cashier/payment/success/${order.id}`);
+   try { await confirmPayment(order.id, method); router.push(`/cashier/payment/success/${order.id}`); }
+   finally { setLoading(false); setConfirmOpen(false); }
  }
 
  const methods=[
@@ -57,12 +59,15 @@ export default function PaymentClient({order}:{order:any}) {
 
    <Button
     disabled={loading}
-    onClick={pay}
+    onClick={()=>setConfirmOpen(true)}
     className="mt-6 h-12 w-full rounded-2xl"
    >
     {loading ? "Memproses..." : "Konfirmasi Pembayaran"}
    </Button>
-  </div>
+ </div>
+ <Modal open={confirmOpen} title="Konfirmasi Pembayaran" onClose={()=>setConfirmOpen(false)}>
+   <div className="space-y-4"><p>Metode Pembayaran: <strong>{methods.find(([value])=>value===method)?.[1]}</strong></p><p>Total: <strong>Rp{order.total_amount.toLocaleString("id-ID")}</strong></p><div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setConfirmOpen(false)}>Batalkan</Button><Button onClick={pay} disabled={loading}>{loading?"Memproses...":"Konfirmasi"}</Button></div></div>
+ </Modal>
  </main>
  );
 }

@@ -25,7 +25,7 @@ export default function OrderActions({
       {paymentStatus !== "paid" && (
         <Button
           size="sm"
-          onClick={()=>alert("Konfirmasi pembayaran")}
+          onClick={()=>router.push(`/cashier/payment?order=${id}`)}
         >
           Konfirmasi Bayar
         </Button>

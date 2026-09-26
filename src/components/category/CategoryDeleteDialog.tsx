@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import Notification from "@/components/ui/Notification";
 
 export default function CategoryDeleteDialog({
   category,
@@ -24,6 +25,7 @@ export default function CategoryDeleteDialog({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleDelete() {
     try {
@@ -32,7 +34,7 @@ export default function CategoryDeleteDialog({
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("Cannot delete category");
+      setError(error instanceof Error ? error.message : "Kategori tidak dapat dihapus");
     } finally {
       setLoading(false);
     }
@@ -46,6 +48,7 @@ export default function CategoryDeleteDialog({
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
+        {error && <Notification type="error" message={error} />}
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Category?</AlertDialogTitle>
           <AlertDialogDescription>

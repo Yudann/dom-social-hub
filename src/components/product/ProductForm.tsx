@@ -10,6 +10,7 @@ import {
 } from "@/services/product.service";
 import { getCategories } from "@/services/category.service";
 import { useRouter } from "next/navigation";
+import Notification from "@/components/ui/Notification";
 
 type Category = {
   id: string;
@@ -29,6 +30,7 @@ export default function ProductForm({
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(product?.image_url ?? null);
   const [file, setFile] = useState<File | undefined>();
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadCategories() {
@@ -50,6 +52,7 @@ export default function ProductForm({
     const formData = new FormData(e.currentTarget);
     try {
       setLoading(true);
+      setError("");
 
       const payload = {
         name: String(formData.get("name")),
@@ -69,7 +72,7 @@ export default function ProductForm({
       onSuccess?.();
     } catch (error) {
       console.error(error);
-      alert("Failed save product");
+      setError(error instanceof Error ? error.message : "Produk gagal disimpan");
     } finally {
       setLoading(false);
     }
@@ -77,6 +80,7 @@ export default function ProductForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {error && <Notification type="error" message={error} />}
       {preview ? (
         <img
           src={preview}

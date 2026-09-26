@@ -70,6 +70,19 @@ export async function createOrder(payload: CreateOrderPayload) {
 
   if (error) throw new Error(error.message);
 
+  // Keep a payment record for every order so customer and cashier
+  // confirmation update the same persisted payment transaction.
+  const { error: paymentInsertError } = await supabase
+    .from("payments")
+    .insert({
+      order_id: order.id,
+      payment_method: payload.payment_method ?? "cash",
+      payment_status: "pending",
+      amount: total_amount,
+    });
+
+  if (paymentInsertError) throw new Error(paymentInsertError.message);
+
   const { error: itemError } = await supabase
     .from("order_items")
     .insert(
@@ -166,8 +179,10 @@ export async function confirmPayment(
  .from("payments")
   .update({
     payment_status: "paid",
+    payment_method: method,
   })
-  .eq("order_id", orderId);
+  .eq("order_id", orderId)
+  .select();
 
 
 if(paymentError){

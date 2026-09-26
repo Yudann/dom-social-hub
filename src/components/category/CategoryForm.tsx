@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Category } from "@/types/category";
 import { createCategoryService, updateCategoryService } from "@/services/category.service";
 import { useRouter } from "next/navigation";
+import Notification from "@/components/ui/Notification";
 
 export default function CategoryForm({ category, onSuccess }: { category?: Category; onSuccess?: () => void }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -17,6 +19,7 @@ export default function CategoryForm({ category, onSuccess }: { category?: Categ
 
     try {
       setLoading(true);
+      setError("");
       const payload = { name: String(formData.get("name")) };
 
       if (category) {
@@ -29,7 +32,7 @@ export default function CategoryForm({ category, onSuccess }: { category?: Categ
       onSuccess?.();
     } catch (error) {
       console.error(error);
-      alert("Failed save category");
+      setError(error instanceof Error ? error.message : "Kategori gagal disimpan");
     } finally {
       setLoading(false);
     }
@@ -37,6 +40,7 @@ export default function CategoryForm({ category, onSuccess }: { category?: Categ
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {error && <Notification type="error" message={error} />}
       <Input name="name" placeholder="Category name" defaultValue={category?.name} required />
       <Button type="submit" disabled={loading} className="w-full">
         {loading ? "Saving..." : "Save Category"}

@@ -21,11 +21,13 @@ import { Product } from "@/types/product";
 import { deleteProductService } from "@/services/product.service";
 
 import { useRouter } from "next/navigation";
+import Notification from "@/components/ui/Notification";
 
 export default function ProductDeleteDialog({ product }: { product: Product }) {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleDelete() {
     try {
@@ -37,7 +39,7 @@ export default function ProductDeleteDialog({ product }: { product: Product }) {
     } catch (error) {
       console.error(error);
 
-      alert("Failed delete product");
+      setError(error instanceof Error ? error.message : "Produk gagal dihapus");
     } finally {
       setLoading(false);
     }
@@ -52,6 +54,7 @@ export default function ProductDeleteDialog({ product }: { product: Product }) {
       </AlertDialogTrigger>
 
       <AlertDialogContent>
+        {error && <Notification type="error" message={error} />}
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Product?</AlertDialogTitle>
 

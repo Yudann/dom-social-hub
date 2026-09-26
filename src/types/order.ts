@@ -1,6 +1,6 @@
 export type OrderStatus = "pending" | "processing" | "ready" | "completed" | "cancelled";
 export type OrderSource = "customer" | "cashier";
-export type PaymentMethod = "cash" | "bca_va" | "debit_card" | "qris";
+export type PaymentMethod = "cash" | "bca_va" | "debit_card" | "qris" | "transfer" | "pending";
 
 export interface OrderItem {
   id: string;
@@ -28,6 +28,7 @@ export interface Order {
 export interface CreateOrderPayload {
   customer_name: string;
   payment_method?: PaymentMethod;
+  table_number?: string | null;
   source?: OrderSource;
   items: {
     product_id: string;

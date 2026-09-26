@@ -3,12 +3,16 @@
 import { useMemo, useState } from "react";
 import { Product } from "@/types/product";
 import { createOrder } from "@/services/order.service";
+import { useRouter } from "next/navigation";
+import Notification from "@/components/ui/Notification";
 
 export default function CustomerMenu({ products }: { products: Product[] }) {
   const [cart, setCart] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [table, setTable] = useState("");
   const [payment, setPayment] = useState("cash");
+  const [error, setError] = useState("");
+  const router = useRouter();
 
   const total = useMemo(
     () => cart.reduce((a, b) => a + b.price * b.quantity, 0),
@@ -49,24 +53,25 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
   async function checkout() {
     if (!cart.length) return;
 
-    await createOrder({
+    try { setError(""); const order = await createOrder({
       customer_name: name || "Guest",
       table_number: table || null,
       payment_method: payment as any,
       source: "customer",
       items: cart,
     });
-
-    alert("Pesanan berhasil dibuat");
+    router.push(`/payment/${order.id}`);
     setCart([]);
     setName("");
     setTable("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Pesanan gagal dibuat"); }
   }
 
   return (
     <main className="min-h-screen bg-zinc-50 pb-28 p-4">
       <h1 className="text-2xl font-bold">Dapur Ina Aina</h1>
       <p className="text-sm text-muted-foreground mb-5">Pilih menu favorit kamu</p>
+      {error && <Notification type="error" message={error} />}
 
       <div className="grid grid-cols-2 gap-4">
         {products.map((product)=>(
