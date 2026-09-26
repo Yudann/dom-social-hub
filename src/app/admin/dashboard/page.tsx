@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import TransactionCalendarDialog from "@/components/dashboard/TransactionCalendarDialog";
 import { getDashboardStats } from "@/services/dashboard.service";
 import { getOrders } from "@/services/order.service";
