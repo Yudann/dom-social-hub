@@ -122,18 +122,12 @@ export async function deleteOrder(id: string) {
 
   if (error) throw new Error(error.message);
 }
+export async function getOrderById(id: string) {
 
-export async function getOrderById(id:string){
-
- console.log("SERVICE ORDER ID:", id);
-
-
- if(!id){
-   throw new Error("Order ID is required");
- }
+  console.log("SERVICE ORDER ID:", id);
 
 
-   const {data,error}=await supabase
+  const { data, error } = await supabase
     .from("orders")
     .select(`
       *,
@@ -142,23 +136,25 @@ export async function getOrderById(id:string){
         quantity,
         price,
         subtotal,
-        product:products(
-          id,
-          name,
-          image_url
-        )
+        product_id
       )
     `)
-    .eq("id",id)
+    .eq("id", id)
     .maybeSingle();
 
 
- if(error){
-   throw new Error(error.message);
- }
+  if(error){
+    console.error("GET ORDER ERROR:", error);
+    throw new Error(error.message);
+  }
 
 
- return data;
+  if(!data){
+    throw new Error("Order tidak ditemukan");
+  }
+
+
+  return data;
 }
 
 
