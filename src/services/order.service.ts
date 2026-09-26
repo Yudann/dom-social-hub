@@ -81,7 +81,12 @@ export async function createOrder(payload: CreateOrderPayload) {
       amount: total_amount,
     });
 
-  if (paymentInsertError) throw new Error(paymentInsertError.message);
+  if (paymentInsertError) {
+    // Compensate the order insert when payment persistence is rejected
+    // (for example, when the payments RLS migration has not been applied).
+    await supabase.from("orders").delete().eq("id", order.id);
+    throw new Error(paymentInsertError.message);
+  }
 
   const { error: itemError } = await supabase
     .from("order_items")
@@ -95,7 +100,11 @@ export async function createOrder(payload: CreateOrderPayload) {
       }))
     );
 
-  if (itemError) throw new Error(itemError.message);
+  if (itemError) {
+    await supabase.from("payments").delete().eq("order_id", order.id);
+    await supabase.from("orders").delete().eq("id", order.id);
+    throw new Error(itemError.message);
+  }
 
   // Phase 1: Kurangi stok setelah order berhasil dibuat
   for (const item of payload.items) {
