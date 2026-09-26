@@ -9,6 +9,7 @@ import {
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
@@ -70,11 +71,14 @@ export default function PaymentInstructionCard({ order }: { order: any }) {
 
         <CardContent className="space-y-4">
           <div className="flex flex-col items-center rounded-2xl border border-dashed p-6">
-            <div className="flex h-56 w-56 items-center justify-center rounded-2xl bg-muted/50">
-              <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                <ScanLine className="h-12 w-12" />
-                <span className="text-sm">QRIS Dummy</span>
-              </div>
+            <div className="flex h-56 w-56 items-center justify-center rounded-2xl bg-white p-3">
+              <Image
+                src="/qris/qris-dummy.png"
+                alt="QRIS Dummy Dapur Ina Aina"
+                width={220}
+                height={220}
+                className="h-full w-full object-contain"
+              />
             </div>
 
             <p className="mt-4 text-center text-sm text-muted-foreground">
