@@ -14,6 +14,7 @@ export default function LoginPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -39,13 +40,21 @@ export default function LoginPage() {
         throw new Error(data.message);
       }
 
-      if (data.user.role === "admin") {
-        router.push("/admin/dashboard");
-      }
+      setSuccess(
+        data.user.role === "admin"
+          ? "Login berhasil. Mengarahkan ke dashboard administrator..."
+          : "Login berhasil. Mengarahkan ke halaman kasir...",
+      );
 
-      if (data.user.role === "cashier") {
-        router.push("/cashier");
-      }
+      setTimeout(() => {
+        if (data.user.role === "admin") {
+          router.push("/admin/dashboard");
+        }
+
+        if (data.user.role === "cashier") {
+          router.push("/cashier");
+        }
+      }, 800);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login gagal");
     } finally {
@@ -98,6 +107,12 @@ export default function LoginPage() {
           {error && (
             <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
               {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">
+              {success}
             </p>
           )}
 
