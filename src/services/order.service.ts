@@ -133,20 +133,24 @@ export async function getOrderById(id:string){
  }
 
 
- const {data,error}=await supabase
- .from("orders")
- .select(`
- *,
- order_items(
-   *,
-   product:products(
-     name,
-     image_url
-   )
- )
- `)
- .eq("id",id)
- .single();
+   const {data,error}=await supabase
+    .from("orders")
+    .select(`
+      *,
+      order_items(
+        id,
+        quantity,
+        price,
+        subtotal,
+        product:products(
+          id,
+          name,
+          image_url
+        )
+      )
+    `)
+    .eq("id",id)
+    .maybeSingle();
 
 
  if(error){
