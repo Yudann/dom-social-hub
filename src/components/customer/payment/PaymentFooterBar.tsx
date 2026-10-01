@@ -5,18 +5,26 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { confirmPayment } from "@/services/order.service";
 import { useRouter } from "next/navigation";
+import { Order } from "@/types/order";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PaymentFooterBar({ order }: { order: any }) {
+export default function PaymentFooterBar({ order }: { order: Order }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
   async function handlePaid() {
-    try { setLoading(true); setError(""); await confirmPayment(order.id, order.payment_method ?? "cash"); router.push(`/order-success/${order.id}`); }
-    catch (e) { setError(e instanceof Error ? e.message : "Pembayaran gagal diproses"); setLoading(false); }
+    try {
+      setLoading(true);
+      setError("");
+      await confirmPayment(order.id, order.payment_method ?? "cash");
+      router.push(`/order-success/${order.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Pembayaran gagal diproses");
+      setLoading(false);
+    }
   }
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 backdrop-blur">
@@ -29,14 +37,24 @@ export default function PaymentFooterBar({ order }: { order: any }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button asChild variant="outline" className="rounded-2xl">
+          <Button variant="outline" className="rounded-2xl">
             <Link href={`/orders/${order.id}`}>Lihat Status</Link>
           </Button>
 
-          <Button onClick={handlePaid} disabled={loading} className="rounded-2xl px-6">{loading ? "Memproses..." : "Saya Sudah Bayar"}</Button>
+          <Button
+            onClick={handlePaid}
+            disabled={loading}
+            className="rounded-2xl px-6"
+          >
+            {loading ? "Memproses..." : "Saya Sudah Bayar"}
+          </Button>
         </div>
       </div>
-      {error && <p className="mx-auto max-w-6xl px-4 pb-3 text-sm text-red-600">{error}</p>}
+      {error && (
+        <p className="mx-auto max-w-6xl px-4 pb-3 text-sm text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

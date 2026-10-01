@@ -5,17 +5,17 @@ import {
   Copy,
   Landmark,
   QrCode,
-  ScanLine,
   Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { Order } from "@/types/order";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PaymentInstructionCard({ order }: { order: any }) {
+export default function PaymentInstructionCard({ order }: { order: Order }) {
   const method = order.payment_method;
 
   if (method === "bca_va") {
