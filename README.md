@@ -100,7 +100,8 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 2. `supabase/migrations/order-migration.sql`
 3. `supabase/migrations/restaurant_tables.sql` (opsional untuk meja restoran)
 4. `supabase/migrations/002_payment_integrity.sql`
-5. `supabase/seed/product_seed.sql` untuk data menu awal
+5. `supabase/migrations/003_cashier_realtime.sql`
+6. `supabase/seed/product_seed.sql` untuk data menu awal
 
 Migration payment melakukan hal berikut:
 
@@ -121,6 +122,8 @@ where oid = 'public.payments'::regclass;
 ```
 
 `relrowsecurity` seharusnya bernilai `true`, dan tabel payment seharusnya dapat diakses oleh aplikasi tanpa error policy.
+
+Migration `003_cashier_realtime.sql` menambahkan tabel `orders` ke publication `supabase_realtime` dan menyiapkan policy SELECT agar event order baru dapat diterima oleh akun kasir.
 
 ## Akun Demo
 
@@ -279,6 +282,13 @@ with check (true);
 ### Stok tidak berubah
 
 Perubahan stok dilakukan saat order berhasil dibuat. Periksa policy update pada tabel `products` dan pastikan produk memiliki stok lebih besar dari jumlah yang dipesan.
+
+### Notifikasi realtime tidak muncul
+
+- Pastikan `003_cashier_realtime.sql` sudah dijalankan.
+- Pastikan status kecil `Realtime aktif` muncul pada halaman kasir.
+- Pastikan browser tidak memblokir audio; suara dapat diaktifkan melalui tombol speaker pada notification stack.
+- Notifikasi hanya dibuat untuk order dengan `source = customer`, bukan order yang dibuat dari POS kasir.
 
 ## Status Verifikasi
 
