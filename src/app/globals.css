@@ -57,6 +57,29 @@ html {
   scroll-behavior: smooth;
 }
 
+@keyframes cashier-notification-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, -8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cashier-notification-enter {
+  animation: cashier-notification-enter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cashier-notification-enter {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 /* Smooth transition global */
 
 button,

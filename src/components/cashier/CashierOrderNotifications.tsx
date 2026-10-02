@@ -15,8 +15,6 @@ type CashierOrderNotification = {
   source: string | null;
 };
 
-type ConnectionState = "connecting" | "connected" | "reconnecting";
-
 const SOUND_STORAGE_KEY = "dapur-ina-aina:cashier-sound-enabled";
 const MAX_VISIBLE_NOTIFICATIONS = 5;
 
@@ -28,7 +26,6 @@ export default function CashierOrderNotifications() {
   const router = useRouter();
   const [notifications, setNotifications] = useState<CashierOrderNotification[]>([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [connectionState, setConnectionState] = useState<ConnectionState>("connecting");
   const seenIds = useRef(new Set<string>());
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -74,12 +71,7 @@ export default function CashierOrderNotifications() {
           playNotificationSound();
         },
       )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") setConnectionState("connected");
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setConnectionState("reconnecting");
-        }
-      });
+      .subscribe();
 
     return () => {
       void supabase.removeChannel(channel);
@@ -111,7 +103,7 @@ export default function CashierOrderNotifications() {
       {visibleNotifications.map((notification) => (
         <article
           key={notification.id}
-          className="pointer-events-auto overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-xl ring-1 ring-black/5"
+          className="cashier-notification-enter pointer-events-auto overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-xl ring-1 ring-black/5 transition-transform duration-200 hover:-translate-y-0.5"
           role="status"
         >
           <div className="flex items-start gap-3 border-b border-amber-100 bg-amber-50 px-4 py-3">
@@ -152,11 +144,7 @@ export default function CashierOrderNotifications() {
         </div>
       )}
 
-      <div className="pointer-events-auto ml-auto flex items-center gap-2 rounded-full border bg-white/95 px-3 py-1.5 text-xs shadow-md backdrop-blur">
-        <span className={connectionState === "connected" ? "text-emerald-600" : "text-amber-600"}>
-          <span className="mr-1">●</span>
-          {connectionState === "connected" ? "Realtime aktif" : "Menghubungkan..."}
-        </span>
+      <div className="pointer-events-auto ml-auto rounded-full border bg-white/95 p-1 shadow-md backdrop-blur">
         <button
           type="button"
           onClick={toggleSound}
