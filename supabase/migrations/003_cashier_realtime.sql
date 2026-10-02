@@ -23,5 +23,5 @@ drop policy if exists "cashier realtime read orders" on public.orders;
 create policy "cashier realtime read orders"
   on public.orders
   for select
-  to authenticated
+  to anon, authenticated
   using (true);
