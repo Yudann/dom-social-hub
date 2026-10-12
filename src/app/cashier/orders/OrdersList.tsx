@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import OrderActions from "./OrderActions";
 import { Order } from "@/types/order";
 
-export default function OrdersList({ orders }: { orders: Order[] }) {
+export default function OrdersList({ orders, dateFrom, dateTo, totalRevenue, paidCount }: { orders: Order[]; dateFrom: string; dateTo: string; totalRevenue: number; paidCount: number }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [payment, setPayment] = useState("all");
@@ -25,6 +25,25 @@ export default function OrdersList({ orders }: { orders: Order[] }) {
   return (
     <>
       <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
+        <form method="get" className="contents">
+          <div className="flex flex-wrap items-center gap-2 md:col-span-3">
+            <label className="text-sm font-medium" htmlFor="from">Dari</label>
+            <input id="from" name="from" type="date" defaultValue={dateFrom} className="h-11 rounded-xl border px-3" />
+            <label className="text-sm font-medium" htmlFor="to">Sampai</label>
+            <input id="to" name="to" type="date" defaultValue={dateTo} className="h-11 rounded-xl border px-3" />
+            <button type="submit" className="h-11 rounded-xl bg-brand-deep px-4 text-sm font-semibold text-white">Terapkan tanggal</button>
+            {(dateFrom || dateTo) && <a href="/cashier/orders" className="text-sm text-muted-foreground underline">Reset</a>}
+          </div>
+        </form>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-muted-foreground">Total order</p><p className="mt-1 text-2xl font-bold">{orders.length}</p></div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-muted-foreground">Order lunas</p><p className="mt-1 text-2xl font-bold">{paidCount}</p></div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-sm text-muted-foreground">Omzet lunas</p><p className="mt-1 text-2xl font-bold">Rp{totalRevenue.toLocaleString("id-ID")}</p></div>
+      </div>
+
+      <div className="mt-4 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}

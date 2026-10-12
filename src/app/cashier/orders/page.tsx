@@ -4,8 +4,11 @@ import { getOrders } from "@/services/order.service";
 import { Order } from "@/types/order";
 import OrdersList from "./OrdersList";
 
-export default async function Page() {
-  const orders = (await getOrders()) as Order[];
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  const params = await searchParams;
+  const orders = (await getOrders({ from: params.from, to: params.to })) as Order[];
+  const paidOrders = orders.filter((order) => order.payment_status === "paid");
+  const totalRevenue = paidOrders.reduce((sum, order) => sum + order.total_amount, 0);
 
   return (
     <main className="min-h-screen bg-neutral-50 p-5">
@@ -15,7 +18,7 @@ export default async function Page() {
           Kelola pesanan customer dan proses transaksi.
         </p>
 
-        <OrdersList orders={orders || []} />
+        <OrdersList orders={orders || []} dateFrom={params.from || ""} dateTo={params.to || ""} totalRevenue={totalRevenue} paidCount={paidOrders.length} />
       </div>
     </main>
   );

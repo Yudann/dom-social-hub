@@ -21,8 +21,8 @@ function generateOrderNumber() {
   return `ORD-${Date.now()}-${globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
-export async function getOrders() {
-  const { data, error } = await supabase
+export async function getOrders(options: { from?: string; to?: string } = {}) {
+  let query = supabase
     .from("orders")
     .select(`
       *,
@@ -30,8 +30,13 @@ export async function getOrders() {
         *,
         product:products(name, station, category:categories(name))
       )
-    `)
-    .order("created_at", { ascending: false });
+    `);
+
+  // Date inputs represent the cafe's local operating day (WIB), not UTC.
+  if (options.from) query = query.gte("created_at", `${options.from}T00:00:00+07:00`);
+  if (options.to) query = query.lt("created_at", `${options.to}T00:00:00+07:00`);
+
+  const { data, error } = await query.order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
