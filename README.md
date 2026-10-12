@@ -194,6 +194,7 @@ Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai che
 | `/admin/reports` | Laporan transaksi |
 | `/admin/stocks` | Manajemen stok |
 | `/admin/tables` | Manajemen meja dan link QR self-order |
+| `/api/health` | Health check aplikasi dan koneksi Supabase |
 
 ## Struktur Folder
 
