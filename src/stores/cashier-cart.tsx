@@ -12,12 +12,22 @@ type CashierItem = {
   stock: number;
 };
 
+export type HeldCashierOrder = {
+  id: string;
+  label: string;
+  items: CashierItem[];
+  createdAt: number;
+};
+
 type CashierCartContext = {
   items: CashierItem[];
   add: (product: Product) => void;
   change: (id: string, value: number) => void;
   remove: (id: string) => void;
   clear: () => void;
+  hold: (label?: string) => void;
+  resume: (id: string) => void;
+  heldOrders: HeldCashierOrder[];
   total: number;
 };
 
@@ -25,6 +35,7 @@ const Context = createContext<CashierCartContext | null>(null);
 
 export function CashierCartProvider({children}:{children:React.ReactNode}) {
   const [items,setItems]=useState<CashierItem[]>([]);
+  const [heldOrders,setHeldOrders]=useState<HeldCashierOrder[]>([]);
 
   const add=(product: Product)=>{
     setItems(old=>{
@@ -61,13 +72,31 @@ export function CashierCartProvider({children}:{children:React.ReactNode}) {
 
   const clear=()=>setItems([]);
 
+  const hold=(label = "Walk In Customer")=>{
+    if (!items.length) return;
+    setHeldOrders(old => [...old, {
+      id: crypto.randomUUID(),
+      label: label.trim() || "Walk In Customer",
+      items,
+      createdAt: Date.now(),
+    }]);
+    setItems([]);
+  };
+
+  const resume=(id:string)=>{
+    const draft = heldOrders.find(order => order.id === id);
+    if (!draft) return;
+    setItems(draft.items);
+    setHeldOrders(old => old.filter(order => order.id !== id));
+  };
+
   const total=useMemo(
     ()=>items.reduce((a,b)=>a+(b.price*b.quantity),0),
     [items]
   );
 
   return (
-    <Context.Provider value={{items,add,change,remove,clear,total}}>
+    <Context.Provider value={{items,add,change,remove,clear,hold,resume,heldOrders,total}}>
       {children}
     </Context.Provider>
   );

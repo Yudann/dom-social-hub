@@ -19,7 +19,7 @@ type BillingItem = {
 };
 
 export default function BillingPage({products}:{products:{category:string; products:Product[]}[]}) {
-  const {items,add,change,remove,total,clear}=useCashierCart();
+  const {items,add,change,remove,total,clear,hold,resume,heldOrders}=useCashierCart();
   const router=useRouter();
 
   const [search,setSearch]=useState("");
@@ -166,9 +166,27 @@ export default function BillingPage({products}:{products:{category:string; produ
           <div className="mt-5 flex justify-between font-bold text-lg">
             <span>Total</span><span>Rp{total.toLocaleString("id-ID")}</span>
           </div>
-          <Button disabled={!items.length||loading} onClick={submit} className="mt-5 h-12 w-full rounded-2xl">
-            Lanjut Pembayaran
-          </Button>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Button variant="outline" disabled={!items.length || loading} onClick={() => hold(name || "Walk In Customer")} className="h-11 rounded-2xl">
+              Simpan Sementara
+            </Button>
+            <Button disabled={!items.length||loading} onClick={submit} className="h-11 rounded-2xl">
+              Lanjut Pembayaran
+            </Button>
+          </div>
+          {heldOrders.length > 0 && (
+            <div className="mt-5 border-t pt-4">
+              <p className="text-sm font-semibold">Order tersimpan ({heldOrders.length})</p>
+              <div className="mt-2 space-y-2">
+                {heldOrders.map((draft) => (
+                  <button key={draft.id} onClick={() => resume(draft.id)} className="flex w-full items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 text-left text-sm hover:bg-neutral-100">
+                    <span>{draft.label} · {draft.items.length} item</span>
+                    <span className="font-semibold">Lanjutkan</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </main>
