@@ -105,6 +105,10 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 5. `supabase/migrations/003_cashier_realtime.sql`
 6. `supabase/seed/product_seed.sql` untuk data menu awal
 7. `supabase/migrations/004_hardy_operational_integrity.sql` untuk station produk, index order, dan RLS tabel restoran.
+8. `supabase/migrations/005_hardy_foreign_key_indexes.sql` untuk index foreign key operasional.
+9. `supabase/migrations/006_hardy_policy_cleanup.sql` untuk menghapus policy SELECT yang redundant.
+10. `supabase/migrations/007_hardy_assign_product_stations.sql` untuk mengisi station produk lama berdasarkan kategori.
+11. `supabase/migrations/008_hardy_manage_restaurant_tables.sql` untuk CRUD meja dari admin.
 
 Migration payment melakukan hal berikut:
 
@@ -189,6 +193,7 @@ Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai che
 | `/admin/orders` | Order administrator |
 | `/admin/reports` | Laporan transaksi |
 | `/admin/stocks` | Manajemen stok |
+| `/admin/tables` | Manajemen meja dan link QR self-order |
 
 ## Struktur Folder
 
