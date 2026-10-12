@@ -279,12 +279,17 @@ npm run build
 
 ## Deployment Vercel
 
-1. Import repository ke Vercel.
+Project Vercel lama masih bernama `aina-kitchen`. Repository Hardy sekarang tersedia di `https://github.com/Yudann/hardi-kopi` dan dapat diimpor sebagai project baru atau dihubungkan melalui pengaturan Git project lama setelah keputusan deployment dibuat.
+
+1. Import `Yudann/hardi-kopi` ke Vercel.
 2. Set environment variable berikut pada Project Settings → Environment Variables:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 3. Deploy branch `main`.
-4. Pastikan migration Supabase sudah dijalankan sebelum menguji payment.
+4. Pastikan migration Supabase `004` sampai `008` sudah dijalankan sebelum menguji meja, kitchen/bar, dan payment.
+5. Uji route publik `/`, `/menu`, `/orders`, lalu uji role staff `/cashier`, `/kitchen`, `/bar`, dan `/admin/tables`.
+
+Remote Git lokal mempertahankan repository lama sebagai `legacy-origin`, sedangkan `origin` menunjuk ke repository Hardy.
 
 ## Troubleshooting
 
