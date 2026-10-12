@@ -11,6 +11,7 @@ import {
   FileText,
   ChefHat,
   Coffee,
+  Table2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -31,6 +32,7 @@ const groups = [
       ["Dashboard", "/admin/dashboard", LayoutDashboard],
       ["Products", "/admin/products", Utensils],
       ["Categories", "/admin/categories", Tags],
+      ["Tables", "/admin/tables", Table2],
     ],
   ],
   [
