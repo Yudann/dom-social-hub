@@ -31,7 +31,7 @@ export default function CashierOrderNotifications() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem(SOUND_STORAGE_KEY);
-    if (saved !== null) setSoundEnabled(saved === "true");
+    if (saved !== null) queueMicrotask(() => setSoundEnabled(saved === "true"));
 
     const audio = new Audio("/sounds/order-order-notification.mp3");
     audio.preload = "auto";

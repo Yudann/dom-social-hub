@@ -1,11 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ReceiptText, User, MapPinned } from "lucide-react";
+import { Order } from "@/types/order";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PaymentSummaryCard({ order }: { order: any }) {
+export default function PaymentSummaryCard({ order }: { order: Order }) {
   return (
     <Card className="rounded-3xl border shadow-sm">
       <CardHeader>

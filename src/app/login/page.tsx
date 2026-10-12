@@ -3,7 +3,6 @@ export const dynamic = "force-dynamic";
 
 import { useState } from "react";
 import { Utensils, Loader2 } from "lucide-react";
-import { loginService } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -54,6 +53,14 @@ export default function LoginPage() {
         if (data.user.role === "cashier") {
           router.push("/cashier");
         }
+
+        if (data.user.role === "kitchen") {
+          router.push("/kitchen");
+        }
+
+        if (data.user.role === "bar") {
+          router.push("/bar");
+        }
       }, 800);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login gagal");
@@ -71,7 +78,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <h1 className="mt-6 text-center text-3xl font-bold">Dapur Ina Aina</h1>
+        <h1 className="mt-6 text-center text-3xl font-bold text-brand-deep">Hardy Coffee and Eatery</h1>
 
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Masuk ke sistem restoran
@@ -85,7 +92,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@dapurinaaina.com"
+              placeholder="staff@hardycoffee.id"
               className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
               required
             />

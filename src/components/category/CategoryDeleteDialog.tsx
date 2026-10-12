@@ -42,10 +42,8 @@ export default function CategoryDeleteDialog({
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="sm">
-          Delete
-        </Button>
+      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
+        Delete
       </AlertDialogTrigger>
       <AlertDialogContent>
         {error && <Notification type="error" message={error} />}

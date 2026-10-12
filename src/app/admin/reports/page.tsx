@@ -1,9 +1,10 @@
 export const dynamic = "force-dynamic";
 
 import { getOrders } from "@/services/order.service";
+import { Order } from "@/types/order";
 
 export default async function ReportsPage() {
-  const orders = await getOrders();
+  const orders = (await getOrders()) as Order[];
 
   return (
     <main className="space-y-6 p-6">
@@ -37,7 +38,7 @@ export default async function ReportsPage() {
         <h2 className="font-semibold">Daftar Transaksi</h2>
 
         <div className="mt-4 space-y-3">
-          {orders?.map((order: any) => (
+          {orders?.map((order) => (
             <div
               key={order.id}
               className="rounded-xl border p-4 flex justify-between"

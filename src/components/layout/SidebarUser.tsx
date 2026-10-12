@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LogOut, UserCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 type User = {
   name: string;
@@ -10,6 +11,7 @@ type User = {
 };
 
 export default function SidebarUser() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -25,7 +27,8 @@ export default function SidebarUser() {
       method: "POST",
     });
 
-    window.location.href = "/login";
+    router.push("/login");
+    router.refresh();
   }
 
   if (!user) {

@@ -24,6 +24,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-brand-green: var(--brand-green);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-cream: var(--brand-cream);
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-caramel: var(--brand-caramel);
+  --color-brand-dark: var(--brand-dark);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -91,16 +97,22 @@ div {
 }
 
 :root {
+  --brand-green: #1e3f2d;
+  --brand-deep: #142b1f;
+  --brand-cream: #faf7f2;
+  --brand-mint: #eaf3ed;
+  --brand-caramel: #cba97e;
+  --brand-dark: #1a1a1a;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --primary: #1e3f2d;
+  --primary-foreground: #ffffff;
+  --secondary: #faf7f2;
+  --secondary-foreground: #142b1f;
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
@@ -164,7 +176,7 @@ div {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-brand-cream text-foreground;
   }
   html {
     @apply font-sans;

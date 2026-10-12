@@ -11,19 +11,20 @@ export default function ReceiptCard({ order, showHome = false }: { order: Order;
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm print:shadow-none">
       <div className="text-center border-b pb-4">
-        <h2 className="text-xl font-bold">Dapur Ina Aina</h2>
+        <h2 className="text-xl font-bold text-brand-deep">Hardy Coffee and Eatery</h2>
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
       </div>
 
       <div className="mt-4 space-y-1 text-sm">
         <p>Order: <b>{order.order_number}</b></p>
         <p>Customer: <b>{order.customer_name || "Walk In"}</b></p>
+        <p>Meja: <b>{order.table_number || "Take away"}</b></p>
         <p>Status: <b className="capitalize">{order.status}</b></p>
         <p>Pembayaran: <b>{order.payment_method || "-"}</b></p>
       </div>
 
       <div className="my-5 border-t pt-4 space-y-3">
-        {(order.items || order.order_items || []).map((item: any) => (
+        {(order.items || order.order_items || []).map((item: OrderItem) => (
           <div key={item.id} className="flex justify-between text-sm">
             <span>{item.product?.name} x{item.quantity}</span>
             <span>Rp{item.subtotal.toLocaleString("id-ID")}</span>

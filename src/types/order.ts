@@ -1,5 +1,6 @@
 export type OrderStatus = "pending" | "processing" | "ready" | "completed" | "cancelled";
 export type OrderSource = "customer" | "cashier";
+export type StaffRole = "admin" | "cashier" | "kitchen" | "bar";
 export type PaymentMethod = "cash" | "bca_va" | "debit_card" | "qris" | "transfer" | "pending";
 
 export interface OrderItem {
@@ -9,7 +10,7 @@ export interface OrderItem {
   quantity: number;
   price: number;
   subtotal: number;
-  product?: { name: string };
+  product?: { name: string; station?: "kitchen" | "bar" | null; category?: { name: string } | null };
 }
 
 export interface Order {
@@ -20,9 +21,11 @@ export interface Order {
   source: OrderSource;
   payment_method?: PaymentMethod;
   payment_status?: string;
+  table_number?: string | null;
   total_amount: number;
   created_at: string;
   items?: OrderItem[];
+  order_items?: OrderItem[];
 }
 
 export interface CreateOrderPayload {

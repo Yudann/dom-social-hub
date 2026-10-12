@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { StaffRole } from "@/types/order";
 
 export type LoginPayload = {
   email: string;
@@ -9,7 +10,7 @@ export type AuthUser = {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "cashier";
+  role: StaffRole;
 };
 
 

@@ -1,11 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Separator } from "@/components/ui/separator";
+import { Order, OrderItem } from "@/types/order";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PaymentItemsCard({ order }: { order: any }) {
+export default function PaymentItemsCard({ order }: { order: Order }) {
   const items = order.order_items || [];
 
   return (
@@ -21,7 +22,7 @@ export default function PaymentItemsCard({ order }: { order: any }) {
           </p>
         ) : (
           <>
-            {items.map((item: any, index: number) => (
+            {items.map((item: OrderItem, index: number) => (
               <div key={item.id || index}>
                 <div className="flex items-start justify-between gap-4">
                   <div>

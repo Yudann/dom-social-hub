@@ -19,9 +19,9 @@ export default function ProductPage({ products }: Props) {
         <ProductDialog />
       </div>
 
-      <ProductStats products={products} />
+      <ProductStats />
 
-      <ProductFilter products={products} />
+      <ProductFilter />
 
       <ProductTable products={products} />
     </div>

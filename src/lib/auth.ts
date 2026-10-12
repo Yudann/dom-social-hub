@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
+import { StaffRole } from "@/types/order";
 
 export type SessionUser = {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "cashier";
+  role: StaffRole;
 };
 
 

@@ -6,8 +6,18 @@ import { useCashierCart } from "@/stores/cashier-cart";
 import { Search, Plus, Minus, Trash2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { Product } from "@/types/product";
+import Image from "next/image";
 
-export default function BillingPage({products}:{products:{category:string; products:any[]}[]}) {
+type BillingItem = {
+  product_id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  stock: number;
+};
+
+export default function BillingPage({products}:{products:{category:string; products:Product[]}[]}) {
   const {items,add,change,remove,total,clear}=useCashierCart();
   const router=useRouter();
 
@@ -37,7 +47,7 @@ export default function BillingPage({products}:{products:{category:string; produ
       customer_name:name || "Walk In Customer",
       source:"cashier",
       payment_method:"pending",
-      items:items.map(i=>({
+            items:items.map((i: BillingItem)=>({
         product_id:i.product_id,
         quantity:i.quantity,
         price:i.price
@@ -72,8 +82,12 @@ export default function BillingPage({products}:{products:{category:string; produ
                       className={`rounded-2xl border p-3 text-left transition hover:shadow-md ${p.stock === 0 ? "opacity-50 cursor-not-allowed bg-neutral-100" : ""}`}
                     >
                       {p.image_url ? (
-                        <img
+                        <Image
                           src={p.image_url}
+                          alt={p.name}
+                          width={640}
+                          height={320}
+                          unoptimized
                           className="h-32 w-full rounded-xl object-cover"
                         />
                       ) : (
@@ -99,7 +113,7 @@ export default function BillingPage({products}:{products:{category:string; produ
         <section className="rounded-3xl bg-white p-5 shadow-sm">
           <div className="flex gap-2 items-center"><ShoppingCart/><h2 className="text-xl font-bold">Keranjang</h2></div>
           <div className="mt-5 space-y-3">
-          {items.map(i=>(
+          {items.map((i: BillingItem)=>(
             <div key={i.product_id} className="flex justify-between rounded-2xl bg-neutral-50 p-3">
               <div>
                 <p className="font-medium">{i.name}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
+import { Product } from "@/types/product";
 
 type CashierItem = {
   product_id: string;
@@ -11,12 +12,21 @@ type CashierItem = {
   stock: number;
 };
 
-const Context = createContext<any>(null);
+type CashierCartContext = {
+  items: CashierItem[];
+  add: (product: Product) => void;
+  change: (id: string, value: number) => void;
+  remove: (id: string) => void;
+  clear: () => void;
+  total: number;
+};
+
+const Context = createContext<CashierCartContext | null>(null);
 
 export function CashierCartProvider({children}:{children:React.ReactNode}) {
   const [items,setItems]=useState<CashierItem[]>([]);
 
-  const add=(product:any)=>{
+  const add=(product: Product)=>{
     setItems(old=>{
       const found=old.find(x=>x.product_id===product.id);
 
@@ -63,4 +73,8 @@ export function CashierCartProvider({children}:{children:React.ReactNode}) {
   );
 }
 
-export const useCashierCart=()=>useContext(Context);
+export function useCashierCart() {
+  const context = useContext(Context);
+  if (!context) throw new Error("useCashierCart must be used within CashierCartProvider");
+  return context;
+}

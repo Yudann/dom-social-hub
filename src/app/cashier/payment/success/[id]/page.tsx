@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { getOrderById } from "@/services/order.service";
 import Link from "next/link";
 import ReceiptCard from "@/components/order/ReceiptCard";
+import { OrderItem } from "@/types/order";
 
 export default async function Page({
   params,
@@ -27,7 +28,7 @@ export default async function Page({
         </div>
 
         <div className="mt-6 space-y-3">
-          {order.order_items?.map((item: any) => (
+          {order.order_items?.map((item: OrderItem) => (
             <div
               key={item.id}
               className="flex justify-between rounded-xl bg-neutral-50 p-3"

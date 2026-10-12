@@ -2,9 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { getOrders } from "@/services/order.service";
 import OrderActions from "./OrderActions";
+import { Order } from "@/types/order";
 
 export default async function Page() {
-  const orders = await getOrders();
+  const orders = (await getOrders()) as Order[];
 
   return (
     <main className="min-h-screen bg-neutral-50 p-5">
@@ -15,7 +16,7 @@ export default async function Page() {
         </p>
 
         <div className="mt-6 space-y-4">
-          {orders?.map((order: any) => (
+          {orders?.map((order) => (
             <div key={order.id} className="rounded-3xl bg-white p-5 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -27,6 +28,7 @@ export default async function Page() {
                     Rp{order.total_amount.toLocaleString("id-ID")}
                   </p>
                   <p className="text-sm">Pembayaran: {order.payment_method}</p>
+                  <p className="text-sm">Meja: {order.table_number || "Take away"}</p>
                 </div>
 
                 <OrderActions

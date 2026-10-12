@@ -11,6 +11,7 @@ import {
 import { getCategories } from "@/services/category.service";
 import { useRouter } from "next/navigation";
 import Notification from "@/components/ui/Notification";
+import Image from "next/image";
 
 type Category = {
   id: string;
@@ -59,6 +60,7 @@ export default function ProductForm({
         category_id: String(formData.get("category_id")),
         price: Number(formData.get("price")),
         stock: Number(formData.get("stock")),
+        station: String(formData.get("station")) as "kitchen" | "bar",
         description: String(formData.get("description") || ""),
       };
 
@@ -82,9 +84,12 @@ export default function ProductForm({
     <form onSubmit={submit} className="space-y-4">
       {error && <Notification type="error" message={error} />}
       {preview ? (
-        <img
+        <Image
           src={preview}
           alt="Preview"
+          width={128}
+          height={128}
+          unoptimized
           className="h-32 w-32 rounded-2xl object-cover"
         />
       ) : (
@@ -146,6 +151,16 @@ export default function ProductForm({
         defaultValue={product?.stock}
         required
       />
+
+      <select
+        name="station"
+        defaultValue={product?.station ?? "kitchen"}
+        className="h-10 w-full rounded-md border px-3 text-sm"
+        required
+      >
+        <option value="kitchen">Kitchen / makanan</option>
+        <option value="bar">Bar / minuman</option>
+      </select>
 
       <Input
         name="description"

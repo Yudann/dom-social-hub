@@ -4,6 +4,7 @@ import {
   CreateProductPayload,
   UpdateProductPayload,
 } from "@/types/product";
+import { Product } from "@/types/product";
 
 function calculateStockStatus(stock:number){
   if(stock===0) return "out_of_stock";
@@ -151,10 +152,10 @@ export async function getProductStats() {
 }
 
 export async function getProductsGrouped() {
-  const products = await getProducts();
+  const products = (await getProducts()) as Product[];
 
   const grouped = (products ?? []).reduce(
-    (acc: Record<string, any[]>, product: any) => {
+    (acc: Record<string, Product[]>, product: Product) => {
       const category = product.category?.name ?? "Other";
 
       if (!acc[category]) {

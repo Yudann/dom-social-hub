@@ -3,6 +3,7 @@
 import { updateOrderStatus } from "@/services/order.service";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { OrderStatus } from "@/types/order";
 
 export default function OrderActions({
   id,
@@ -10,12 +11,12 @@ export default function OrderActions({
   paymentStatus
 }:{
   id:string;
-  status:string;
-  paymentStatus:string;
+  status:OrderStatus;
+  paymentStatus?:string;
 }) {
   const router = useRouter();
 
-  async function update(status:string){
+  async function update(status:OrderStatus){
     await updateOrderStatus(id,status);
     router.refresh();
   }

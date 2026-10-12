@@ -16,6 +16,6 @@ export default function OrderDeleteDialog({ order }: { order: Order }) {
   }
 
   return (
-    <AlertDialog><AlertDialogTrigger asChild><Button variant="destructive" size="sm">Delete</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Hapus order?</AlertDialogTitle><AlertDialogDescription>{error || `Hapus ${order.order_number}?`}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Batalkan</AlertDialogCancel><AlertDialogAction onClick={handleDelete}>Hapus</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog><AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Delete</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Hapus order?</AlertDialogTitle><AlertDialogDescription>{error || `Hapus ${order.order_number}?`}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Batalkan</AlertDialogCancel><AlertDialogAction onClick={handleDelete}>Hapus</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   );
 }

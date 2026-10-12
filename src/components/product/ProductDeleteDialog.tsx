@@ -47,10 +47,8 @@ export default function ProductDeleteDialog({ product }: { product: Product }) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="sm">
-          Delete
-        </Button>
+      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
+        Delete
       </AlertDialogTrigger>
 
       <AlertDialogContent>

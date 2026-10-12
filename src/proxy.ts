@@ -23,12 +23,13 @@ export function proxy(
     pathname.startsWith("/admin");
 
 
-  const isCashier =
-    pathname.startsWith("/cashier");
+  const isCashier = pathname.startsWith("/cashier");
+  const isKitchen = pathname.startsWith("/kitchen");
+  const isBar = pathname.startsWith("/bar");
 
 
   if(
-    (isAdmin || isCashier)
+    (isAdmin || isCashier || isKitchen || isBar)
     &&
     !session
   ){
@@ -43,8 +44,12 @@ export function proxy(
 
   if(session){
 
-    const user =
-      JSON.parse(session);
+    let user: { role?: string };
+    try {
+      user = JSON.parse(session) as { role?: string };
+    } catch {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
 
 
     if(
@@ -76,6 +81,14 @@ export function proxy(
 
     }
 
+    if (isKitchen && user.role !== "kitchen" && user.role !== "admin") {
+      return NextResponse.redirect(new URL("/cashier", request.url));
+    }
+
+    if (isBar && user.role !== "bar" && user.role !== "admin") {
+      return NextResponse.redirect(new URL("/cashier", request.url));
+    }
+
   }
 
 
@@ -88,5 +101,7 @@ export const config = {
   matcher:[
     "/admin/:path*",
     "/cashier/:path*",
+    "/kitchen/:path*",
+    "/bar/:path*",
   ],
 };

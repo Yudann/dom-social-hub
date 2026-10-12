@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   Minus,
   Plus,
@@ -92,9 +93,12 @@ export default function CartPage() {
               {/* Image */}
 
               {item.image_url ? (
-                <img
+                <Image
                   src={item.image_url}
                   alt={item.name}
+                  width={160}
+                  height={160}
+                  unoptimized
                   className="
                       h-20
                       w-20

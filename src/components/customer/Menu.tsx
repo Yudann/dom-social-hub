@@ -1,172 +1,131 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, Plus } from "lucide-react";
+import Image from "next/image";
+import { useEffect } from "react";
+import { Bell, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/stores/cart";
 import { Product } from "@/types/product";
+import CustomerBottomNav from "./CustomerBottomNav";
 
-export default function Menu({ products }: { products: Product[] }) {
-  const groupedProducts = Object.entries(
-    products.reduce((acc: Record<string, Product[]>, product) => {
-      const category = product.category?.name ?? "Other";
+export default function Menu({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
+  const { add, setTableNumber } = useCart();
+  const featured = products.filter((product) => product.stock > 0).slice(0, 3);
+  const heroProduct = featured[0];
+  const shortcuts: { label: string; href: string; Icon: LucideIcon }[] = [
+    { label: "Menu", href: "/menu", Icon: Coffee },
+    { label: "Promo", href: "/menu", Icon: Percent },
+    { label: "Toko", href: "/account", Icon: MapPin },
+    { label: "Rewards", href: "/account", Icon: Star },
+  ];
 
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-
-      acc[category].push(product);
-
-      return acc;
-    }, {}),
-  );
-  const { add, total, items } = useCart();
+  useEffect(() => {
+    if (tableNumber) setTableNumber(tableNumber);
+  }, [setTableNumber, tableNumber]);
 
   return (
-    <main className="min-h-screen bg-neutral-50 px-3 pb-32 pt-6 sm:px-6 lg:px-10">
-      {/* Header */}
+    <main className="min-h-screen bg-brand-cream px-4 pb-28 pt-7 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <header className="flex items-start justify-between">
+          <div>
+            <p className="text-sm text-neutral-500">Halo,</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-brand-deep sm:text-3xl">
+              Selamat datang!
+            </h1>
+            <p className="mt-2 max-w-xs text-sm leading-6 text-neutral-500">
+              Nikmati hari yang lebih baik dengan kopi favoritmu.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Notifikasi"
+            className="rounded-full p-2 text-brand-dark transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+          >
+            <Bell className="size-5" />
+          </button>
+        </header>
 
-      <section className="mx-auto max-w-7xl">
-        <div className="mb-6 px-1 sm:mb-8">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-            Dapur Ina Aina
-          </h1>
+        <section className="relative mt-7 min-h-52 overflow-hidden rounded-[1.75rem] bg-brand-deep p-6 text-white shadow-[0_16px_30px_rgba(20,43,31,0.18)] sm:min-h-60 sm:p-8">
+          {heroProduct?.image_url && (
+            <Image
+              src={heroProduct.image_url}
+              alt=""
+              width={640}
+              height={480}
+              unoptimized
+              className="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-55 [mask-image:linear-gradient(to_right,transparent,black_35%)]"
+            />
+          )}
+          <div className="relative z-10 max-w-[14rem]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100">
+              <Sparkles className="size-3" /> Featured
+            </span>
+            <h2 className="mt-4 text-2xl font-bold leading-tight tracking-[-0.03em]">
+              Good Coffee
+              <br />
+              Better Moments
+            </h2>
+            <Link
+              href="/menu"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-cream px-4 py-2.5 text-sm font-bold text-brand-green transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              Lihat Menu <ChevronRight className="size-4" />
+            </Link>
+          </div>
+        </section>
 
-          <p className="mt-1 text-sm text-muted-foreground sm:mt-2 sm:text-base">
-            Pilih menu favorit kamu hari ini 🍜
-          </p>
-        </div>
-
-        {/* Product Grid by Category */}
-
-        <div className="space-y-8 sm:space-y-10">
-          {groupedProducts.map(([category, categoryProducts]) => (
-            <section key={category}>
-              <h2 className="mb-3 px-1 text-lg font-bold sm:mb-4 sm:text-2xl">
-                {category}
-              </h2>
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                {categoryProducts.map((product) => (
-                  <div
-                    key={product.id}
-                    className="group overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-3xl"
-                  >
-                    <div className="p-2 sm:p-3">
-                      {product.image_url ? (
-                        <img
-                          src={product.image_url}
-                          alt={product.name}
-                          className="aspect-square w-full rounded-xl object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:rounded-2xl"
-                        />
-                      ) : (
-                        <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-neutral-100 text-xs text-muted-foreground sm:rounded-2xl sm:text-sm">
-                          No Image
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-2 px-3 pb-3 sm:space-y-3 sm:px-4 sm:pb-4">
-                      <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
-                        {product.name}
-                      </h3>
-
-                      <p className="text-base font-bold sm:text-lg">
-                        Rp{product.price.toLocaleString("id-ID")}
-                      </p>
-
-                      <p
-                        className={`text-xs font-medium ${
-                          product.stock === 0
-                            ? "text-red-600"
-                            : product.stock <= 10
-                            ? "text-yellow-600"
-                            : "text-emerald-600"
-                        }`}
-                      >
-                        {product.stock === 0
-                          ? "Stok habis"
-                          : `Stok tersedia: ${product.stock}`}
-                      </p>
-
-                      <Button
-                        disabled={product.stock === 0}
-                        onClick={() => add(product)}
-                        className={`h-9 w-full rounded-xl text-xs sm:h-11 sm:rounded-2xl sm:text-sm ${
-                          product.stock === 0
-                            ? "cursor-not-allowed bg-neutral-300"
-                            : ""
-                        }`}
-                      >
-                        <Plus className="mr-1 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
-                        Tambah
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+        <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-4">
+          {shortcuts.map(({ label, href, Icon }) => (
+            <Link key={label} href={href} className="group text-center">
+              <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-mint text-xl text-brand-green transition group-hover:-translate-y-0.5 group-hover:bg-white group-hover:shadow-sm">
+                <Icon className="size-6" />
+              </span>
+              <span className="mt-2 block text-xs font-semibold text-brand-dark">{label}</span>
+            </Link>
           ))}
         </div>
-      </section>
 
-      {/* Cart Floating Bar */}
+        <section className="mt-8">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-brand-dark">Menu Favorit</h2>
+            <Link href="/menu" className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-brand-green">
+              Lihat Semua <ChevronRight className="size-3.5" />
+            </Link>
+          </div>
 
-      {items.length > 0 && (
-        <div
-          className="
-            fixed
-            bottom-4
-            left-4
-            right-4
-            z-50
-            mx-auto
-            max-w-xl
-            "
-        >
-          <Link href="/cart">
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-                rounded-3xl
-                bg-black
-                px-5
-                py-4
-                text-white
-                shadow-2xl
-                transition
-                hover:scale-[1.02]
-                "
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-white/10
-                    "
-                >
-                  <ShoppingCart className="h-5 w-5" />
-                </div>
-
-                <div>
-                  <p className="text-sm opacity-80">Keranjang</p>
-
-                  <p className="font-semibold">{items.length} item</p>
-                </div>
-              </div>
-
-              <p className="font-bold">Rp{total.toLocaleString("id-ID")}</p>
+          {featured.length === 0 ? (
+            <p className="mt-4 rounded-2xl bg-white p-6 text-sm text-neutral-500">Menu sedang disiapkan.</p>
+          ) : (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {featured.map((product) => (
+                <article key={product.id} className="overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                  <Link href={`/menu/${product.id}`} className="block">
+                    {product.image_url ? (
+                      <Image src={product.image_url} alt={product.name} width={600} height={600} unoptimized className="aspect-square w-full object-cover" />
+                    ) : (
+                      <div className="flex aspect-square items-center justify-center bg-brand-mint text-sm text-brand-green">No image</div>
+                    )}
+                  </Link>
+                  <div className="p-3">
+                    <h3 className="truncate text-sm font-bold text-brand-dark">{product.name}</h3>
+                    <p className="mt-1 text-xs text-neutral-500">Rp{product.price.toLocaleString("id-ID")}</p>
+                    <Button
+                      type="button"
+                      aria-label={`Tambah ${product.name}`}
+                      onClick={() => add(product)}
+                      className="mt-3 size-8 rounded-full bg-brand-green p-0 text-white hover:bg-brand-deep"
+                    >
+                      <Plus className="size-4" />
+                    </Button>
+                  </div>
+                </article>
+              ))}
             </div>
-          </Link>
-        </div>
-      )}
+          )}
+        </section>
+      </div>
+      <CustomerBottomNav />
     </main>
   );
 }

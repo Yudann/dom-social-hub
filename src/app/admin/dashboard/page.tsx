@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import TransactionCalendarDialog from "@/components/dashboard/TransactionCalendarDialog";
 import { getDashboardStats } from "@/services/dashboard.service";
 import { getOrders } from "@/services/order.service";
+import { Order } from "@/types/order";
 
 function formatRupiah(amount: number) {
   return `Rp${amount.toLocaleString("id-ID")}`;
@@ -69,10 +70,11 @@ export default async function DashboardPage({
 }) {
   const { from, to } = await searchParams;
 
-  const [stats, orders] = await Promise.all([getDashboardStats(), getOrders()]);
+  const [stats, rawOrders] = await Promise.all([getDashboardStats(), getOrders()]);
+  const orders = rawOrders as Order[];
 
   const transactionDates = Array.from(
-    new Set(orders.map((o: any) => toDateKey(o.created_at))),
+    new Set(orders.map((o) => toDateKey(o.created_at))),
   );
 
   const filteredOrders = (() => {
@@ -81,7 +83,7 @@ export default async function DashboardPage({
     const start = from;
     const end = to ?? from;
 
-    return orders.filter((o: any) => {
+    return orders.filter((o) => {
       const key = toDateKey(o.created_at);
 
       return key >= start && key <= end;
@@ -89,7 +91,7 @@ export default async function DashboardPage({
   })();
 
   const filteredRevenue = filteredOrders.reduce(
-    (sum: number, o: any) =>
+    (sum: number, o: Order) =>
       sum +
       (o.status === "completed" || o.payment_status === "paid"
         ? Number(o.total_amount ?? 0)
@@ -122,9 +124,9 @@ export default async function DashboardPage({
     const key = toDateKey(day);
 
     const total = orders
-      .filter((order: any) => toDateKey(order.created_at) === key)
+      .filter((order) => toDateKey(order.created_at) === key)
       .reduce(
-        (sum: number, order: any) => sum + Number(order.total_amount ?? 0),
+        (sum: number, order: Order) => sum + Number(order.total_amount ?? 0),
 
         0,
       );
@@ -368,7 +370,7 @@ export default async function DashboardPage({
             "
           >
             <tbody>
-              {displayedOrders.map((order: any) => (
+              {displayedOrders.map((order) => (
                 <tr
                   key={order.id}
                   className="

@@ -9,6 +9,8 @@ import {
   CreditCard,
   Boxes,
   FileText,
+  ChefHat,
+  Coffee,
 } from "lucide-react";
 import {
   Sidebar,
@@ -45,6 +47,13 @@ const groups = [
       ["Reports", "/admin/reports", FileText],
     ],
   ],
+  [
+    "OPERATIONS",
+    [
+      ["Kitchen", "/kitchen", ChefHat],
+      ["Bar", "/bar", Coffee],
+    ],
+  ],
 ] as const;
 export default function AppSidebar() {
   const path = usePathname();
@@ -52,11 +61,11 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="p-4">
-          <b className="group-data-[collapsible=icon]:hidden">Dapur Ina Aina</b>
+          <b className="group-data-[collapsible=icon]:hidden">Hardy Coffee</b>
           <p className="text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">
-            Restaurant System
+            Eatery Management
           </p>
-          <b className="hidden group-data-[collapsible=icon]:block">DIA</b>
+          <b className="hidden group-data-[collapsible=icon]:block">HC</b>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -67,7 +76,7 @@ export default function AppSidebar() {
               {items.map(([title, href, Icon]) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
-                    asChild
+                    render={<Link href={href} />}
                     isActive={path === href}
                     tooltip={title}
                     className="
@@ -80,33 +89,23 @@ export default function AppSidebar() {
       data-[active=true]:text-primary
     "
                   >
-                    <Link
-                      href={href}
+                    <Icon
                       className="
-        flex
-        items-center
-        gap-3
-        w-full
-      "
-                    >
-                      <Icon
-                        className="
           size-5
           shrink-0
         "
-                      />
+                    />
 
-                      <span
-                        className="
+                    <span
+                      className="
           truncate
           transition-all
           duration-200
           group-data-[collapsible=icon]:hidden
-        "
-                      >
-                        {title}
-                      </span>
-                    </Link>
+      "
+                    >
+                      {title}
+                    </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

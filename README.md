@@ -1,6 +1,6 @@
-# Dapur Ina Aina
+# Hardy Coffee and Eatery Management System
 
-Sistem informasi restoran berbasis Next.js untuk mengelola menu, stok, pesanan, pembayaran, dan operasional kasir. Project ini dibuat untuk kebutuhan akademik dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
+Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional Hardy Coffee and Eatery. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
 
 ## Teknologi
 
@@ -16,6 +16,8 @@ Sistem informasi restoran berbasis Next.js untuk mengelola menu, stok, pesanan, 
 ### Customer
 
 - Melihat menu berdasarkan kategori.
+- Home customer mobile-first, shortcut menu, dan favorite products.
+- Product detail dan bottom navigation customer.
 - Menambahkan produk ke keranjang.
 - Checkout tanpa login.
 - Memilih pembayaran cash, QRIS, atau transfer.
@@ -102,6 +104,7 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 4. `supabase/migrations/002_payment_integrity.sql`
 5. `supabase/migrations/003_cashier_realtime.sql`
 6. `supabase/seed/product_seed.sql` untuk data menu awal
+7. `supabase/migrations/004_hardy_operational_integrity.sql` untuk station produk, index order, dan RLS tabel restoran.
 
 Migration payment melakukan hal berikut:
 
@@ -125,36 +128,61 @@ where oid = 'public.payments'::regclass;
 
 Migration `003_cashier_realtime.sql` menambahkan tabel `orders` ke publication `supabase_realtime` dan menyiapkan policy SELECT agar event order baru dapat diterima oleh akun kasir.
 
+Migration `004_hardy_operational_integrity.sql` menambahkan station opsional pada produk (`kitchen` atau `bar`) agar antrean operasional tidak bergantung pada tebakan nama produk. Produk lama tetap aman karena nilai station boleh `NULL`; dashboard memakai fallback kategori/nama sampai data station dilengkapi.
+
 ## Akun Demo
 
-Sistem memiliki dua role terautentikasi:
+Sistem memiliki role terautentikasi berikut:
 
 | Role | Email demo | Route utama |
 | --- | --- | --- |
 | Administrator | `admin@dapur.com` | `/admin/dashboard` |
 | Kasir | `kasir@dapur.com` | `/cashier` |
+| Kitchen Staff | akun dengan role `kitchen` | `/kitchen` |
+| Bar Staff | akun dengan role `bar` | `/bar` |
 
 Password demo dibagikan oleh pemilik project untuk kebutuhan pengujian dan tidak boleh digunakan sebagai password production.
 
+Akun kitchen dan bar menggunakan tabel `users` yang sama dengan nilai `role` masing-masing. Kredensialnya perlu dibuat oleh owner/admin di environment Supabase aktif sebelum pengujian.
+
 Customer tidak membutuhkan login dan dapat mengakses `/`.
+
+### QR Self Ordering
+
+QR meja dapat diarahkan ke URL customer dengan query `table`, misalnya:
+
+```text
+https://domain-cafe.example/menu?table=12
+```
+
+Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai checkout serta disimpan pada kolom `orders.table_number`. Jika URL tidak memiliki parameter meja, checkout diperlakukan sebagai take away/tanpa nomor meja.
 
 ## Route Penting
 
 | Route | Kegunaan |
 | --- | --- |
 | `/` | Menu customer |
+| `/splash` | Splash screen Hardy dengan transisi ke menu |
+| `/menu` | Digital menu Hardy |
+| `/menu/[id]` | Detail produk |
 | `/cart` | Keranjang customer |
 | `/checkout` | Checkout customer |
 | `/payment/[id]` | Instruksi pembayaran customer |
 | `/dummy-qr` | QRIS dummy akademik |
 | `/order-success/[id]` | Konfirmasi order customer |
+| `/orders` | Lookup status order customer |
 | `/orders/[id]` | Detail/status order |
 | `/login` | Login administrator/kasir |
+| `/account` | Akun customer |
+| `/account/settings` | Pengaturan akun customer |
+| `/account/help` | Bantuan dan FAQ customer |
 | `/cashier` | Dashboard kasir |
 | `/cashier/billing` | POS/billing kasir |
 | `/cashier/orders` | Daftar order kasir |
 | `/cashier/payment` | Pembayaran kasir |
 | `/cashier/payment/success/[id]` | Receipt pembayaran kasir |
+| `/kitchen` | Antrean kitchen dan status pengerjaan |
+| `/bar` | Antrean minuman dan status pengerjaan |
 | `/admin/dashboard` | Dashboard administrator |
 | `/admin/products` | Produk |
 | `/admin/categories` | Kategori |
@@ -179,6 +207,7 @@ dapur-ina-aina/
 │  │  ├─ order/            # Table, form, receipt, dialog order
 │  │  ├─ product/          # CRUD produk dan statistik stok
 │  │  ├─ category/         # CRUD kategori
+│  │  ├─ operations/       # Board workflow kitchen dan bar
 │  │  └─ ui/               # Komponen UI generik
 │  ├─ hooks/               # React hooks
 │  ├─ lib/                 # Supabase client, auth helper, utility
@@ -270,6 +299,7 @@ with check (true);
 ### Produk tidak tampil
 
 - Pastikan `NEXT_PUBLIC_SUPABASE_URL` dan anon key benar.
+- Pastikan project Supabase dalam keadaan aktif dan dapat diakses melalui Data API.
 - Pastikan migration product sudah dijalankan.
 - Pastikan `product_seed.sql` sudah dijalankan bila database masih kosong.
 
@@ -286,18 +316,17 @@ Perubahan stok dilakukan saat order berhasil dibuat. Periksa policy update pada 
 ### Notifikasi realtime tidak muncul
 
 - Pastikan `003_cashier_realtime.sql` sudah dijalankan.
-- Pastikan status kecil `Realtime aktif` muncul pada halaman kasir.
 - Pastikan browser tidak memblokir audio; suara dapat diaktifkan melalui tombol speaker pada notification stack.
 - Notifikasi hanya dibuat untuk order dengan `source = customer`, bukan order yang dibuat dari POS kasir.
 
-## Status Verifikasi
+## Status Verifikasi Lokal
 
-Flow utama sudah diuji pada deployment:
+Fondasi Hardy saat ini sudah diverifikasi dengan:
 
-- Login administrator dan kasir.
-- Dashboard, produk, kategori, order, laporan, dan stock management.
-- Billing kasir dan validasi stok.
-- Pembuatan order dan payment record.
-- Konfirmasi payment sampai `paid`.
-- Receipt pembayaran.
-- Lifecycle order `processing → ready → completed`.
+- `npm run build` berhasil.
+- Route splash, account, menu, product detail, dan order lookup terdaftar dalam App Router.
+- Lint targeted untuk route baru berhasil tanpa error.
+- Error boundary customer menampilkan retry saat koneksi database gagal.
+- `/orders/[id]` berlangganan perubahan status order secara realtime pada channel order spesifik.
+
+End-to-end runtime terhadap Supabase tetap membutuhkan project yang aktif dan environment variable yang valid.

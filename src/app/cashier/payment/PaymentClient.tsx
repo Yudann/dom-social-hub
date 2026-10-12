@@ -6,18 +6,20 @@ import { confirmPayment } from "@/services/order.service";
 import { useRouter } from "next/navigation";
 import { Banknote, QrCode, CreditCard } from "lucide-react";
 import Modal from "@/components/ui/Modal";
+import { Order, PaymentMethod } from "@/types/order";
 
-export default function PaymentClient({order}:{order:any}) {
- const [method,setMethod]=useState("cash");
+export default function PaymentClient({order}:{order: Order | null}) {
+ const [method,setMethod]=useState<PaymentMethod>("cash");
  const [loading,setLoading]=useState(false);
  const [confirmOpen,setConfirmOpen]=useState(false);
  const router=useRouter();
 
  if(!order) return <main className="p-6">Order tidak ditemukan</main>;
+ const orderId = order.id;
 
  async function pay(){
    setLoading(true);
-   try { await confirmPayment(order.id, method); router.push(`/cashier/payment/success/${order.id}`); }
+   try { await confirmPayment(orderId, method); router.push(`/cashier/payment/success/${orderId}`); }
    finally { setLoading(false); setConfirmOpen(false); }
  }
 
@@ -25,7 +27,7 @@ export default function PaymentClient({order}:{order:any}) {
   ["cash","Tunai",Banknote],
   ["transfer","Transfer",CreditCard],
   ["qris","QRIS",QrCode],
- ] as const;
+  ] as const satisfies readonly [PaymentMethod, string, typeof Banknote][];
 
  return (
  <main className="min-h-screen bg-neutral-50 p-5">

@@ -1,8 +1,24 @@
 import { supabase } from "@/lib/supabase";
-import { CreateOrderPayload } from "@/types/order";
+import { CreateOrderPayload, OrderStatus, PaymentMethod } from "@/types/order";
+
+const allowedOrderStatuses: readonly OrderStatus[] = [
+  "pending",
+  "processing",
+  "ready",
+  "completed",
+  "cancelled",
+];
+
+const allowedPaymentMethods: readonly PaymentMethod[] = [
+  "cash",
+  "bca_va",
+  "debit_card",
+  "qris",
+  "transfer",
+];
 
 function generateOrderNumber() {
-  return `ORD-${Date.now()}`;
+  return `ORD-${Date.now()}-${globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 export async function getOrders() {
@@ -12,7 +28,7 @@ export async function getOrders() {
       *,
       items:order_items(
         *,
-        product:products(name)
+        product:products(name, station, category:categories(name))
       )
     `)
     .order("created_at", { ascending: false });
@@ -28,14 +44,14 @@ export async function createOrder(payload: CreateOrderPayload) {
 
   const { data: products, error: stockError } = await supabase
     .from("products")
-    .select("id, name, stock")
+    .select("id, name, price, stock")
     .in("id", productIds);
 
   if (stockError) {
     throw new Error(stockError.message);
   }
 
-  for (const item of payload.items) {
+  const authoritativeItems = payload.items.map((item) => {
     const product = products?.find((p) => p.id === item.product_id);
 
     if (!product) {
@@ -47,9 +63,14 @@ export async function createOrder(payload: CreateOrderPayload) {
         `Stock ${product.name} tidak mencukupi. Tersedia ${product.stock}`
       );
     }
-  }
 
-  const total_amount = payload.items.reduce(
+    return {
+      ...item,
+      price: product.price,
+    };
+  });
+
+  const total_amount = authoritativeItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
@@ -61,6 +82,7 @@ export async function createOrder(payload: CreateOrderPayload) {
       customer_name: payload.customer_name,
       source: payload.source ?? "customer",
       payment_method: payload.payment_method ?? "cash",
+      table_number: payload.table_number ?? null,
       payment_status: "pending",
       total_amount,
       status: "pending",
@@ -91,7 +113,7 @@ export async function createOrder(payload: CreateOrderPayload) {
   const { error: itemError } = await supabase
     .from("order_items")
     .insert(
-      payload.items.map((item) => ({
+      authoritativeItems.map((item) => ({
         order_id: order.id,
         product_id: item.product_id,
         quantity: item.quantity,
@@ -107,7 +129,7 @@ export async function createOrder(payload: CreateOrderPayload) {
   }
 
   // Phase 1: Kurangi stok setelah order berhasil dibuat
-  for (const item of payload.items) {
+  for (const item of authoritativeItems) {
     const product = products?.find((p) => p.id === item.product_id);
 
     if (!product) continue;
@@ -127,7 +149,11 @@ export async function createOrder(payload: CreateOrderPayload) {
   return order;
 }
 
-export async function updateOrderStatus(id: string, status: string) {
+export async function updateOrderStatus(id: string, status: OrderStatus) {
+  if (!allowedOrderStatuses.includes(status)) {
+    throw new Error("Status order tidak valid");
+  }
+
   const { error } = await supabase
     .from("orders")
     .update({ status })
@@ -145,10 +171,6 @@ export async function deleteOrder(id: string) {
   if (error) throw new Error(error.message);
 }
 export async function getOrderById(id: string) {
-
-  console.log("SERVICE ORDER ID:", id);
-
-
   const { data, error } = await supabase
     .from("orders")
     .select(`
@@ -158,15 +180,15 @@ export async function getOrderById(id: string) {
         quantity,
         price,
         subtotal,
-        product_id
+        product_id,
+        product:products(name, station, category:categories(name))
       )
     `)
     .eq("id", id)
     .maybeSingle();
 
 
-  if(error){
-    console.error("GET ORDER ERROR:", error);
+  if (error) {
     throw new Error(error.message);
   }
 
@@ -182,8 +204,12 @@ export async function getOrderById(id: string) {
 
 export async function confirmPayment(
   orderId: string,
-  method: string
+  method: PaymentMethod
 ) {
+  if (!allowedPaymentMethods.includes(method)) {
+    throw new Error("Metode pembayaran tidak valid");
+  }
+
   const { data: payment, error: paymentError } = await supabase
  .from("payments")
   .update({

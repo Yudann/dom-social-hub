@@ -6,6 +6,8 @@ export type ProductStatus =
   | "low_stock"
   | "out_of_stock";
 
+export type ProductStation = "kitchen" | "bar";
+
 
 
 export interface Product {
@@ -31,6 +33,7 @@ export interface Product {
 
 
   status: ProductStatus;
+  station?: ProductStation | null;
 
 
   category?: Category;
@@ -60,6 +63,7 @@ export interface CreateProductPayload {
   price: number;
 
   stock: number;
+  station?: ProductStation | null;
 
 }
 
@@ -80,5 +84,6 @@ export interface UpdateProductPayload {
   price?: number;
 
   stock?: number;
+  station?: ProductStation | null;
 
 }

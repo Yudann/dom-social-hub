@@ -17,6 +17,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { Product } from "@/types/product";
 import ProductDialog from "./ProductDialog";
 import ProductDeleteDialog from "./ProductDeleteDialog";
+import Image from "next/image";
 
 interface Props {
   product: Product;
@@ -27,9 +28,12 @@ export default function ProductRow({ product }: Props) {
     <TableRow>
       <TableCell>
         {product.image_url ? (
-          <img
+          <Image
             src={product.image_url}
             alt={product.name}
+            width={80}
+            height={80}
+            unoptimized
             className="h-10 w-10 rounded-xl object-cover"
           />
         ) : (

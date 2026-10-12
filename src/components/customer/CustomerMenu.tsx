@@ -2,15 +2,18 @@
 
 import { useMemo, useState } from "react";
 import { Product } from "@/types/product";
+import { PaymentMethod } from "@/types/order";
+import { CartItem } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
 import { useRouter } from "next/navigation";
 import Notification from "@/components/ui/Notification";
+import Image from "next/image";
 
 export default function CustomerMenu({ products }: { products: Product[] }) {
-  const [cart, setCart] = useState<any[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [name, setName] = useState("");
   const [table, setTable] = useState("");
-  const [payment, setPayment] = useState("cash");
+  const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [error, setError] = useState("");
   const router = useRouter();
 
@@ -36,6 +39,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
           product_id: product.id,
           name: product.name,
           price: product.price,
+          stock: product.stock,
           quantity: 1,
         },
       ];
@@ -56,7 +60,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
     try { setError(""); const order = await createOrder({
       customer_name: name || "Guest",
       table_number: table || null,
-      payment_method: payment as any,
+      payment_method: payment,
       source: "customer",
       items: cart,
     });
@@ -77,7 +81,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
         {products.map((product)=>(
           <div key={product.id} className="rounded-3xl bg-white p-3 shadow-sm">
             {product.image_url ? (
-              <img src={product.image_url} className="h-32 w-full rounded-2xl object-cover"/>
+              <Image src={product.image_url} alt={product.name} width={640} height={320} unoptimized className="h-32 w-full rounded-2xl object-cover"/>
             ):(
               <div className="h-32 rounded-2xl bg-muted"/>
             )}
@@ -117,7 +121,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
           value={table} onChange={e=>setTable(e.target.value)}/>
 
         <select className="mt-2 w-full rounded-xl border p-2"
-          value={payment} onChange={e=>setPayment(e.target.value)}>
+          value={payment} onChange={e=>setPayment(e.target.value as PaymentMethod)}>
           <option value="cash">Tunai</option>
           <option value="debit_card">Debit / Kartu Kredit</option>
           <option value="qris">QRIS</option>
