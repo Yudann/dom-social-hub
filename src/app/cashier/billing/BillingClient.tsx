@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createOrder } from "@/services/order.service";
 import { useCashierCart } from "@/stores/cashier-cart";
 import { Search, Plus, Minus, Trash2, ShoppingCart } from "lucide-react";
@@ -27,6 +27,24 @@ export default function BillingPage({products}:{products:{category:string; produ
   const [tableNumber,setTableNumber]=useState("");
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+
+      if (event.key === "Escape" && document.activeElement === searchRef.current) {
+        setSearch("");
+        searchRef.current?.blur();
+      }
+    }
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const filtered=useMemo(
     () =>
@@ -76,7 +94,8 @@ export default function BillingPage({products}:{products:{category:string; produ
             <h1 className="pt-1 text-2xl font-bold">Buat Pesanan</h1>
             <div className="mt-5 flex items-center gap-2 rounded-xl border bg-white px-4">
             <Search className="size-4"/>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." className="h-12 w-full outline-none"/>
+            <input ref={searchRef} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." aria-label="Cari produk" className="h-12 w-full outline-none"/>
+            <kbd className="hidden rounded-md border bg-neutral-50 px-2 py-1 text-xs text-muted-foreground sm:inline-flex">Ctrl K</kbd>
             </div>
           </div>
 

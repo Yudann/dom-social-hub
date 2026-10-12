@@ -1,0 +1,74 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import OrderActions from "./OrderActions";
+import { Order } from "@/types/order";
+
+export default function OrdersList({ orders }: { orders: Order[] }) {
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [payment, setPayment] = useState("all");
+
+  const filtered = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    return orders.filter((order) => {
+      const matchesQuery = !normalizedQuery ||
+        order.order_number.toLowerCase().includes(normalizedQuery) ||
+        (order.customer_name || "").toLowerCase().includes(normalizedQuery) ||
+        (order.table_number || "").toLowerCase().includes(normalizedQuery);
+      const matchesStatus = status === "all" || order.status === status;
+      const matchesPayment = payment === "all" || order.payment_status === payment;
+      return matchesQuery && matchesStatus && matchesPayment;
+    });
+  }, [orders, payment, query, status]);
+
+  return (
+    <>
+      <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Cari nomor order, customer, atau meja..."
+          aria-label="Cari order"
+          className="h-11 rounded-xl border px-3 outline-none focus:ring-2 focus:ring-brand-deep/20"
+        />
+        <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter status order" className="h-11 rounded-xl border px-3">
+          <option value="all">Semua status</option>
+          <option value="pending">Pending</option>
+          <option value="processing">Diproses</option>
+          <option value="ready">Siap disajikan</option>
+          <option value="completed">Selesai</option>
+          <option value="cancelled">Dibatalkan</option>
+        </select>
+        <select value={payment} onChange={(event) => setPayment(event.target.value)} aria-label="Filter status pembayaran" className="h-11 rounded-xl border px-3">
+          <option value="all">Semua pembayaran</option>
+          <option value="pending">Belum bayar</option>
+          <option value="paid">Lunas</option>
+          <option value="failed">Gagal</option>
+        </select>
+      </div>
+
+      <p className="mt-4 text-sm text-muted-foreground">Menampilkan {filtered.length} dari {orders.length} order</p>
+
+      <div className="mt-3 space-y-4">
+        {filtered.length === 0 && (
+          <div className="rounded-3xl bg-white p-8 text-center text-muted-foreground shadow-sm">Order tidak ditemukan.</div>
+        )}
+        {filtered.map((order) => (
+          <div key={order.id} className="rounded-3xl bg-white p-5 shadow-sm">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-bold">{order.order_number}</h2>
+                <p className="text-sm text-muted-foreground">{order.customer_name || "Walk In"}</p>
+                <p className="mt-1 font-semibold">Rp{order.total_amount.toLocaleString("id-ID")}</p>
+                <p className="text-sm">Pembayaran: {order.payment_method || "-"} ({order.payment_status || "pending"})</p>
+                <p className="text-sm">Meja: {order.table_number || "Take away"}</p>
+              </div>
+              <OrderActions id={order.id} status={order.status} paymentStatus={order.payment_status} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
