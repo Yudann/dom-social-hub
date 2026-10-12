@@ -2,6 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
+import QRCode from "qrcode";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +21,7 @@ export default function RestaurantTablePage({ tables }: { tables: RestaurantTabl
   const router = useRouter();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [qrPreview, setQrPreview] = useState<{ tableNumber: number; url: string; dataUrl: string } | null>(null);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +72,16 @@ export default function RestaurantTablePage({ tables }: { tables: RestaurantTabl
     await navigator.clipboard.writeText(url);
   }
 
+  async function showQr(tableNumber: number) {
+    const url = `${window.location.origin}/menu?table=${tableNumber}`;
+    const dataUrl = await QRCode.toDataURL(url, {
+      width: 280,
+      margin: 2,
+      color: { dark: "#14281f", light: "#ffffff" },
+    });
+    setQrPreview({ tableNumber, url, dataUrl });
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -95,11 +108,29 @@ export default function RestaurantTablePage({ tables }: { tables: RestaurantTabl
             <select value={table.status} onChange={(event) => void changeStatus(table, event.target.value)} className="mt-5 h-10 w-full rounded-full border border-black/10 bg-brand-cream px-4 text-sm font-semibold outline-none focus:ring-2 focus:ring-brand-green/30" aria-label={`Status meja ${table.table_number}`}>
               {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
-            <button type="button" onClick={() => void copyLink(table.table_number)} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-brand-green/30 text-sm font-bold text-brand-green hover:bg-brand-mint"><Copy className="size-4" /> Salin link QR self-order</button>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => void copyLink(table.table_number)} className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-green/30 text-xs font-bold text-brand-green hover:bg-brand-mint"><Copy className="size-4" /> Salin link</button>
+              <button type="button" onClick={() => void showQr(table.table_number)} className="inline-flex h-10 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white hover:bg-brand-deep">Tampilkan QR</button>
+            </div>
           </article>
         ))}
       </section>
       {tables.length === 0 && <div className="rounded-3xl border border-dashed border-brand-green/20 bg-white p-12 text-center text-sm text-muted-foreground">Belum ada meja. Tambahkan nomor meja pertama untuk mulai self-order.</div>}
+
+      {qrPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 p-5" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <h2 id="qr-title" className="text-xl font-bold">QR Meja {qrPreview.tableNumber}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Scan untuk membuka menu Hardy dengan meja otomatis terisi.</p>
+            <Image src={qrPreview.dataUrl} alt={`QR self-order meja ${qrPreview.tableNumber}`} width={256} height={256} unoptimized className="mx-auto mt-5 size-64 rounded-xl border border-black/5 p-2" />
+            <p className="mt-3 break-all text-xs text-muted-foreground">{qrPreview.url}</p>
+            <div className="mt-5 flex gap-2">
+              <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => setQrPreview(null)}>Tutup</Button>
+              <Button type="button" className="flex-1 rounded-full bg-brand-green hover:bg-brand-deep" onClick={() => window.print()}>Cetak</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
