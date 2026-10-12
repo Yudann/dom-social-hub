@@ -39,9 +39,9 @@ export default function ReceiptCard({ order, showHome = false }: { order: Order;
 
       <button
         onClick={downloadPdf}
-        className="mt-5 w-full rounded-xl bg-[#10D777] py-3 font-semibold text-white"
+        className="mt-5 w-full rounded-xl bg-brand-deep py-3 font-semibold text-white print:hidden"
       >
-        Download PDF Struk
+        Cetak Struk
       </button>
 
       {showHome && (
