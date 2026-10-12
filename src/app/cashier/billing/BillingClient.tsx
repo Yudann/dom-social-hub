@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Product } from "@/types/product";
 import Image from "next/image";
+import Notification from "@/components/ui/Notification";
 
 type BillingItem = {
   product_id: string;
@@ -23,7 +24,9 @@ export default function BillingPage({products}:{products:{category:string; produ
 
   const [search,setSearch]=useState("");
   const [name,setName]=useState("");
+  const [tableNumber,setTableNumber]=useState("");
   const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
 
   const filtered=useMemo(
     () =>
@@ -42,30 +45,39 @@ export default function BillingPage({products}:{products:{category:string; produ
     if(!items.length) return;
 
     setLoading(true);
+    setError("");
+    try {
+      const order=await createOrder({
+        customer_name:name || "Walk In Customer",
+        table_number: tableNumber.trim() || null,
+        source:"cashier",
+        payment_method:"pending",
+        items:items.map((i: BillingItem)=>({
+          product_id:i.product_id,
+          quantity:i.quantity,
+          price:i.price
+        }))
+      });
 
-    const order=await createOrder({
-      customer_name:name || "Walk In Customer",
-      source:"cashier",
-      payment_method:"pending",
-            items:items.map((i: BillingItem)=>({
-        product_id:i.product_id,
-        quantity:i.quantity,
-        price:i.price
-      }))
-    });
-
-    clear();
-    router.push(`/cashier/payment?order=${order.id}`);
+      clear();
+      router.push(`/cashier/payment?order=${order.id}`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Order gagal dibuat. Coba lagi.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <main className="min-h-screen bg-neutral-50 p-5">
       <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[1.5fr_1fr]">
         <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h1 className="text-2xl font-bold">Buat Pesanan</h1>
-          <div className="mt-5 flex items-center gap-2 rounded-xl border px-4">
+          <div className="sticky top-0 z-20 -mx-5 bg-white px-5 pb-5">
+            <h1 className="pt-1 text-2xl font-bold">Buat Pesanan</h1>
+            <div className="mt-5 flex items-center gap-2 rounded-xl border bg-white px-4">
             <Search className="size-4"/>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk..." className="h-12 w-full outline-none"/>
+            </div>
           </div>
 
           <div className="mt-5 space-y-8">
@@ -110,8 +122,9 @@ export default function BillingPage({products}:{products:{category:string; produ
           </div>
         </section>
 
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
+        <section className="rounded-3xl bg-white p-5 shadow-sm lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:self-start lg:overflow-y-auto">
           <div className="flex gap-2 items-center"><ShoppingCart/><h2 className="text-xl font-bold">Keranjang</h2></div>
+          {error && <div className="mt-4"><Notification type="error" message={error} /></div>}
           <div className="mt-5 space-y-3">
           {items.map((i: BillingItem)=>(
             <div key={i.product_id} className="flex justify-between rounded-2xl bg-neutral-50 p-3">
@@ -130,6 +143,7 @@ export default function BillingPage({products}:{products:{category:string; produ
           ))}
           </div>
           <input className="mt-5 h-12 w-full rounded-xl border px-4" placeholder="Nama customer" value={name} onChange={e=>setName(e.target.value)}/>
+          <input className="mt-3 h-12 w-full rounded-xl border px-4" inputMode="numeric" placeholder="Nomor meja (opsional)" value={tableNumber} onChange={e=>setTableNumber(e.target.value.replace(/[^0-9]/g, ""))}/>
           <div className="mt-5 flex justify-between font-bold text-lg">
             <span>Total</span><span>Rp{total.toLocaleString("id-ID")}</span>
           </div>
