@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import OrderActions from "./OrderActions";
 import { Order } from "@/types/order";
 
-export default function OrdersList({ orders, dateFrom, dateTo, totalRevenue, paidCount }: { orders: Order[]; dateFrom: string; dateTo: string; totalRevenue: number; paidCount: number }) {
+export default function OrdersList({ orders, dateFrom, dateTo, source, method, totalRevenue, paidCount }: { orders: Order[]; dateFrom: string; dateTo: string; source: string; method: string; totalRevenue: number; paidCount: number }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [payment, setPayment] = useState("all");
@@ -31,8 +31,21 @@ export default function OrdersList({ orders, dateFrom, dateTo, totalRevenue, pai
             <input id="from" name="from" type="date" defaultValue={dateFrom} className="h-11 rounded-xl border px-3" />
             <label className="text-sm font-medium" htmlFor="to">Sampai</label>
             <input id="to" name="to" type="date" defaultValue={dateTo} className="h-11 rounded-xl border px-3" />
-            <button type="submit" className="h-11 rounded-xl bg-brand-deep px-4 text-sm font-semibold text-white">Terapkan tanggal</button>
-            {(dateFrom || dateTo) && <a href="/cashier/orders" className="text-sm text-muted-foreground underline">Reset</a>}
+            <select name="source" defaultValue={source} aria-label="Filter sumber order" className="h-11 rounded-xl border px-3">
+              <option value="">Semua sumber</option>
+              <option value="customer">QR / Customer</option>
+              <option value="cashier">Kasir / POS</option>
+            </select>
+            <select name="method" defaultValue={method} aria-label="Filter metode pembayaran" className="h-11 rounded-xl border px-3">
+              <option value="">Semua metode bayar</option>
+              <option value="cash">Tunai</option>
+              <option value="transfer">Transfer</option>
+              <option value="qris">QRIS</option>
+              <option value="bca_va">BCA VA</option>
+              <option value="debit_card">Kartu debit</option>
+            </select>
+            <button type="submit" className="h-11 rounded-xl bg-brand-deep px-4 text-sm font-semibold text-white">Terapkan filter</button>
+            {(dateFrom || dateTo || source || method) && <a href="/cashier/orders" className="text-sm text-muted-foreground underline">Reset</a>}
           </div>
         </form>
       </div>
