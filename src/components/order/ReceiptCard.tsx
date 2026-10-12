@@ -11,7 +11,7 @@ export default function ReceiptCard({ order, showHome = false }: { order: Order;
   return (
     <div className="rounded-3xl bg-white p-6 shadow-sm print:shadow-none">
       <div className="text-center border-b pb-4">
-        <h2 className="text-xl font-bold text-brand-deep">Hardy Coffee and Eatery</h2>
+        <h2 className="text-xl font-bold text-brand-deep">hardi Coffee and Eatery</h2>
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
       </div>
 

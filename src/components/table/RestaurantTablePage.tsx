@@ -85,7 +85,7 @@ export default function RestaurantTablePage({ tables }: { tables: RestaurantTabl
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">Hardy Floor Plan</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">hardi Floor Plan</p>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.04em]">Meja restoran</h1>
         <p className="mt-2 text-sm text-muted-foreground">Kelola meja dan salin link self-order untuk ditempatkan pada QR meja.</p>
       </header>
@@ -121,7 +121,7 @@ export default function RestaurantTablePage({ tables }: { tables: RestaurantTabl
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 p-5" role="dialog" aria-modal="true" aria-labelledby="qr-title">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
             <h2 id="qr-title" className="text-xl font-bold">QR Meja {qrPreview.tableNumber}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Scan untuk membuka menu Hardy dengan meja otomatis terisi.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Scan untuk membuka menu hardi dengan meja otomatis terisi.</p>
             <Image src={qrPreview.dataUrl} alt={`QR self-order meja ${qrPreview.tableNumber}`} width={256} height={256} unoptimized className="mx-auto mt-5 size-64 rounded-xl border border-black/5 p-2" />
             <p className="mt-3 break-all text-xs text-muted-foreground">{qrPreview.url}</p>
             <div className="mt-5 flex gap-2">

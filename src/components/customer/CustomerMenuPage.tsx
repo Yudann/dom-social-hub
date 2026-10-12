@@ -29,7 +29,7 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-neutral-500">Hardy Coffee and Eatery</p>
+            <p className="text-sm text-neutral-500">hardi Coffee and Eatery</p>
             <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-dark">Menu</h1>
           </div>
           <Link href="/" className="rounded-full p-2 text-brand-green hover:bg-white" aria-label="Kembali ke home">
@@ -70,7 +70,7 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
                       </Link>
                       <Link href={`/menu/${product.id}`} className="min-w-0 flex-1">
                         <h3 className="font-bold text-brand-dark">{product.name}</h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Racikan Hardy yang dibuat untuk menemani harimu."}</p>
+                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Racikan hardi yang dibuat untuk menemani harimu."}</p>
                         <p className="mt-1 text-sm font-bold text-brand-green">Rp{product.price.toLocaleString("id-ID")}</p>
                       </Link>
                       <button type="button" disabled={product.stock === 0} onClick={() => add(product)} aria-label={`Tambah ${product.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-white transition hover:bg-brand-deep disabled:bg-neutral-200 disabled:text-neutral-400">

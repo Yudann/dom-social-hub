@@ -7,7 +7,7 @@ export default function AccountSettingsPage() {
       <div className="mx-auto max-w-2xl">
         <Link href="/account" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-green"><ArrowLeft className="size-4" /> Kembali ke akun</Link>
         <h1 className="mt-6 text-3xl font-bold tracking-[-0.04em]">Pengaturan</h1>
-        <p className="mt-2 text-sm text-neutral-500">Atur pengalaman pemesanan di Hardy.</p>
+        <p className="mt-2 text-sm text-neutral-500">Atur pengalaman pemesanan di hardi.</p>
         <div className="mt-8 divide-y divide-black/5 rounded-3xl bg-white px-5 shadow-sm ring-1 ring-black/5">
           <div className="flex items-center gap-4 py-5"><Bell className="size-5 text-brand-green" /><span className="flex-1 text-sm font-semibold">Notifikasi status pesanan</span><span className="text-xs text-neutral-400">Otomatis</span></div>
           <div className="flex items-center gap-4 py-5"><Globe2 className="size-5 text-brand-green" /><span className="flex-1 text-sm font-semibold">Bahasa</span><span className="text-xs text-neutral-400">Indonesia</span></div>

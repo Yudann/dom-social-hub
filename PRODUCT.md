@@ -16,11 +16,11 @@ web
 
 ## Product Purpose
 
-Hardy Coffee and Eatery Management System is a web-based cafe operating system that connects customer self-ordering with kitchen, bar, cashier, and owner workflows. Success means a customer can order from a table, staff can process the order by station, and the owner can manage the business from one system.
+hardi Coffee and Eatery Management System is a web-based cafe operating system that connects customer self-ordering with kitchen, bar, cashier, and owner workflows. Success means a customer can order from a table, staff can process the order by station, and the owner can manage the business from one system.
 
 ## Positioning
 
-The product combines QR-based self ordering, a digital menu, realtime order tracking, and station-aware cafe operations in one system for Hardy Coffee and Eatery.
+The product combines QR-based self ordering, a digital menu, realtime order tracking, and station-aware cafe operations in one system for hardi Coffee and Eatery.
 
 ## Operating Context
 
@@ -36,13 +36,13 @@ The product combines QR-based self ordering, a digital menu, realtime order trac
 - Preserve working customer ordering, cashier POS, admin management, and Supabase integration where practical.
 - Add QR table context, digital menu, realtime customer order status, kitchen workflow, and bar workflow.
 - Keep the existing repository history and do not change the Git remote during this development phase.
-- Use the supplied Hardy references as design reference only, not as assets to copy directly.
+- Use the supplied hardi references as design reference only, not as assets to copy directly.
 - Database changes must be reviewed before migrations are created or executed.
 - Payment and inventory behavior must be treated as explicit product work, not assumed complete from the legacy demo flow.
 
 ## Brand Commitments
 
-- Product name: Hardy Coffee and Eatery Management System.
+- Product name: hardi Coffee and Eatery Management System.
 - Brand presentation: modern, premium, clean, warm, and natural.
 - Confirmed direction: deep green primary, cream secondary, neutral dark, and coffee-toned accents.
 - The supplied Hardy design system and screen references guide the visual language while remaining reference-only.

@@ -63,7 +63,7 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="p-4">
-          <b className="group-data-[collapsible=icon]:hidden">Hardy Coffee</b>
+          <b className="group-data-[collapsible=icon]:hidden">hardi Coffee</b>
           <p className="text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">
             Eatery Management
           </p>

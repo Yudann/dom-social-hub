@@ -10,7 +10,7 @@ export default function GlobalError({ reset }: { reset: () => void }) {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-green">
           <AlertCircle className="h-7 w-7" aria-hidden="true" />
         </div>
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.24em] text-brand-green/70">Hardy Coffee and Eatery</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.24em] text-brand-green/70">hardi Coffee and Eatery</p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight">Menu sedang beristirahat</h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
           Data menu belum bisa dimuat. Coba lagi beberapa saat atau lanjutkan ke halaman menu untuk memeriksa kembali.

@@ -68,7 +68,7 @@ export default function OrderTrackingClient({ initialOrder }: { initialOrder: Or
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-mint text-brand-green">
             <Coffee className="h-7 w-7" aria-hidden="true" />
           </div>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">Hardy Coffee and Eatery</p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">hardi Coffee and Eatery</p>
           <h1 className="mt-2 text-xl font-bold">Status Pesanan</h1>
           <p className="mt-1 text-sm text-neutral-500">{order.order_number}</p>
           <p className="mt-4 text-sm leading-6 text-neutral-600">{statusCopy}</p>

@@ -78,7 +78,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <h1 className="mt-6 text-center text-3xl font-bold text-brand-deep">Hardy Coffee and Eatery</h1>
+        <h1 className="mt-6 text-center text-3xl font-bold text-brand-deep">hardi Coffee and Eatery</h1>
 
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Masuk ke sistem restoran

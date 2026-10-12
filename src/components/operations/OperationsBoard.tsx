@@ -111,7 +111,7 @@ export default function OperationsBoard({
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-green/70">Hardy Operations</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-green/70">hardi Operations</p>
             <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-[-0.04em]"><Icon className="size-8 text-brand-green" />{title}</h1>
             <p className="mt-2 text-sm text-neutral-500">{subtitle}</p>
           </div>

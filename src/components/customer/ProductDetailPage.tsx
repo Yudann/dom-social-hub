@@ -26,10 +26,10 @@ export default function ProductDetailPage({ product }: { product: Product }) {
         </div>
 
         <div className="relative -mt-8 rounded-t-[2rem] bg-white px-6 pb-7 pt-7 sm:px-10">
-          <p className="text-sm font-semibold text-brand-green">{product.category?.name ?? "Menu Hardy"}</p>
+          <p className="text-sm font-semibold text-brand-green">{product.category?.name ?? "Menu hardi"}</p>
           <h1 className="mt-2 text-3xl font-bold tracking-[-0.04em] text-brand-dark">{product.name}</h1>
           <p className="mt-2 text-xl font-bold text-brand-green">Rp{product.price.toLocaleString("id-ID")}</p>
-          <p className="mt-6 text-sm leading-7 text-neutral-600">{product.description || "Racikan pilihan Hardy Coffee and Eatery, dibuat segar untuk menemani setiap cerita."}</p>
+          <p className="mt-6 text-sm leading-7 text-neutral-600">{product.description || "Racikan pilihan hardi Coffee and Eatery, dibuat segar untuk menemani setiap cerita."}</p>
 
           <div className="mt-7 flex items-center justify-between border-t border-black/5 pt-5">
             <span className="font-bold text-brand-dark">Jumlah</span>

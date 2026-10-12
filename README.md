@@ -1,6 +1,6 @@
-# Hardy Coffee and Eatery Management System
+# hardi Coffee and Eatery Management System
 
-Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional Hardy Coffee and Eatery. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
+Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional hardi Coffee and Eatery. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
 
 ## Teknologi
 
@@ -166,8 +166,8 @@ Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai che
 | Route | Kegunaan |
 | --- | --- |
 | `/` | Menu customer |
-| `/splash` | Splash screen Hardy dengan transisi ke menu |
-| `/menu` | Digital menu Hardy |
+| `/splash` | Splash screen hardi dengan transisi ke menu |
+| `/menu` | Digital menu hardi |
 | `/menu/[id]` | Detail produk |
 | `/cart` | Keranjang customer |
 | `/checkout` | Checkout customer |
@@ -280,7 +280,7 @@ npm run build
 
 ## Deployment Vercel
 
-Project Vercel lama masih bernama `aina-kitchen`. Repository Hardy sekarang tersedia di `https://github.com/Yudann/hardi-kopi` dan dapat diimpor sebagai project baru atau dihubungkan melalui pengaturan Git project lama setelah keputusan deployment dibuat.
+Project Vercel lama masih bernama `aina-kitchen`. Repository hardi sekarang tersedia di `https://github.com/Yudann/hardi-kopi` dan dapat diimpor sebagai project baru atau dihubungkan melalui pengaturan Git project lama setelah keputusan deployment dibuat.
 
 1. Import `Yudann/hardi-kopi` ke Vercel.
 2. Set environment variable berikut pada Project Settings → Environment Variables:
@@ -332,7 +332,7 @@ Perubahan stok dilakukan saat order berhasil dibuat. Periksa policy update pada 
 
 ## Status Verifikasi Lokal
 
-Fondasi Hardy saat ini sudah diverifikasi dengan:
+Fondasi hardi saat ini sudah diverifikasi dengan:
 
 - `npm run build` berhasil.
 - Route splash, account, menu, product detail, dan order lookup terdaftar dalam App Router.

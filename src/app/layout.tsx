@@ -20,8 +20,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Hardy Coffee and Eatery",
-  description: "Pesan kopi dan makanan favoritmu dari Hardy Coffee and Eatery.",
+  title: "hardi Coffee and Eatery",
+  description: "Pesan kopi dan makanan favoritmu dari hardi Coffee and Eatery.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

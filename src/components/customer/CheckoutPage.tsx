@@ -46,7 +46,7 @@ export default function CheckoutPage() {
     <main className="min-h-screen bg-brand-cream p-4 animate-in fade-in duration-300">
       <div className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-6 shadow-sm">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">Hardy Coffee and Eatery</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">hardi Coffee and Eatery</p>
           <h1 className="mt-2 text-2xl font-bold text-brand-dark">Checkout</h1>
         </div>
 
