@@ -34,7 +34,9 @@ export default function CategoryDeleteDialog({
       router.refresh();
     } catch (error) {
       console.error(error);
-      setError(error instanceof Error ? error.message : "Kategori tidak dapat dihapus");
+      setError(
+        error instanceof Error ? error.message : "Kategori tidak dapat dihapus",
+      );
     } finally {
       setLoading(false);
     }
