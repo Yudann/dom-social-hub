@@ -114,7 +114,7 @@ export default function OrderTrackingClient({ initialOrder }: { initialOrder: Or
           </div>
         </section>
 
-        <ReceiptCard order={order} showHome />
+        <ReceiptCard order={order} showHome compactMobile />
       </div>
     </main>
   );

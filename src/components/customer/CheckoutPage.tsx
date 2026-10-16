@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
 import { rememberCustomerOrder } from "@/lib/customer-order-history";
 import { CreditCard, Banknote, MapPin, QrCode } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
+import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile";
 
 const paymentOptions = [
   { value: "cash" as const, label: "Tunai", Icon: Banknote },
@@ -18,26 +19,52 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, total, clearCart, tableNumber } = useCart();
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [profileReady, setProfileReady] = useState(false);
   const [pay, setPay] = useState<PaymentMethod>("cash");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  async function submit() {
-    if (!name || !items.length) return;
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const profile = getCustomerProfile();
+      setName(profile.name === "Tamu hardi" ? "" : profile.name);
+      setPhone(profile.phone);
+      setProfileReady(true);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const customerName = name.trim();
+    const customerPhone = phone.trim();
+
+    if (!customerName || !items.length) return;
+    if (customerPhone && !/^\+?[\d\s().-]{8,18}$/.test(customerPhone)) {
+      setError("Masukkan nomor telepon yang valid, misalnya 081234567890.");
+      return;
+    }
 
     try {
       setLoading(true);
+      setError("");
 
       const order = await createOrder({
-        customer_name: name,
+        customer_name: customerName,
         payment_method: pay,
         table_number: tableNumber,
         source: "customer",
         items,
       });
 
+      saveCustomerProfile({ name: customerName, phone: customerPhone });
       rememberCustomerOrder(order.id);
       clearCart();
       router.push(`/payment/${order.id}`);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Pesanan belum berhasil dibuat. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -45,7 +72,7 @@ export default function CheckoutPage() {
 
   return (
     <main className="min-h-screen bg-brand-cream p-4 animate-in fade-in duration-300">
-      <div className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-6 shadow-sm">
+      <form onSubmit={submit} className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-5 shadow-sm sm:p-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">hardi Coffee and Eatery</p>
           <h1 className="mt-2 text-2xl font-bold text-brand-dark">Checkout</h1>
@@ -59,12 +86,51 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        <input className="w-full rounded-xl border p-3" placeholder="Nama" value={name} onChange={e=>setName(e.target.value)} />
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="checkout-name" className="mb-2 block text-sm font-semibold text-brand-dark">Nama</label>
+            <input
+              id="checkout-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              maxLength={80}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              disabled={!profileReady || loading}
+              placeholder="Nama kamu"
+              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15 disabled:bg-neutral-50"
+            />
+          </div>
+          <div>
+            <label htmlFor="checkout-phone" className="mb-2 block text-sm font-semibold text-brand-dark">
+              Nomor telepon <span className="font-normal text-neutral-500">(opsional)</span>
+            </label>
+            <input
+              id="checkout-phone"
+              name="tel"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={18}
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              disabled={!profileReady || loading}
+              placeholder="0812 3456 7890"
+              aria-describedby="checkout-phone-note"
+              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15 disabled:bg-neutral-50"
+            />
+            <p id="checkout-phone-note" className="mt-2 text-xs leading-5 text-neutral-500">
+              Nomor ini akan disimpan di profil pada perangkat ini.
+            </p>
+          </div>
+        </div>
         <div className="space-y-2">
           {paymentOptions.map(({ value, label, Icon })=>(
-            <button key={value} type="button" onClick={()=>setPay(value)}
-              className={`flex w-full items-center gap-3 rounded-2xl border p-4 transition ${pay===value?"border-brand-green bg-brand-mint text-brand-green":""}`}>
-              <Icon className="h-5 w-5"/>
+            <button key={value} type="button" onClick={()=>setPay(value)} aria-pressed={pay === value}
+              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${pay===value?"border-brand-green bg-brand-mint text-brand-green":"border-neutral-200"}`}>
+              <Icon className="h-5 w-5" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -74,11 +140,13 @@ export default function CheckoutPage() {
           Total Rp{total.toLocaleString("id-ID")}
         </div>
 
-        <button disabled={loading} onClick={submit}
-          className="w-full rounded-full bg-brand-green p-3 font-bold text-white transition hover:bg-brand-deep active:scale-95 disabled:opacity-50">
+        {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+
+        <button type="submit" disabled={loading || !profileReady || !items.length}
+          className="min-h-12 w-full rounded-full bg-brand-green p-3 font-bold text-white transition hover:bg-brand-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 disabled:opacity-50">
           {loading ? "Memproses..." : "Bayar Sekarang"}
         </button>
-      </div>
+      </form>
     </main>
   );
 }

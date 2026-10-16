@@ -15,15 +15,12 @@ import {
   X,
 } from "lucide-react";
 import CustomerBottomNav from "@/components/customer/CustomerBottomNav";
-
-const PROFILE_STORAGE_KEY = "hardi-customer-profile";
-
-type CustomerProfile = {
-  name: string;
-  phone: string;
-};
-
-const DEFAULT_PROFILE: CustomerProfile = { name: "Tamu hardi", phone: "" };
+import {
+  DEFAULT_CUSTOMER_PROFILE,
+  getCustomerProfile,
+  saveCustomerProfile,
+  type CustomerProfile,
+} from "@/lib/customer-profile";
 
 const links = [
   ["Pesanan Saya", "/orders", ClipboardList],
@@ -32,8 +29,8 @@ const links = [
 ] as const;
 
 export default function AccountPage() {
-  const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_PROFILE);
-  const [draft, setDraft] = useState<CustomerProfile>(DEFAULT_PROFILE);
+  const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_CUSTOMER_PROFILE);
+  const [draft, setDraft] = useState<CustomerProfile>(DEFAULT_CUSTOMER_PROFILE);
   const [isReady, setIsReady] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState("");
@@ -41,25 +38,10 @@ export default function AccountPage() {
 
   useEffect(() => {
     const restoreProfile = () => {
-      try {
-        const saved = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (saved) {
-          const parsed: unknown = JSON.parse(saved);
-          if (parsed && typeof parsed === "object") {
-            const value = parsed as Partial<CustomerProfile>;
-            const nextProfile = {
-              name: typeof value.name === "string" && value.name.trim() ? value.name : DEFAULT_PROFILE.name,
-              phone: typeof value.phone === "string" ? value.phone : "",
-            };
-            setProfile(nextProfile);
-            setDraft(nextProfile);
-          }
-        }
-      } catch {
-        // If browser storage is unavailable or malformed, the guest profile remains editable in memory.
-      } finally {
-        setIsReady(true);
-      }
+      const nextProfile = getCustomerProfile();
+      setProfile(nextProfile);
+      setDraft(nextProfile);
+      setIsReady(true);
     };
 
     const timer = window.setTimeout(restoreProfile, 0);
@@ -69,7 +51,7 @@ export default function AccountPage() {
   function beginEditing() {
     setDraft({
       ...profile,
-      name: profile.name === DEFAULT_PROFILE.name ? "" : profile.name,
+      name: profile.name === DEFAULT_CUSTOMER_PROFILE.name ? "" : profile.name,
     });
     setError("");
     setNotice("");
@@ -102,9 +84,7 @@ export default function AccountPage() {
     setError("");
     setIsEditing(false);
     setNotice("Profil berhasil disimpan di perangkat ini.");
-    try {
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
-    } catch {
+    if (!saveCustomerProfile(nextProfile)) {
       setNotice("Profil diperbarui untuk sesi ini, tetapi browser tidak mengizinkan penyimpanan lokal.");
     }
   }

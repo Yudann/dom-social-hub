@@ -3,13 +3,25 @@
 import Link from "next/link";
 import { Order, OrderItem } from "@/types/order";
 
-export default function ReceiptCard({ order, showHome = false }: { order: Order; showHome?: boolean }) {
+export default function ReceiptCard({
+  order,
+  showHome = false,
+  compactMobile = false,
+}: {
+  order: Order;
+  showHome?: boolean;
+  compactMobile?: boolean;
+}) {
+  const containerClassName = compactMobile
+    ? "rounded-none bg-transparent p-0 shadow-none sm:rounded-3xl sm:bg-white sm:p-6 sm:shadow-sm print:rounded-none print:bg-white print:p-0 print:shadow-none"
+    : "rounded-3xl bg-white p-6 shadow-sm print:shadow-none";
+
   function downloadPdf() {
     window.print();
   }
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-sm print:shadow-none">
+    <div className={containerClassName}>
       <div className="text-center border-b pb-4">
         <h2 className="text-xl font-bold text-brand-deep">hardi Coffee and Eatery</h2>
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
