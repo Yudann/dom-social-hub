@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Coffee, Grid2X2, Plus, Search, SlidersHorizontal, Utensils, type LucideIcon } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/stores/cart";
 import CustomerBottomNav from "./CustomerBottomNav";
@@ -12,10 +12,29 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
   const { add, totalItems, total, setTableNumber } = useCart();
-  const categories = ["Semua", ...Array.from(new Set(products.map((product) => product.category?.name).filter(Boolean) as string[]))];
+  const categories = useMemo(() => {
+    const grouped = new Map<string, Product[]>();
+    products.forEach((product) => {
+      const name = product.category?.name ?? "Lainnya";
+      const existing = grouped.get(name);
+      if (existing) existing.push(product);
+      else grouped.set(name, [product]);
+    });
+
+    return [
+      { name: "Semua", imageUrl: null },
+      ...Array.from(grouped, ([name, categoryProducts]) => ({
+        name,
+        imageUrl:
+          categoryProducts.find((product) => product.stock > 0 && product.image_url)?.image_url ??
+          categoryProducts.find((product) => product.image_url)?.image_url ??
+          null,
+      })),
+    ];
+  }, [products]);
 
   const filtered = useMemo(() => products.filter((product) => {
-    const matchesCategory = category === "Semua" || product.category?.name === category;
+    const matchesCategory = category === "Semua" || (product.category?.name ?? "Lainnya") === category;
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
     return matchesCategory && matchesQuery;
   }), [category, products, query]);
@@ -43,12 +62,35 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
           <SlidersHorizontal className="size-5 text-neutral-500" aria-hidden="true" />
         </div>
 
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="Filter kategori">
-          {categories.map((item) => (
-            <button key={item} type="button" onClick={() => setCategory(item)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${category === item ? "bg-brand-green text-white" : "bg-white text-neutral-500 hover:text-brand-green"}`}>
-              {item}
-            </button>
-          ))}
+        <div className="mt-5 flex snap-x gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter kategori">
+          {categories.map(({ name, imageUrl }) => {
+            const active = category === name;
+            const normalizedName = name.toLowerCase();
+            const FallbackIcon = name === "Semua"
+              ? Grid2X2
+              : !/non[\s-]*kopi/.test(normalizedName) && /kopi|coffee|minuman|drink|beverage/.test(normalizedName)
+                ? Coffee
+                : Utensils;
+
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setCategory(name)}
+                className={`inline-flex min-h-12 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-3 pr-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${active ? "border-brand-green bg-brand-green text-white shadow-sm" : "border-black/5 bg-white text-neutral-600 hover:border-brand-green/20 hover:text-brand-green"}`}
+              >
+                <span className={`flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ${active ? "bg-white/15" : "bg-brand-mint"}`}>
+                  {imageUrl ? (
+                    <CategoryThumbnail src={imageUrl} active={active} FallbackIcon={FallbackIcon} />
+                  ) : (
+                    <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-green"}`} aria-hidden="true" />
+                  )}
+                </span>
+                <span>{name}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="mt-8 space-y-8">
@@ -88,5 +130,25 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
       {totalItems > 0 && <Link href="/cart" className="fixed bottom-24 left-4 right-4 z-30 mx-auto flex max-w-md items-center justify-between rounded-full bg-brand-green px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-green/20"><span>{totalItems} item di keranjang</span><span>Rp{total.toLocaleString("id-ID")} <ArrowRight className="ml-1 inline size-4" /></span></Link>}
       <CustomerBottomNav />
     </main>
+  );
+}
+
+function CategoryThumbnail({ src, active, FallbackIcon }: { src: string; active: boolean; FallbackIcon: LucideIcon }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-green"}`} aria-hidden="true" />;
+  }
+
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={64}
+      height={64}
+      unoptimized
+      onError={() => setFailed(true)}
+      className="size-8 rounded-full object-cover"
+    />
   );
 }

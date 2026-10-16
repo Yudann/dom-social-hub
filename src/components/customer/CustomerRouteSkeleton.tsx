@@ -77,7 +77,7 @@ function Content({ variant }: { variant: CustomerSkeletonVariant }) {
       <>
         <Header titleWidth="w-32" />
         <Block className="mt-6 h-12 rounded-full" />
-        <div className="mt-5 flex gap-2 overflow-hidden">{[20, 16, 24, 20].map((width, index) => <Block key={index} className={`h-9 w-${width} shrink-0 rounded-full`} />)}</div>
+        <div className="mt-5 flex gap-2 overflow-hidden"><Block className="h-12 w-28 shrink-0 rounded-full" /><Block className="h-12 w-24 shrink-0 rounded-full" /><Block className="h-12 w-32 shrink-0 rounded-full" /><Block className="h-12 w-28 shrink-0 rounded-full" /></div>
         <div className="mt-8 space-y-8">{[0, 1].map((group) => <section key={group}><Block className="h-6 w-28" /><ProductRows /></section>)}</div>
       </>
     );
