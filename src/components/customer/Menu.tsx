@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/stores/cart";
 import { Product } from "@/types/product";
 import CustomerBottomNav from "./CustomerBottomNav";
+import FloatingCartBar from "./FloatingCartBar";
 
 export default function Menu({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
   const { add, setTableNumber } = useCart();
@@ -126,6 +127,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
           )}
         </section>
       </div>
+      <FloatingCartBar />
       <CustomerBottomNav />
     </main>
   );

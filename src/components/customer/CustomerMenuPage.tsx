@@ -7,13 +7,14 @@ import { ArrowRight, Coffee, Grid2X2, Plus, Search, SlidersHorizontal, Utensils,
 import { Product } from "@/types/product";
 import { useCart } from "@/stores/cart";
 import CustomerBottomNav from "./CustomerBottomNav";
+import FloatingCartBar from "./FloatingCartBar";
 
 const plainWaterProduct = /air\s*(?:mineral|putih|kemasan)|mineral\s*water|\b(?:aqua|le\s*minerale|ades|cleo|evian|pristine|vit)\b/i;
 
 export default function CustomerMenuPage({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
-  const { add, totalItems, total, setTableNumber } = useCart();
+  const { add, setTableNumber } = useCart();
   const categories = useMemo(() => {
     const grouped = new Map<string, Product[]>();
     products.forEach((product) => {
@@ -129,7 +130,7 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
         </div>
       </div>
 
-      {totalItems > 0 && <Link href="/cart" className="fixed bottom-24 left-4 right-4 z-30 mx-auto flex max-w-md items-center justify-between rounded-full bg-brand-green px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-green/20"><span>{totalItems} item di keranjang</span><span>Rp{total.toLocaleString("id-ID")} <ArrowRight className="ml-1 inline size-4" /></span></Link>}
+      <FloatingCartBar />
       <CustomerBottomNav />
     </main>
   );
