@@ -10,6 +10,17 @@ import CustomerBottomNav from "./CustomerBottomNav";
 import FloatingCartBar from "./FloatingCartBar";
 
 const plainWaterProduct = /air\s*(?:mineral|putih|kemasan)|mineral\s*water|\b(?:aqua|le\s*minerale|ades|cleo|evian|pristine|vit)\b/i;
+const preferredCategoryOrder = ["main course", "appetizer", "beverage"];
+
+function sortCategoryNames(names: string[]) {
+  return names.sort((a, b) => {
+    const aRank = preferredCategoryOrder.indexOf(a.toLowerCase());
+    const bRank = preferredCategoryOrder.indexOf(b.toLowerCase());
+    const normalizedARank = aRank === -1 ? preferredCategoryOrder.length : aRank;
+    const normalizedBRank = bRank === -1 ? preferredCategoryOrder.length : bRank;
+    return normalizedARank - normalizedBRank || a.localeCompare(b, "id");
+  });
+}
 
 export default function CustomerMenuPage({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
   const [query, setQuery] = useState("");
@@ -26,13 +37,16 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
 
     return [
       { name: "Semua", imageUrl: null },
-      ...Array.from(grouped, ([name, categoryProducts]) => ({
-        name,
-        imageUrl:
-          categoryProducts.find((product) => product.stock > 0 && product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
-          categoryProducts.find((product) => product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
-          null,
-      })),
+      ...sortCategoryNames(Array.from(grouped.keys())).map((name) => {
+        const categoryProducts = grouped.get(name)!;
+        return {
+          name,
+          imageUrl:
+            categoryProducts.find((product) => product.stock > 0 && product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
+            categoryProducts.find((product) => product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
+            null,
+        };
+      }),
     ];
   }, [products]);
 
@@ -41,6 +55,13 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
     const matchesQuery = product.name.toLowerCase().includes(query.toLowerCase());
     return matchesCategory && matchesQuery;
   }), [category, products, query]);
+  const availableProducts = filtered.filter((product) => product.stock > 0);
+  const unavailableProducts = filtered.filter((product) => product.stock <= 0);
+  const availableGroups = availableProducts.reduce<Record<string, Product[]>>((groups, product) => {
+    const key = product.category?.name ?? "Lainnya";
+    (groups[key] ??= []).push(product);
+    return groups;
+  }, {});
 
   useEffect(() => {
     if (tableNumber) setTableNumber(tableNumber);
@@ -100,32 +121,27 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
           {filtered.length === 0 ? (
             <div className="rounded-3xl bg-white p-8 text-center text-sm text-neutral-500">Menu tidak ditemukan.</div>
           ) : (
-            Object.entries(filtered.reduce<Record<string, Product[]>>((groups, product) => {
-              const key = product.category?.name ?? "Lainnya";
-              (groups[key] ??= []).push(product);
-              return groups;
-            }, {})).map(([group, groupProducts]) => (
-              <section key={group}>
-                <h2 className="text-lg font-bold text-brand-dark">{group}</h2>
-                <div className="mt-4 space-y-3">
-                  {groupProducts.map((product) => (
-                    <article key={product.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5">
-                      <Link href={`/menu/${product.id}`} className="shrink-0">
-                        {product.image_url ? <Image src={product.image_url} alt={product.name} width={160} height={160} unoptimized className="size-20 rounded-xl object-cover" /> : <div className="flex size-20 items-center justify-center rounded-xl bg-brand-mint text-xs text-brand-green">No image</div>}
-                      </Link>
-                      <Link href={`/menu/${product.id}`} className="min-w-0 flex-1">
-                        <h3 className="font-bold text-brand-dark">{product.name}</h3>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Racikan hardi yang dibuat untuk menemani harimu."}</p>
-                        <p className="mt-1 text-sm font-bold text-brand-green">Rp{product.price.toLocaleString("id-ID")}</p>
-                      </Link>
-                      <button type="button" disabled={product.stock === 0} onClick={() => add(product)} aria-label={`Tambah ${product.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-white transition hover:bg-brand-deep disabled:bg-neutral-200 disabled:text-neutral-400">
-                        <Plus className="size-4" />
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            ))
+            <>
+              {sortCategoryNames(Object.keys(availableGroups)).map((group) => (
+                <section key={group}>
+                  <h2 className="text-lg font-bold text-brand-dark">{group}</h2>
+                  <div className="mt-4 space-y-3">
+                    {availableGroups[group].map((product) => (
+                      <MenuProductCard key={product.id} product={product} onAdd={add} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {unavailableProducts.length > 0 && (
+                <section className="border-t border-black/5 pt-6" aria-label="Menu sedang habis">
+                  <div className="space-y-3">
+                    {unavailableProducts.map((product) => (
+                      <MenuProductCard key={product.id} product={product} unavailable onAdd={add} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -133,6 +149,47 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
       <FloatingCartBar />
       <CustomerBottomNav />
     </main>
+  );
+}
+
+function MenuProductCard({
+  product,
+  unavailable = false,
+  onAdd,
+}: {
+  product: Product;
+  unavailable?: boolean;
+  onAdd: (product: Product) => void;
+}) {
+  return (
+    <article className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5 ${unavailable ? "opacity-75" : ""}`}>
+      <Link href={`/menu/${product.id}`} className="shrink-0">
+        {product.image_url ? (
+          <Image
+            src={product.image_url}
+            alt={product.name}
+            width={160}
+            height={160}
+            unoptimized
+            className={`size-20 rounded-xl object-cover ${unavailable ? "grayscale-[25%]" : ""}`}
+          />
+        ) : (
+          <div className="flex size-20 items-center justify-center rounded-xl bg-brand-mint text-xs text-brand-green">No image</div>
+        )}
+      </Link>
+      <Link href={`/menu/${product.id}`} className="min-w-0 flex-1">
+        <h3 className="font-bold text-brand-dark">{product.name}</h3>
+        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Racikan hardi yang dibuat untuk menemani harimu."}</p>
+        <p className="mt-1 text-sm font-bold text-brand-green">Rp{product.price.toLocaleString("id-ID")}</p>
+      </Link>
+      {unavailable ? (
+        <span className="shrink-0 rounded-full bg-neutral-100 px-3 py-2 text-xs font-semibold text-neutral-500">Sedang habis</span>
+      ) : (
+        <button type="button" onClick={() => onAdd(product)} aria-label={`Tambah ${product.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-white transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2">
+          <Plus className="size-4" aria-hidden="true" />
+        </button>
+      )}
+    </article>
   );
 }
 
