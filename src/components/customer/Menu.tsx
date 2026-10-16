@@ -68,6 +68,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
             </h2>
             <Link
               href="/menu"
+              prefetch
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-cream px-4 py-2.5 text-sm font-bold text-brand-green transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               Lihat Menu <ChevronRight className="size-4" />
@@ -77,7 +78,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
 
         <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-4">
           {shortcuts.map(({ label, href, Icon }) => (
-            <Link key={label} href={href} className="group text-center">
+            <Link key={label} href={href} prefetch={href === "/menu"} className="group text-center">
               <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-mint text-xl text-brand-green transition group-hover:-translate-y-0.5 group-hover:bg-white group-hover:shadow-sm">
                 <Icon className="size-6" />
               </span>
@@ -89,7 +90,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
         <section className="mt-8">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold tracking-[-0.02em] text-brand-dark">Menu Favorit</h2>
-            <Link href="/menu" className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-brand-green">
+            <Link href="/menu" prefetch className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-brand-green">
               Lihat Semua <ChevronRight className="size-3.5" />
             </Link>
           </div>
