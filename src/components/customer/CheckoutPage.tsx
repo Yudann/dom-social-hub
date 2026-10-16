@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
+import { rememberCustomerOrder } from "@/lib/customer-order-history";
 import { CreditCard, Banknote, MapPin, QrCode } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
 
@@ -34,7 +35,7 @@ export default function CheckoutPage() {
         items,
       });
 
-      localStorage.setItem("hardy-last-order-id", order.id);
+      rememberCustomerOrder(order.id);
       clearCart();
       router.push(`/payment/${order.id}`);
     } finally {

@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { CreateOrderPayload, OrderStatus, PaymentMethod } from "@/types/order";
+import { CreateOrderPayload, Order, OrderItem, OrderStatus, PaymentMethod } from "@/types/order";
 
 const allowedOrderStatuses: readonly OrderStatus[] = [
   "pending",
@@ -43,6 +43,57 @@ export async function getOrders(options: { from?: string; to?: string; source?: 
   if (error) throw new Error(error.message);
 
   return data;
+}
+
+export async function getCustomerOrders(orderIds: string[]): Promise<Order[]> {
+  const validIds = Array.from(new Set(orderIds.filter((id) =>
+    /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id),
+  ))).slice(0, 50);
+
+  if (!validIds.length) return [];
+
+  const { data, error } = await supabase
+    .from("orders")
+    .select(`
+      id,
+      order_number,
+      customer_name,
+      status,
+      source,
+      payment_method,
+      payment_status,
+      table_number,
+      total_amount,
+      created_at,
+      order_items(
+        id,
+        order_id,
+        product_id,
+        quantity,
+        price,
+        subtotal,
+        product:products(name)
+      )
+    `)
+    .in("id", validIds)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  type ProductSummary = NonNullable<OrderItem["product"]>;
+  type CustomerOrderRow = Omit<Order, "order_items"> & {
+    order_items?: Array<Omit<OrderItem, "product"> & {
+      product?: ProductSummary | ProductSummary[] | null;
+    }>;
+  };
+
+  return ((data ?? []) as unknown as CustomerOrderRow[]).map(({ order_items, ...order }) => ({
+    ...order,
+    order_items: order_items?.map((item) => ({
+      ...item,
+      product: Array.isArray(item.product) ? item.product[0] : item.product ?? undefined,
+    })),
+  }));
 }
 
 export async function createOrder(payload: CreateOrderPayload) {
