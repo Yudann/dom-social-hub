@@ -8,6 +8,8 @@ import { Product } from "@/types/product";
 import { useCart } from "@/stores/cart";
 import CustomerBottomNav from "./CustomerBottomNav";
 
+const plainWaterProduct = /air\s*(?:mineral|putih|kemasan)|mineral\s*water|\b(?:aqua|le\s*minerale|ades|cleo|evian|pristine|vit)\b/i;
+
 export default function CustomerMenuPage({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
@@ -26,8 +28,8 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
       ...Array.from(grouped, ([name, categoryProducts]) => ({
         name,
         imageUrl:
-          categoryProducts.find((product) => product.stock > 0 && product.image_url)?.image_url ??
-          categoryProducts.find((product) => product.image_url)?.image_url ??
+          categoryProducts.find((product) => product.stock > 0 && product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
+          categoryProducts.find((product) => product.image_url && !plainWaterProduct.test(product.name))?.image_url ??
           null,
       })),
     ];
