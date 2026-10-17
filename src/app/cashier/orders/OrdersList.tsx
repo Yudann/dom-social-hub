@@ -1,13 +1,45 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import OrderActions from "./OrderActions";
 import { Order } from "@/types/order";
+import { supabase } from "@/lib/supabase";
 
 export default function OrdersList({ orders, dateFrom, dateTo, source, method, totalRevenue, paidCount }: { orders: Order[]; dateFrom: string; dateTo: string; source: string; method: string; totalRevenue: number; paidCount: number }) {
+  const router = useRouter();
+  const refreshTimer = useRef<number | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [payment, setPayment] = useState("all");
+
+  useEffect(() => {
+    const scheduleRefresh = () => {
+      if (refreshTimer.current !== null) return;
+
+      refreshTimer.current = window.setTimeout(() => {
+        refreshTimer.current = null;
+        router.refresh();
+      }, 250);
+    };
+
+    const channel = supabase
+      .channel("cashier-orders-list")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        scheduleRefresh,
+      )
+      .subscribe();
+
+    return () => {
+      if (refreshTimer.current !== null) {
+        window.clearTimeout(refreshTimer.current);
+        refreshTimer.current = null;
+      }
+      void supabase.removeChannel(channel);
+    };
+  }, [router]);
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
