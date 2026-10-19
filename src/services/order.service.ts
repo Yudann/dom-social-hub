@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { CreateOrderPayload, Order, OrderItem, OrderStatus, PaymentMethod } from "@/types/order";
+import { assertPaymentMethodEnabled } from "@/services/payment-settings.service";
 
 const allowedOrderStatuses: readonly OrderStatus[] = [
   "pending",
@@ -97,6 +98,8 @@ export async function getCustomerOrders(orderIds: string[]): Promise<Order[]> {
 }
 
 export async function createOrder(payload: CreateOrderPayload) {
+  await assertPaymentMethodEnabled(payload.payment_method ?? "cash");
+
   // Phase 1: Stock validation sebelum membuat transaksi
   const productIds = payload.items.map((item) => item.product_id);
 

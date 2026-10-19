@@ -39,7 +39,7 @@ const groups = [
     "TRANSACTION",
     [
       ["Orders", "/admin/orders", ShoppingCart],
-      ["Payments", "/admin/payments", CreditCard],
+      ["Payment Settings", "/admin/payments", CreditCard],
     ],
   ],
   [

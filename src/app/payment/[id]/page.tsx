@@ -7,6 +7,7 @@ import PaymentSummaryCard from "@/components/customer/payment/PaymentSummaryCard
 import PaymentInstructionCard from "@/components/customer/payment/PaymentInstructionCard";
 import PaymentItemsCard from "@/components/customer/payment/PaymentItemsCard";
 import PaymentFooterBar from "@/components/customer/payment/PaymentFooterBar";
+import { getPaymentMethodSettings } from "@/services/payment-settings.service";
 
 export default async function Page({
   params,
@@ -20,15 +21,17 @@ export default async function Page({
   }
 
   const order = await getOrderById(id);
-
   if (!order) {
     notFound();
   }
 
+  const paymentMethods = await getPaymentMethodSettings();
+  const setting = paymentMethods.find((option) => option.code === order.payment_method || (order.payment_method === "bca_va" && option.code === "transfer"));
+
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-28 pt-4 sm:px-6 lg:px-8">
-        <PaymentHeader paymentMethod={order.payment_method} />
+        <PaymentHeader paymentMethod={order.payment_method} methodLabel={setting?.label} />
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-6">
@@ -37,7 +40,7 @@ export default async function Page({
           </div>
 
           <div className="space-y-6">
-            <PaymentInstructionCard order={order} />
+            <PaymentInstructionCard order={order} setting={setting} />
           </div>
         </div>
       </div>

@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import CheckoutPage from "@/components/customer/CheckoutPage";
-export default function Page() {
-  return <CheckoutPage />;
+import { getPaymentMethodSettings } from "@/services/payment-settings.service";
+export default async function Page() {
+  const settings = await getPaymentMethodSettings();
+  return <CheckoutPage paymentMethods={settings.filter((setting) => setting.enabled)} />;
 }

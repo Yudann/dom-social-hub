@@ -2,31 +2,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import {
   Banknote,
   CreditCard,
-  Copy,
   Landmark,
   QrCode,
   Store,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Order } from "@/types/order";
+import { PaymentMethodSetting } from "@/services/payment-settings.service";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function PaymentInstructionCard({ order }: { order: Order }) {
+export default function PaymentInstructionCard({ order, setting }: { order: Order; setting?: PaymentMethodSetting }) {
   const method = order.payment_method;
 
-  if (method === "bca_va") {
-    const vaNumber = "1234567890";
-
+  if (method === "bca_va" || method === "transfer") {
     return (
       <Card className="rounded-3xl border shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <CreditCard className="h-5 w-5" />
-            BCA Virtual Account
+            {setting?.label ?? "Transfer Bank"}
           </CardTitle>
         </CardHeader>
 
@@ -34,22 +31,18 @@ export default function PaymentInstructionCard({ order }: { order: Order }) {
           <div className="rounded-2xl bg-muted/50 p-4">
             <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
               <Landmark className="h-4 w-4" />
-              Nomor Virtual Account
+              {setting?.bank_name || "Rekening tujuan"}
             </div>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-lg font-semibold tracking-wide">{vaNumber}</p>
-              <Button variant="outline" size="sm" className="rounded-xl">
-                <Copy className="mr-2 h-4 w-4" />
-                Copy
-              </Button>
+              <p className="text-lg font-semibold tracking-wide">{setting?.account_number || "Nomor rekening belum diatur"}</p>
             </div>
           </div>
 
           <div className="rounded-2xl border p-4 text-sm text-muted-foreground">
             <p>
-              Silakan transfer sesuai total pembayaran ke Virtual Account di
-              atas.
+              {setting?.instructions || "Silakan transfer sesuai total pembayaran ke rekening di atas."}
             </p>
+            {setting?.account_name && <p className="mt-2">Atas nama <strong className="text-foreground">{setting.account_name}</strong></p>}
             <p className="mt-2 font-medium text-foreground">
               Total: {formatCurrency(order.total_amount ?? 0)}
             </p>
@@ -65,7 +58,7 @@ export default function PaymentInstructionCard({ order }: { order: Order }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <QrCode className="h-5 w-5" />
-            Pembayaran QRIS
+            {setting?.label ?? "Pembayaran QRIS"}
           </CardTitle>
         </CardHeader>
 
@@ -82,7 +75,7 @@ export default function PaymentInstructionCard({ order }: { order: Order }) {
             </div>
 
             <p className="mt-4 text-center text-sm text-muted-foreground">
-              Scan QR di atas menggunakan mobile banking atau e-wallet kamu.
+              {setting?.instructions || "Scan QR di atas menggunakan mobile banking atau e-wallet kamu."}
             </p>
           </div>
 
@@ -111,9 +104,9 @@ export default function PaymentInstructionCard({ order }: { order: Order }) {
           <div className="flex items-start gap-3">
             <Store className="mt-0.5 h-5 w-5 text-muted-foreground" />
             <div>
-              <p className="font-medium">Bayar langsung ke kasir</p>
+              <p className="font-medium">{setting?.label ?? "Bayar langsung ke kasir"}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Tunjukkan nomor order ini ke kasir dan lakukan pembayaran tunai.
+                {setting?.instructions || "Tunjukkan nomor order ini ke kasir dan lakukan pembayaran tunai."}
               </p>
             </div>
           </div>

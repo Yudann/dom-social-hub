@@ -8,20 +8,17 @@ import { rememberCustomerOrder } from "@/lib/customer-order-history";
 import { CreditCard, Banknote, MapPin, QrCode } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
 import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile";
+import { PaymentMethodSetting } from "@/services/payment-settings.service";
 
-const paymentOptions = [
-  { value: "cash" as const, label: "Tunai", Icon: Banknote },
-  { value: "bca_va" as const, label: "BCA Virtual Account", Icon: CreditCard },
-  { value: "qris" as const, label: "QRIS", Icon: QrCode },
-];
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode };
 
-export default function CheckoutPage() {
+export default function CheckoutPage({ paymentMethods }: { paymentMethods: PaymentMethodSetting[] }) {
   const router = useRouter();
   const { items, total, clearCart, tableNumber } = useCart();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [profileReady, setProfileReady] = useState(false);
-  const [pay, setPay] = useState<PaymentMethod>("cash");
+  const [pay, setPay] = useState<PaymentMethod>(paymentMethods[0]?.code ?? "cash");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -127,13 +124,15 @@ export default function CheckoutPage() {
           </div>
         </div>
         <div className="space-y-2">
-          {paymentOptions.map(({ value, label, Icon })=>(
-            <button key={value} type="button" onClick={()=>setPay(value)} aria-pressed={pay === value}
-              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${pay===value?"border-brand-green bg-brand-mint text-brand-green":"border-neutral-200"}`}>
+          {paymentMethods.map(({ code, label })=>{
+            const Icon = paymentIcons[code];
+            return (
+            <button key={code} type="button" onClick={()=>setPay(code)} aria-pressed={pay === code}
+              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${pay===code?"border-brand-green bg-brand-mint text-brand-green":"border-neutral-200"}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
               {label}
             </button>
-          ))}
+          );})}
         </div>
 
         <div className="rounded-2xl bg-neutral-100 p-4 font-semibold">
@@ -142,7 +141,8 @@ export default function CheckoutPage() {
 
         {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
 
-        <button type="submit" disabled={loading || !profileReady || !items.length}
+        {paymentMethods.length === 0 && <p className="text-sm text-amber-800" role="status">Belum ada metode pembayaran yang aktif. Hubungi kasir.</p>}
+        <button type="submit" disabled={loading || !profileReady || !items.length || paymentMethods.length === 0}
           className="min-h-12 w-full rounded-full bg-brand-green p-3 font-bold text-white transition hover:bg-brand-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 disabled:opacity-50">
           {loading ? "Memproses..." : "Bayar Sekarang"}
         </button>

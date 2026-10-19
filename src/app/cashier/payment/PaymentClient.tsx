@@ -8,9 +8,12 @@ import { Banknote, QrCode, CreditCard } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { Order, PaymentMethod } from "@/types/order";
 import Notification from "@/components/ui/Notification";
+import { PaymentMethodSetting } from "@/services/payment-settings.service";
 
-export default function PaymentClient({order}:{order: Order | null}) {
- const [method,setMethod]=useState<PaymentMethod>("cash");
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode };
+
+export default function PaymentClient({ order, paymentMethods }: { order: Order | null; paymentMethods: PaymentMethodSetting[] }) {
+ const [method,setMethod]=useState<PaymentMethod>(paymentMethods[0]?.code ?? "cash");
  const [loading,setLoading]=useState(false);
  const [confirmOpen,setConfirmOpen]=useState(false);
  const [error,setError]=useState("");
@@ -18,12 +21,14 @@ export default function PaymentClient({order}:{order: Order | null}) {
 
  if(!order) return <main className="p-6">Order tidak ditemukan</main>;
  const orderId = order.id;
+ const selectedMethod = paymentMethods.some((option) => option.code === method) ? method : paymentMethods[0]?.code;
 
  async function pay(){
    setLoading(true);
    setError("");
    try {
-     await confirmPayment(orderId, method);
+     if (!selectedMethod) throw new Error("Tidak ada metode pembayaran aktif.");
+     await confirmPayment(orderId, selectedMethod);
      router.push(`/cashier/payment/success/${orderId}`);
    } catch (cause) {
      setError(cause instanceof Error ? cause.message : "Pembayaran gagal dikonfirmasi. Coba lagi.");
@@ -32,12 +37,6 @@ export default function PaymentClient({order}:{order: Order | null}) {
      setLoading(false);
    }
  }
-
- const methods=[
-  ["cash","Tunai",Banknote],
-  ["transfer","Transfer",CreditCard],
-  ["qris","QRIS",QrCode],
-  ] as const satisfies readonly [PaymentMethod, string, typeof Banknote][];
 
  return (
  <main className="min-h-screen bg-neutral-50 p-5">
@@ -51,27 +50,30 @@ export default function PaymentClient({order}:{order: Order | null}) {
     <p className="text-2xl font-bold">Rp{order.total_amount.toLocaleString("id-ID")}</p>
    </div>
 
-   <div className="mt-6 grid grid-cols-3 gap-3">
-    {methods.map(([value,label,Icon])=>(
+   {paymentMethods.length > 0 ? <div className="mt-6 grid grid-cols-3 gap-3">
+    {paymentMethods.map(({code,label})=>{
+      const Icon = paymentIcons[code];
+      return (
       <button
-       key={value}
-       onClick={()=>setMethod(value)}
-       className={`rounded-2xl border p-4 ${method===value?"bg-black text-white":""}`}
+       key={code}
+       onClick={()=>setMethod(code)}
+       className={`rounded-2xl border p-4 ${selectedMethod===code?"bg-black text-white":""}`}
       >
         <Icon className="mx-auto mb-2 size-5"/>
         {label}
       </button>
-    ))}
-   </div>
+    );})}
+   </div> : <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Tidak ada metode aktif. Atur metode pembayaran terlebih dahulu.</p>}
 
-   <div className="mt-6 rounded-2xl bg-neutral-100 p-4">
-    {method==="cash" && "Terima pembayaran tunai dari pelanggan."}
-    {method==="transfer" && "Konfirmasi transfer pelanggan."}
-    {method==="qris" && "Tampilkan QRIS dan konfirmasi setelah pembayaran."}
-   </div>
+   {selectedMethod && <div className="mt-6 rounded-2xl bg-neutral-100 p-4">
+    {paymentMethods.find((option) => option.code === selectedMethod)?.instructions}
+    {selectedMethod === "transfer" && paymentMethods.find((option) => option.code === selectedMethod)?.account_number && <p className="mt-2 font-semibold">
+      {paymentMethods.find((option) => option.code === selectedMethod)?.bank_name}: {paymentMethods.find((option) => option.code === selectedMethod)?.account_number} a.n. {paymentMethods.find((option) => option.code === selectedMethod)?.account_name}
+    </p>}
+   </div>}
 
    <Button
-    disabled={loading}
+    disabled={loading || !selectedMethod}
     onClick={()=>setConfirmOpen(true)}
     className="mt-6 h-12 w-full rounded-2xl"
    >
@@ -79,7 +81,7 @@ export default function PaymentClient({order}:{order: Order | null}) {
    </Button>
  </div>
  <Modal open={confirmOpen} title="Konfirmasi Pembayaran" onClose={()=>setConfirmOpen(false)}>
-   <div className="space-y-4"><p>Metode Pembayaran: <strong>{methods.find(([value])=>value===method)?.[1]}</strong></p><p>Total: <strong>Rp{order.total_amount.toLocaleString("id-ID")}</strong></p><div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setConfirmOpen(false)}>Batalkan</Button><Button onClick={pay} disabled={loading}>{loading?"Memproses...":"Konfirmasi"}</Button></div></div>
+   <div className="space-y-4"><p>Metode Pembayaran: <strong>{paymentMethods.find((option)=>option.code===selectedMethod)?.label}</strong></p><p>Total: <strong>Rp{order.total_amount.toLocaleString("id-ID")}</strong></p><div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setConfirmOpen(false)}>Batalkan</Button><Button onClick={pay} disabled={loading || !selectedMethod}>{loading?"Memproses...":"Konfirmasi"}</Button></div></div>
  </Modal>
  </main>
  );

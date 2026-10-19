@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 function getPaymentMeta(method?: string) {
   switch (method) {
     case "bca_va":
+    case "transfer":
       return {
-        label: "BCA Virtual Account",
+        label: "Transfer Bank",
         icon: CreditCard,
       };
     case "qris":
@@ -24,8 +25,10 @@ function getPaymentMeta(method?: string) {
 
 export default function PaymentHeader({
   paymentMethod,
+  methodLabel,
 }: {
   paymentMethod?: string;
+  methodLabel?: string;
 }) {
   const meta = getPaymentMeta(paymentMethod);
   const Icon = meta.icon;
@@ -53,7 +56,7 @@ export default function PaymentHeader({
 
       <Badge className="flex items-center gap-2 rounded-full px-3 py-1.5 text-xs">
         <Icon className="h-3.5 w-3.5" />
-        {meta.label}
+        {methodLabel ?? meta.label}
       </Badge>
     </div>
   );
