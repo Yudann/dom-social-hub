@@ -73,7 +73,7 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between">
           <div>
-            <BrandLogo className="mb-2 w-32" priority />
+            <BrandLogo className="mb-2 w-24" priority />
             <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-dark">Menu</h1>
           </div>
           <Link href="/" className="rounded-full p-2 text-brand-red hover:bg-white" aria-label="Kembali ke home">

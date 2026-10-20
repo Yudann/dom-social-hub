@@ -72,7 +72,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
     <main className="min-h-screen bg-brand-paper p-4 animate-in fade-in duration-300">
       <form onSubmit={submit} className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <BrandLogo className="mb-3 w-32" priority />
+          <BrandLogo className="mb-3 w-24" priority />
           <h1 className="mt-2 text-2xl font-bold text-brand-dark">Checkout</h1>
         </div>
 

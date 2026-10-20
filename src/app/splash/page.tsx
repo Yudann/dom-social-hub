@@ -25,7 +25,7 @@ export default function SplashPage() {
       </div>
 
       <div className="relative flex max-w-sm flex-col items-center text-center">
-        <BrandLogo className="mb-7 w-64 shadow-xl" priority />
+        <BrandLogo className="mb-7 w-48" priority />
         <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">
           Rasa kopi untuk setiap cerita.
         </p>

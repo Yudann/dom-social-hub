@@ -24,7 +24,7 @@ export default function ReceiptCard({
   return (
     <div className={containerClassName}>
       <div className="text-center border-b pb-4">
-        <BrandLogo className="mx-auto w-44" priority />
+        <BrandLogo className="mx-auto w-36" priority />
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
       </div>
 

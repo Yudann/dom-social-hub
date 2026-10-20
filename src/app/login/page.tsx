@@ -74,7 +74,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm">
         <div className="flex justify-center">
-          <BrandLogo className="w-56" priority />
+          <BrandLogo className="w-44" priority />
         </div>
 
         <h1 className="sr-only">Dom Social Hub</h1>

@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   title: "Dom Social Hub",
   description: "Pesan menu favoritmu dari Dom Social Hub.",
   icons: {
-    icon: "/dom-social-hub-logo.png",
-    apple: "/dom-social-hub-logo.png",
+    icon: "/dom-social-hub-logo-transparent.png",
+    apple: "/dom-social-hub-logo-transparent.png",
   },
   openGraph: {
     title: "Dom Social Hub",

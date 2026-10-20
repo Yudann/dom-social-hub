@@ -112,7 +112,7 @@ export default function OperationsBoard({
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <BrandLogo className="mb-4 w-32" />
+            <BrandLogo className="mb-4 w-28" />
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-red/70">Dom Social Hub Operations</p>
             <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-[-0.04em]"><Icon className="size-8 text-brand-red" />{title}</h1>
             <p className="mt-2 text-sm text-neutral-500">{subtitle}</p>

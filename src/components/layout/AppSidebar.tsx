@@ -64,7 +64,7 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="p-4">
-          <BrandLogo className="w-40 group-data-[collapsible=icon]:hidden" />
+          <BrandLogo className="w-32 group-data-[collapsible=icon]:hidden" />
           <b className="hidden text-xl font-black text-brand-red group-data-[collapsible=icon]:block">D</b>
         </div>
       </SidebarHeader>

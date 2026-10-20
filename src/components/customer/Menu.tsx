@@ -31,7 +31,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
       <div className="mx-auto max-w-5xl">
         <header className="flex items-start justify-between">
           <div>
-            <BrandLogo className="mb-4 w-32" priority />
+            <BrandLogo className="mb-4 w-24" priority />
             <p className="text-sm text-neutral-500">Halo,</p>
             <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-brand-ink sm:text-3xl">
               Selamat datang!
