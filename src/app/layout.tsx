@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/stores/cart";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -20,18 +21,37 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dom Social Hub",
-  description: "Pesan menu favoritmu dari Dom Social Hub.",
+  metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  title: {
+    default: siteConfig.title,
+    template: "%s | Dom Social Hub",
+  },
+  description: siteConfig.description,
   icons: {
-    icon: "/dom-social-hub-logo-transparent.png",
-    apple: "/dom-social-hub-logo-transparent.png",
+    icon: siteConfig.logo,
+    apple: siteConfig.logo,
   },
   openGraph: {
-    title: "Dom Social Hub",
-    description: "Pesan menu favoritmu dari Dom Social Hub.",
-    siteName: "Dom Social Hub",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: siteConfig.logo,
+        width: 1188,
+        height: 596,
+        alt: "Dom Social Hub",
+      },
+    ],
     locale: "id_ID",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.logo],
   },
 };
 

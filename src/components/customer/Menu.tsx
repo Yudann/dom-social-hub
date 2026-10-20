@@ -3,13 +3,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect } from "react";
-import { Bell, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/stores/cart";
 import { Product } from "@/types/product";
 import CustomerBottomNav from "./CustomerBottomNav";
 import FloatingCartBar from "./FloatingCartBar";
 import BrandLogo from "@/components/brand/BrandLogo";
+import { siteConfig, siteMapUrl } from "@/lib/site";
 
 export default function Menu({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
   const { add, setTableNumber } = useCart();
@@ -128,6 +131,62 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
             </div>
           )}
         </section>
+
+        <footer className="mt-12 border-t border-brand-silver/70 pb-8 pt-8" aria-labelledby="customer-footer-title">
+          <h2 id="customer-footer-title" className="text-lg font-bold tracking-[-0.02em] text-brand-dark">
+            Mampir ke Dom Social Hub
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
+            Coffee shop dan ruang kreatif di kawasan Pasar Lama, Kota Tangerang. Nikmati kopi, mocktail,
+            frappe, dan pilihan makanan sambil berkumpul.
+          </p>
+
+          <a
+            href={siteMapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 flex items-start gap-3 rounded-2xl bg-white p-4 shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red">
+              <MapPin className="size-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-brand-dark">Lokasi kami</span>
+              <span className="mt-1 block text-sm leading-5 text-neutral-600">{siteConfig.address.display}</span>
+              <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">
+                Buka di Google Maps <ArrowUpRight className="size-4" aria-hidden="true" />
+              </span>
+            </span>
+          </a>
+
+          <div className="mt-6">
+            <h3 className="text-sm font-semibold text-brand-dark">Ikuti cerita kami</h3>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <a
+                href={siteConfig.socials.instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Ikuti Dom Social Hub di Instagram"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-silver bg-white px-4 text-sm font-semibold text-brand-dark transition hover:border-brand-red hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+              >
+                <HugeiconsIcon icon={InstagramIcon} size={18} aria-hidden="true" />
+                Instagram
+              </a>
+              <a
+                href={siteConfig.socials.tiktok}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Ikuti Dom Social Hub di TikTok"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-silver bg-white px-4 text-sm font-semibold text-brand-dark transition hover:border-brand-red hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+              >
+                <HugeiconsIcon icon={TiktokIcon} size={18} aria-hidden="true" />
+                TikTok
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-8 text-xs text-neutral-500">© {new Date().getFullYear()} {siteConfig.name} · Tangerang, Banten</p>
+        </footer>
       </div>
       <FloatingCartBar />
       <CustomerBottomNav />
