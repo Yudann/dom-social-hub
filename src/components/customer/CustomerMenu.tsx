@@ -73,7 +73,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
 
   return (
     <main className="min-h-screen bg-zinc-50 pb-28 p-4">
-      <h1 className="text-2xl font-bold">Dapur Ina Aina</h1>
+      <h1 className="text-2xl font-bold">Dom Social Hub</h1>
       <p className="text-sm text-muted-foreground mb-5">Pilih menu favorit kamu</p>
       {error && <Notification type="error" message={error} />}
 

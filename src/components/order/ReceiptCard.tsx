@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Order, OrderItem } from "@/types/order";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 export default function ReceiptCard({
   order,
@@ -23,7 +24,7 @@ export default function ReceiptCard({
   return (
     <div className={containerClassName}>
       <div className="text-center border-b pb-4">
-        <h2 className="text-xl font-bold text-brand-deep">hardi Coffee and Eatery</h2>
+        <BrandLogo className="mx-auto w-44" priority />
         <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
       </div>
 
@@ -51,7 +52,7 @@ export default function ReceiptCard({
 
       <button
         onClick={downloadPdf}
-        className="mt-5 w-full rounded-xl bg-brand-deep py-3 font-semibold text-white print:hidden"
+        className="mt-5 w-full rounded-xl bg-brand-ink py-3 font-semibold text-white print:hidden"
       >
         Cetak Struk
       </button>

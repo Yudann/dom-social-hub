@@ -20,14 +20,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "hardi Coffee and Eatery",
-  description: "Pesan kopi dan makanan favoritmu dari hardi Coffee and Eatery.",
+  title: "Dom Social Hub",
+  description: "Pesan menu favoritmu dari Dom Social Hub.",
+  icons: {
+    icon: "/dom-social-hub-logo.png",
+    apple: "/dom-social-hub-logo.png",
+  },
+  openGraph: {
+    title: "Dom Social Hub",
+    description: "Pesan menu favoritmu dari Dom Social Hub.",
+    siteName: "Dom Social Hub",
+    locale: "id_ID",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={cn(
         "h-full",
         "antialiased",

@@ -9,6 +9,7 @@ import { CreditCard, Banknote, MapPin, QrCode } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
 import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile";
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode };
 
@@ -25,7 +26,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const profile = getCustomerProfile();
-      setName(profile.name === "Tamu hardi" ? "" : profile.name);
+      setName(profile.name === "Tamu Dom Social Hub" ? "" : profile.name);
       setPhone(profile.phone);
       setProfileReady(true);
     }, 0);
@@ -68,14 +69,14 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
   }
 
   return (
-    <main className="min-h-screen bg-brand-cream p-4 animate-in fade-in duration-300">
+    <main className="min-h-screen bg-brand-paper p-4 animate-in fade-in duration-300">
       <form onSubmit={submit} className="mx-auto max-w-xl space-y-5 rounded-3xl bg-white p-5 shadow-sm sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-green/70">hardi Coffee and Eatery</p>
+          <BrandLogo className="mb-3 w-32" priority />
           <h1 className="mt-2 text-2xl font-bold text-brand-dark">Checkout</h1>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl bg-brand-mint p-4 text-brand-green">
+        <div className="flex items-center gap-3 rounded-2xl bg-brand-blush p-4 text-brand-red">
           <MapPin className="size-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] opacity-70">Lokasi pesanan</p>
@@ -97,7 +98,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
               onChange={(event) => setName(event.target.value)}
               disabled={!profileReady || loading}
               placeholder="Nama kamu"
-              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15 disabled:bg-neutral-50"
+              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-red focus:ring-2 focus:ring-brand-red/15 disabled:bg-neutral-50"
             />
           </div>
           <div>
@@ -116,7 +117,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
               disabled={!profileReady || loading}
               placeholder="0812 3456 7890"
               aria-describedby="checkout-phone-note"
-              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15 disabled:bg-neutral-50"
+              className="min-h-12 w-full rounded-2xl border border-neutral-200 px-4 text-base text-brand-dark outline-none transition focus:border-brand-red focus:ring-2 focus:ring-brand-red/15 disabled:bg-neutral-50"
             />
             <p id="checkout-phone-note" className="mt-2 text-xs leading-5 text-neutral-500">
               Nomor ini akan disimpan di profil pada perangkat ini.
@@ -128,7 +129,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
             const Icon = paymentIcons[code];
             return (
             <button key={code} type="button" onClick={()=>setPay(code)} aria-pressed={pay === code}
-              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${pay===code?"border-brand-green bg-brand-mint text-brand-green":"border-neutral-200"}`}>
+              className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${pay===code?"border-brand-red bg-brand-blush text-brand-red":"border-neutral-200"}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
               {label}
             </button>
@@ -143,7 +144,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
 
         {paymentMethods.length === 0 && <p className="text-sm text-amber-800" role="status">Belum ada metode pembayaran yang aktif. Hubungi kasir.</p>}
         <button type="submit" disabled={loading || !profileReady || !items.length || paymentMethods.length === 0}
-          className="min-h-12 w-full rounded-full bg-brand-green p-3 font-bold text-white transition hover:bg-brand-deep active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 disabled:opacity-50">
+          className="min-h-12 w-full rounded-full bg-brand-red p-3 font-bold text-white transition hover:bg-brand-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 disabled:opacity-50">
           {loading ? "Memproses..." : "Bayar Sekarang"}
         </button>
       </form>

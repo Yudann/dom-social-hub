@@ -128,7 +128,7 @@ export default function BillingPage({products}:{products:{category:string; produ
                       <p className="mt-3 font-semibold">{p.name}</p>
                       <p>Rp{p.price.toLocaleString("id-ID")}</p>
 
-                      <p className={`mt-1 text-sm font-medium ${p.stock === 0 ? "text-red-600" : p.stock <= 10 ? "text-yellow-600" : "text-emerald-600"}`}>
+                      <p className={`mt-1 text-sm font-medium ${p.stock === 0 ? "text-red-600" : p.stock <= 10 ? "text-yellow-600" : "text-neutral-600"}`}>
                         {p.stock === 0 ? "Stok habis" : `Stok: ${p.stock}`}
                       </p>
 
@@ -149,7 +149,7 @@ export default function BillingPage({products}:{products:{category:string; produ
             <div key={i.product_id} className="flex justify-between rounded-2xl bg-neutral-50 p-3">
               <div>
                 <p className="font-medium">{i.name}</p>
-                <p className={`text-xs ${i.stock <= 10 ? "text-yellow-600" : "text-emerald-600"}`}>Stok tersedia: {i.stock}</p>
+                <p className={`text-xs ${i.stock <= 10 ? "text-yellow-600" : "text-neutral-600"}`}>Stok tersedia: {i.stock}</p>
                 <p>Rp{(i.price*i.quantity).toLocaleString("id-ID")}</p>
               </div>
               <div className="flex items-center gap-2">

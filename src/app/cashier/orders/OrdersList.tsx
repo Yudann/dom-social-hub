@@ -76,7 +76,7 @@ export default function OrdersList({ orders, dateFrom, dateTo, source, method, t
               <option value="bca_va">BCA VA</option>
               <option value="debit_card">Kartu debit</option>
             </select>
-            <button type="submit" className="h-11 rounded-xl bg-brand-deep px-4 text-sm font-semibold text-white">Terapkan filter</button>
+            <button type="submit" className="h-11 rounded-xl bg-brand-ink px-4 text-sm font-semibold text-white">Terapkan filter</button>
             {(dateFrom || dateTo || source || method) && <a href="/cashier/orders" className="text-sm text-muted-foreground underline">Reset</a>}
           </div>
         </form>
@@ -94,7 +94,7 @@ export default function OrdersList({ orders, dateFrom, dateTo, source, method, t
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Cari nomor order, customer, atau meja..."
           aria-label="Cari order"
-          className="h-11 rounded-xl border px-3 outline-none focus:ring-2 focus:ring-brand-deep/20"
+          className="h-11 rounded-xl border px-3 outline-none focus:ring-2 focus:ring-brand-ink/20"
         />
         <select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter status order" className="h-11 rounded-xl border px-3">
           <option value="all">Semua status</option>

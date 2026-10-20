@@ -2,8 +2,9 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
-import { Utensils, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -73,12 +74,10 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
       <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm">
         <div className="flex justify-center">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100">
-            <Utensils className="h-10 w-10" />
-          </div>
+          <BrandLogo className="w-56" priority />
         </div>
 
-        <h1 className="mt-6 text-center text-3xl font-bold text-brand-deep">hardi Coffee and Eatery</h1>
+        <h1 className="sr-only">Dom Social Hub</h1>
 
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Masuk ke sistem restoran
@@ -92,7 +91,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="staff@hardycoffee.id"
+              placeholder="Email staf"
               className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
               required
             />
@@ -118,7 +117,7 @@ export default function LoginPage() {
           )}
 
           {success && (
-            <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">
+            <p className="rounded-xl bg-neutral-100 p-3 text-sm text-neutral-900">
               {success}
             </p>
           )}
@@ -126,7 +125,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-black text-white transition hover:opacity-90 disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-brand-red text-white transition hover:bg-brand-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Masuk"}
           </button>

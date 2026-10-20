@@ -12,11 +12,11 @@ export default async function Page({
   const { id } = await params;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-cream px-4 py-8">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-[0_18px_50px_rgba(20,43,31,0.08)]">
+    <main className="flex min-h-screen items-center justify-center bg-brand-paper px-4 py-8">
+      <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
         {/* Success Icon */}
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-mint">
-          <CheckCircle2 className="h-10 w-10 text-brand-green" />
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-blush">
+          <CheckCircle2 className="h-10 w-10 text-brand-red" />
         </div>
 
         <h1 className="mt-6 text-2xl font-bold tracking-tight">
@@ -28,8 +28,8 @@ export default async function Page({
         </p>
 
         {/* Order Card */}
-        <div className="mt-6 rounded-2xl bg-brand-cream p-5 text-left">
-          <div className="flex items-center gap-2 text-sm text-brand-green">
+        <div className="mt-6 rounded-2xl bg-brand-paper p-5 text-left">
+          <div className="flex items-center gap-2 text-sm text-brand-red">
             <Utensils className="h-4 w-4" />
             Nomor Pesanan
           </div>
@@ -49,13 +49,13 @@ export default async function Page({
             className="flex justify-center items-center cursor-pointer"
             href={`/orders/${id}`}
           >
-              <Button className="h-12 w-full rounded-full bg-brand-green hover:bg-brand-deep">
+              <Button className="h-12 w-full rounded-full bg-brand-red hover:bg-brand-ink">
               Lihat Pesanan
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </Link>
 
-          <Button variant="outline" className="h-12 w-full rounded-full border-brand-green text-brand-green">
+          <Button variant="outline" className="h-12 w-full rounded-full border-brand-red text-brand-red">
             <Link href="/">Kembali ke Menu</Link>
           </Button>
         </div>

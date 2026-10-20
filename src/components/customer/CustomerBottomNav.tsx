@@ -19,7 +19,7 @@ export default function CustomerBottomNav() {
       aria-label="Navigasi customer"
       className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 mx-auto max-w-[22rem]"
     >
-      <div className="pointer-events-auto grid grid-cols-4 gap-1 rounded-full border border-white/80 bg-white/95 p-1.5 shadow-[0_4px_16px_rgba(20,43,31,0.10)] backdrop-blur-md">
+      <div className="pointer-events-auto grid grid-cols-4 gap-1 rounded-full border border-white/80 bg-white/95 p-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.10)] backdrop-blur-md">
         {items.map(({ label, href, icon: Icon }) => {
           const active =
             href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -28,10 +28,10 @@ export default function CustomerBottomNav() {
             <Link
               key={href}
               href={href}
-              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${
+              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${
                 active
-                  ? "bg-brand-mint text-brand-green"
-                  : "text-neutral-400 hover:bg-brand-cream hover:text-brand-green"
+                  ? "bg-brand-blush text-brand-red"
+                  : "text-neutral-400 hover:bg-brand-paper hover:text-brand-red"
               }`}
               aria-current={active ? "page" : undefined}
             >

@@ -11,7 +11,7 @@ function StockBadge({ stock }: { stock: number }) {
     return <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">Low Stock ({stock})</span>;
   }
 
-  return <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">Available ({stock})</span>;
+  return <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-800">Available ({stock})</span>;
 }
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Product } from "@/types/product";

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Order, OrderItem, OrderStatus } from "@/types/order";
 import { updateOrderStatus } from "@/services/order.service";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 type Station = "kitchen" | "bar";
 type OperationsOrder = Order & { items?: OrderItem[] };
@@ -107,31 +108,32 @@ export default function OperationsBoard({
   const subtitle = isKitchen ? "Siapkan makanan berdasarkan antrean order." : "Kelola antrean minuman dan racikan bar.";
 
   return (
-    <main className="min-h-screen bg-brand-cream px-5 py-7 text-brand-dark sm:px-8">
+    <main className="min-h-screen bg-brand-paper px-5 py-7 text-brand-dark sm:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-green/70">hardi Operations</p>
-            <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-[-0.04em]"><Icon className="size-8 text-brand-green" />{title}</h1>
+            <BrandLogo className="mb-4 w-32" />
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-red/70">Dom Social Hub Operations</p>
+            <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-[-0.04em]"><Icon className="size-8 text-brand-red" />{title}</h1>
             <p className="mt-2 text-sm text-neutral-500">{subtitle}</p>
           </div>
-          <button type="button" onClick={() => router.refresh()} className="inline-flex items-center gap-2 self-start rounded-full border border-brand-green/20 bg-white px-4 py-2 text-sm font-semibold text-brand-green transition hover:bg-brand-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 sm:self-auto">
+          <button type="button" onClick={() => router.refresh()} className="inline-flex items-center gap-2 self-start rounded-full border border-brand-red/20 bg-white px-4 py-2 text-sm font-semibold text-brand-red transition hover:bg-brand-blush focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40 sm:self-auto">
             <RefreshCw className="size-4" aria-hidden="true" /> Refresh antrean
           </button>
         </header>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           {(["pending", "processing", "ready"] as OrderStatus[]).map((status) => (
-            <div key={status} className="rounded-2xl bg-white p-4 shadow-[0_12px_30px_rgba(20,43,31,0.06)]">
+            <div key={status} className="rounded-2xl bg-white p-4 shadow-[0_12px_30px_rgba(0,0,0,0.06)]">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">{statusLabel(status)}</p>
-              <p className="mt-2 text-3xl font-bold text-brand-green">{visibleOrders.filter((order) => order.status === status).length}</p>
+              <p className="mt-2 text-3xl font-bold text-brand-red">{visibleOrders.filter((order) => order.status === status).length}</p>
             </div>
           ))}
         </div>
 
         {visibleOrders.length === 0 ? (
-          <section className="mt-8 rounded-3xl border border-dashed border-brand-green/20 bg-white p-12 text-center">
-            <Utensils className="mx-auto size-10 text-brand-green/50" aria-hidden="true" />
+          <section className="mt-8 rounded-3xl border border-dashed border-brand-red/20 bg-white p-12 text-center">
+            <Utensils className="mx-auto size-10 text-brand-red/50" aria-hidden="true" />
             <h2 className="mt-4 text-lg font-bold">Antrean sedang kosong</h2>
             <p className="mt-2 text-sm text-neutral-500">Order baru akan muncul otomatis ketika Realtime Supabase aktif.</p>
           </section>
@@ -141,27 +143,27 @@ export default function OperationsBoard({
               const items = stationItems(order, station);
               const targetStatus = nextStatus(order.status);
               return (
-                <article key={order.id} className="rounded-3xl bg-white p-5 shadow-[0_16px_40px_rgba(20,43,31,0.08)]">
+                <article key={order.id} className="rounded-3xl bg-white p-5 shadow-[0_16px_40px_rgba(0,0,0,0.08)]">
                   <div className="flex items-start justify-between gap-4 border-b border-black/5 pb-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-green/70">{order.order_number}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-red/70">{order.order_number}</p>
                       <h2 className="mt-1 text-lg font-bold">{order.customer_name || "Walk In Customer"}</h2>
                       <p className="mt-1 text-sm text-neutral-500">{order.table_number ? `Meja ${order.table_number}` : "Take away"}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-mint px-3 py-1 text-xs font-semibold text-brand-green"><Clock3 className="size-3.5" />{statusLabel(order.status)}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-blush px-3 py-1 text-xs font-semibold text-brand-red"><Clock3 className="size-3.5" />{statusLabel(order.status)}</span>
                   </div>
 
                   <div className="mt-4 space-y-3">
                     {items.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between rounded-2xl bg-brand-cream px-4 py-3">
+                      <div key={item.id} className="flex items-center justify-between rounded-2xl bg-brand-paper px-4 py-3">
                         <span className="font-medium">{item.product?.name || "Produk"}</span>
-                        <span className="font-bold text-brand-green">x{item.quantity}</span>
+                        <span className="font-bold text-brand-red">x{item.quantity}</span>
                       </div>
                     ))}
                   </div>
 
                   {targetStatus && (
-                    <button type="button" onClick={() => void advance(order)} disabled={updatingId === order.id} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-green text-sm font-bold text-white transition hover:bg-brand-deep disabled:cursor-wait disabled:opacity-60">
+                    <button type="button" onClick={() => void advance(order)} disabled={updatingId === order.id} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-red text-sm font-bold text-white transition hover:bg-brand-ink disabled:cursor-wait disabled:opacity-60">
                       {updatingId === order.id ? <Loader2 className="size-4 animate-spin" /> : targetStatus === "completed" ? <Check className="size-4" /> : <ChefHat className="size-4" />}
                       {targetStatus === "processing" ? "Mulai diproses" : targetStatus === "ready" ? "Tandai siap" : "Selesaikan order"}
                     </button>

@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import SidebarUser from "./SidebarUser";
+import BrandLogo from "@/components/brand/BrandLogo";
 const groups = [
   [
     "MAIN",
@@ -63,11 +64,8 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="p-4">
-          <b className="group-data-[collapsible=icon]:hidden">hardi Coffee</b>
-          <p className="text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">
-            Eatery Management
-          </p>
-          <b className="hidden group-data-[collapsible=icon]:block">HC</b>
+          <BrandLogo className="w-40 group-data-[collapsible=icon]:hidden" />
+          <b className="hidden text-xl font-black text-brand-red group-data-[collapsible=icon]:block">D</b>
         </div>
       </SidebarHeader>
       <SidebarContent>

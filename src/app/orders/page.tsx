@@ -28,26 +28,26 @@ const statusDetails: Record<
   pending: {
     label: "Menunggu diproses",
     Icon: Clock3,
-    iconStyle: "bg-brand-caramel/20 text-brand-deep",
-    badgeStyle: "bg-brand-caramel/20 text-brand-deep",
+    iconStyle: "bg-brand-silver/20 text-brand-ink",
+    badgeStyle: "bg-brand-silver/20 text-brand-ink",
   },
   processing: {
     label: "Sedang disiapkan",
     Icon: ChefHat,
-    iconStyle: "bg-brand-green text-white",
-    badgeStyle: "bg-brand-green text-white",
+    iconStyle: "bg-brand-red text-white",
+    badgeStyle: "bg-brand-red text-white",
   },
   ready: {
     label: "Siap disajikan",
     Icon: Utensils,
-    iconStyle: "bg-brand-green text-white",
-    badgeStyle: "bg-brand-green text-white",
+    iconStyle: "bg-brand-red text-white",
+    badgeStyle: "bg-brand-red text-white",
   },
   completed: {
     label: "Selesai",
     Icon: CheckCircle2,
-    iconStyle: "bg-brand-mint text-brand-green",
-    badgeStyle: "bg-brand-mint text-brand-green",
+    iconStyle: "bg-brand-blush text-brand-red",
+    badgeStyle: "bg-brand-blush text-brand-red",
   },
   cancelled: {
     label: "Dibatalkan",
@@ -97,10 +97,10 @@ function OrderCard({
   return (
     <Link
       href={`/orders/${order.id}`}
-      className={`group block rounded-2xl p-4 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 sm:p-5 ${
+      className={`group block rounded-2xl p-4 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 sm:p-5 ${
         ongoing
-          ? "bg-brand-mint shadow-[0_6px_18px_rgba(20,43,31,0.08)] hover:shadow-[0_10px_24px_rgba(20,43,31,0.12)]"
-          : "bg-white shadow-[0_3px_12px_rgba(20,43,31,0.05)] hover:shadow-[0_8px_20px_rgba(20,43,31,0.09)]"
+          ? "bg-brand-blush shadow-[0_6px_18px_rgba(0,0,0,0.08)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.12)]"
+          : "bg-white shadow-[0_3px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.09)]"
       }`}
     >
       <div className="flex items-start gap-3 sm:gap-4">
@@ -111,7 +111,7 @@ function OrderCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-brand-deep">{order.order_number}</h3>
+            <h3 className="font-bold text-brand-ink">{order.order_number}</h3>
             <span
               className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${badgeStyle}`}
             >
@@ -123,11 +123,11 @@ function OrderCard({
           </p>
         </div>
       </div>
-      <div className="mt-4 flex items-end justify-between gap-3 border-t border-brand-green/10 pt-3">
+      <div className="mt-4 flex items-end justify-between gap-3 border-t border-brand-red/10 pt-3">
         <p className="min-w-0 flex-1 truncate text-sm text-neutral-700">
           {itemSummary}
         </p>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-brand-deep">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-brand-ink">
           {formatRupiah(order.total_amount)}
           <ArrowRight
             className="size-4 transition-transform group-hover:translate-x-0.5"
@@ -149,10 +149,10 @@ function OrdersLoadingState() {
       {[0, 1, 2].map((item) => (
         <div key={item} className="rounded-2xl bg-white p-5 shadow-sm">
           <div className="flex gap-3">
-            <div className="size-11 animate-pulse rounded-xl bg-brand-mint motion-reduce:animate-none" />
+            <div className="size-11 animate-pulse rounded-xl bg-brand-blush motion-reduce:animate-none" />
             <div className="flex-1 space-y-2 py-1">
-              <div className="h-4 w-32 animate-pulse rounded-full bg-brand-mint motion-reduce:animate-none" />
-              <div className="h-3 w-44 max-w-full animate-pulse rounded-full bg-brand-mint/70 motion-reduce:animate-none" />
+              <div className="h-4 w-32 animate-pulse rounded-full bg-brand-blush motion-reduce:animate-none" />
+              <div className="h-3 w-44 max-w-full animate-pulse rounded-full bg-brand-blush/70 motion-reduce:animate-none" />
             </div>
           </div>
         </div>
@@ -230,13 +230,13 @@ export default function OrdersPage() {
   const hasHistory = orders.length > 0;
 
   return (
-    <main className="min-h-screen bg-brand-cream px-4 pb-32 pt-7 sm:px-6 sm:pt-9">
+    <main className="min-h-screen bg-brand-paper px-4 pb-32 pt-7 sm:px-6 sm:pt-9">
       <div className="mx-auto max-w-2xl">
         <header>
-          <p className="text-sm font-semibold text-brand-green">
-            hardi Coffee and Eatery
+          <p className="text-sm font-semibold text-brand-red">
+            Dom Social Hub
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-deep sm:text-4xl">
+          <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-ink sm:text-4xl">
             Pesanan Saya
           </h1>
         </header>
@@ -249,10 +249,10 @@ export default function OrdersPage() {
             role="alert"
           >
             <AlertCircle
-              className="mx-auto size-9 text-brand-caramel"
+              className="mx-auto size-9 text-brand-silver"
               aria-hidden="true"
             />
-            <h2 className="mt-3 font-bold text-brand-deep">
+            <h2 className="mt-3 font-bold text-brand-ink">
               Pesanan belum bisa dimuat
             </h2>
             <p className="mt-1 text-sm text-neutral-600">
@@ -261,17 +261,17 @@ export default function OrdersPage() {
             <button
               type="button"
               onClick={() => void loadOrders()}
-              className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-green px-5 text-sm font-bold text-white transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+              className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-red px-5 text-sm font-bold text-white transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
             >
               <RefreshCw className="size-4" aria-hidden="true" /> Coba Lagi
             </button>
           </section>
         ) : !hasHistory ? (
-          <section className="mt-8 rounded-2xl bg-white px-6 py-9 text-center shadow-[0_6px_20px_rgba(20,43,31,0.06)]">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-green">
+          <section className="mt-8 rounded-2xl bg-white px-6 py-9 text-center shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-blush text-brand-red">
               <ClipboardList className="size-7" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-lg font-bold text-brand-deep">
+            <h2 className="mt-4 text-lg font-bold text-brand-ink">
               Belum ada pesanan di perangkat ini
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-neutral-600">
@@ -280,7 +280,7 @@ export default function OrdersPage() {
             </p>
             <Link
               href="/menu"
-              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-green px-5 text-sm font-bold text-white transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-red px-5 text-sm font-bold text-white transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
             >
               Pesan Sekarang <Coffee className="size-4" aria-hidden="true" />
             </Link>
@@ -292,11 +292,11 @@ export default function OrdersPage() {
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <h2
                     id="ongoing-orders-heading"
-                    className="text-lg font-bold tracking-[-0.02em] text-brand-deep"
+                    className="text-lg font-bold tracking-[-0.02em] text-brand-ink"
                   >
                     Sedang berlangsung
                   </h2>
-                  <span className="rounded-full bg-brand-green px-3 py-1 text-xs font-bold text-white">
+                  <span className="rounded-full bg-brand-red px-3 py-1 text-xs font-bold text-white">
                     {ongoingOrders.length} aktif
                   </span>
                 </div>
@@ -312,7 +312,7 @@ export default function OrdersPage() {
               <section aria-labelledby="past-orders-heading">
                 <h2
                   id="past-orders-heading"
-                  className="mb-4 text-lg font-bold tracking-[-0.02em] text-brand-deep"
+                  className="mb-4 text-lg font-bold tracking-[-0.02em] text-brand-ink"
                 >
                   Riwayat pesanan
                 </h2>
@@ -325,9 +325,9 @@ export default function OrdersPage() {
             )}
 
             {ongoingOrders.length === 0 && (
-              <div className="flex items-center gap-3 rounded-2xl bg-brand-mint px-4 py-3 text-sm text-brand-deep">
+              <div className="flex items-center gap-3 rounded-2xl bg-brand-blush px-4 py-3 text-sm text-brand-ink">
                 <CheckCircle2
-                  className="size-5 shrink-0 text-brand-green"
+                  className="size-5 shrink-0 text-brand-red"
                   aria-hidden="true"
                 />
                 <p>Semua pesananmu sudah selesai. Terima kasih sudah mampir!</p>

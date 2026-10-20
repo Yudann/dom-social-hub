@@ -170,7 +170,7 @@ export default function TransactionCalendar({
               {hasTx && (
                 <span
                   className={`absolute bottom-1 h-1 w-1 rounded-full ${
-                    isFrom || isTo ? "bg-white" : "bg-emerald-500"
+                    isFrom || isTo ? "bg-white" : "bg-brand-red"
                   }`}
                 />
               )}

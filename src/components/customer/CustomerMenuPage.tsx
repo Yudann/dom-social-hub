@@ -8,6 +8,7 @@ import { Product } from "@/types/product";
 import { useCart } from "@/stores/cart";
 import CustomerBottomNav from "./CustomerBottomNav";
 import FloatingCartBar from "./FloatingCartBar";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 const plainWaterProduct = /air\s*(?:mineral|putih|kemasan)|mineral\s*water|\b(?:aqua|le\s*minerale|ades|cleo|evian|pristine|vit)\b/i;
 const preferredCategoryOrder = ["main course", "appetizer", "beverage"];
@@ -68,14 +69,14 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
   }, [setTableNumber, tableNumber]);
 
   return (
-    <main className="min-h-screen bg-brand-cream px-4 pb-32 pt-7 sm:px-6">
+    <main className="min-h-screen bg-brand-paper px-4 pb-32 pt-7 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm text-neutral-500">hardi Coffee and Eatery</p>
+            <BrandLogo className="mb-2 w-32" priority />
             <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-dark">Menu</h1>
           </div>
-          <Link href="/" className="rounded-full p-2 text-brand-green hover:bg-white" aria-label="Kembali ke home">
+          <Link href="/" className="rounded-full p-2 text-brand-red hover:bg-white" aria-label="Kembali ke home">
             <ArrowRight className="size-5 rotate-180" />
           </Link>
         </div>
@@ -102,13 +103,13 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(name)}
-                className={`inline-flex min-h-12 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-3 pr-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 ${active ? "border-brand-green bg-brand-green text-white shadow-sm" : "border-black/5 bg-white text-neutral-600 hover:border-brand-green/20 hover:text-brand-green"}`}
+                className={`inline-flex min-h-12 snap-start items-center gap-2.5 whitespace-nowrap rounded-full border px-3 pr-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${active ? "border-brand-red bg-brand-red text-white shadow-sm" : "border-black/5 bg-white text-neutral-600 hover:border-brand-red/20 hover:text-brand-red"}`}
               >
-                <span className={`flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ${active ? "bg-white/15" : "bg-brand-mint"}`}>
+                <span className={`flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full ${active ? "bg-white/15" : "bg-brand-blush"}`}>
                   {imageUrl ? (
                     <CategoryThumbnail src={imageUrl} active={active} FallbackIcon={FallbackIcon} />
                   ) : (
-                    <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-green"}`} aria-hidden="true" />
+                    <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-red"}`} aria-hidden="true" />
                   )}
                 </span>
                 <span>{name}</span>
@@ -174,18 +175,18 @@ function MenuProductCard({
             className={`size-20 rounded-xl object-cover ${unavailable ? "grayscale-[25%]" : ""}`}
           />
         ) : (
-          <div className="flex size-20 items-center justify-center rounded-xl bg-brand-mint text-xs text-brand-green">No image</div>
+          <div className="flex size-20 items-center justify-center rounded-xl bg-brand-blush text-xs text-brand-red">No image</div>
         )}
       </Link>
       <Link href={`/menu/${product.id}`} className="min-w-0 flex-1">
         <h3 className="font-bold text-brand-dark">{product.name}</h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Racikan hardi yang dibuat untuk menemani harimu."}</p>
-        <p className="mt-1 text-sm font-bold text-brand-green">Rp{product.price.toLocaleString("id-ID")}</p>
+        <p className="mt-1 line-clamp-2 text-xs leading-5 text-neutral-500">{product.description || "Pilihan Dom Social Hub yang dibuat untuk menemani harimu."}</p>
+        <p className="mt-1 text-sm font-bold text-brand-red">Rp{product.price.toLocaleString("id-ID")}</p>
       </Link>
       {unavailable ? (
         <span className="shrink-0 rounded-full bg-neutral-100 px-3 py-2 text-xs font-semibold text-neutral-500">Sedang habis</span>
       ) : (
-        <button type="button" onClick={() => onAdd(product)} aria-label={`Tambah ${product.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-white transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2">
+        <button type="button" onClick={() => onAdd(product)} aria-label={`Tambah ${product.name}`} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-red text-white transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2">
           <Plus className="size-4" aria-hidden="true" />
         </button>
       )}
@@ -197,7 +198,7 @@ function CategoryThumbnail({ src, active, FallbackIcon }: { src: string; active:
   const [failed, setFailed] = useState(false);
 
   if (failed) {
-    return <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-green"}`} aria-hidden="true" />;
+    return <FallbackIcon className={`size-4 ${active ? "text-white" : "text-brand-red"}`} aria-hidden="true" />;
   }
 
   return (

@@ -22,21 +22,21 @@ export default function CartPage() {
 
   if (!items.length) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-brand-cream px-5 py-12">
+      <main className="flex min-h-screen items-center justify-center bg-brand-paper px-5 py-12">
         <div className="w-full max-w-md text-center">
-          <div className="relative mx-auto flex size-28 items-center justify-center rounded-[2rem] bg-brand-green text-white shadow-[0_12px_24px_rgba(20,43,31,0.16)]">
+          <div className="relative mx-auto flex size-28 items-center justify-center rounded-[2rem] bg-brand-red text-white shadow-[0_12px_24px_rgba(0,0,0,0.16)]">
             <ShoppingBag className="size-11" strokeWidth={1.6} aria-hidden="true" />
-            <span className="absolute -bottom-2 -right-2 flex size-9 items-center justify-center rounded-full border-4 border-brand-cream bg-brand-caramel text-brand-deep">
+            <span className="absolute -bottom-2 -right-2 flex size-9 items-center justify-center rounded-full border-4 border-brand-paper bg-brand-silver text-brand-ink">
               <Utensils className="size-4" aria-hidden="true" />
             </span>
           </div>
-          <h1 className="mt-7 text-2xl font-bold tracking-[-0.03em] text-brand-deep">Keranjang masih kosong</h1>
+          <h1 className="mt-7 text-2xl font-bold tracking-[-0.03em] text-brand-ink">Keranjang masih kosong</h1>
           <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-neutral-600">
             Temukan kopi dan menu favoritmu, lalu kumpulkan semuanya di sini.
           </p>
           <Link
             href="/menu"
-            className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-green px-6 text-sm font-bold text-white shadow-[0_6px_14px_rgba(20,43,31,0.16)] transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+            className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-red px-6 text-sm font-bold text-white shadow-[0_6px_14px_rgba(0,0,0,0.16)] transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
           >
             Jelajahi Menu <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
@@ -46,11 +46,11 @@ export default function CartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-brand-cream px-4 pb-36 pt-6 sm:px-6 sm:pt-9">
+    <main className="min-h-screen bg-brand-paper px-4 pb-36 pt-6 sm:px-6 sm:pt-9">
       <div className="mx-auto max-w-5xl">
         <Link
           href="/menu"
-          className="inline-flex min-h-10 items-center gap-2 rounded-full pr-3 text-sm font-semibold text-brand-green transition hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full pr-3 text-sm font-semibold text-brand-red transition hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
         >
           <span className="flex size-9 items-center justify-center rounded-full bg-white shadow-sm">
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -60,10 +60,10 @@ export default function CartPage() {
 
         <header className="mb-7 mt-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold tracking-[-0.04em] text-brand-deep sm:text-4xl">Keranjang</h1>
+            <h1 className="text-3xl font-bold tracking-[-0.04em] text-brand-ink sm:text-4xl">Keranjang</h1>
             <p className="mt-2 text-sm leading-6 text-neutral-600">Pastikan pilihanmu sudah pas sebelum checkout.</p>
           </div>
-          <span className="mb-1 shrink-0 rounded-full bg-brand-mint px-3 py-1.5 text-xs font-bold text-brand-green">
+          <span className="mb-1 shrink-0 rounded-full bg-brand-blush px-3 py-1.5 text-xs font-bold text-brand-red">
             {totalItems} item
           </span>
         </header>
@@ -73,7 +73,7 @@ export default function CartPage() {
             {items.map((item) => (
               <article
                 key={item.product_id}
-                className="flex gap-3 rounded-2xl bg-white p-3 shadow-[0_3px_12px_rgba(20,43,31,0.05)] sm:gap-4 sm:p-4"
+                className="flex gap-3 rounded-2xl bg-white p-3 shadow-[0_3px_12px_rgba(0,0,0,0.05)] sm:gap-4 sm:p-4"
               >
                 {item.image_url ? (
                   <Image
@@ -85,7 +85,7 @@ export default function CartPage() {
                     className="size-[5.25rem] shrink-0 rounded-xl object-cover sm:size-24"
                   />
                 ) : (
-                  <div className="flex size-[5.25rem] shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-green sm:size-24">
+                  <div className="flex size-[5.25rem] shrink-0 items-center justify-center rounded-xl bg-brand-blush text-brand-red sm:size-24">
                     <Utensils className="size-7" aria-hidden="true" />
                   </div>
                 )}
@@ -100,19 +100,19 @@ export default function CartPage() {
                       type="button"
                       onClick={() => remove(item.product_id)}
                       aria-label={`Hapus ${item.name} dari keranjang`}
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-neutral-500 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                     </button>
                   </div>
 
                   <div className="mt-3 flex items-end justify-between gap-2">
-                    <div className="inline-flex h-9 items-center gap-1 rounded-full bg-brand-cream p-1">
+                    <div className="inline-flex h-9 items-center gap-1 rounded-full bg-brand-paper p-1">
                       <button
                         type="button"
                         onClick={() => change(item.product_id, -1)}
                         aria-label={`Kurangi jumlah ${item.name}`}
-                        className="flex size-7 items-center justify-center rounded-full text-brand-green transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+                        className="flex size-7 items-center justify-center rounded-full text-brand-red transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
                       >
                         <Minus className="size-3.5" aria-hidden="true" />
                       </button>
@@ -124,12 +124,12 @@ export default function CartPage() {
                         onClick={() => change(item.product_id, 1)}
                         disabled={item.quantity >= item.stock}
                         aria-label={`Tambah jumlah ${item.name}`}
-                        className="flex size-7 items-center justify-center rounded-full bg-brand-green text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+                        className="flex size-7 items-center justify-center rounded-full bg-brand-red text-white transition hover:bg-brand-ink disabled:cursor-not-allowed disabled:bg-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
                       >
                         <Plus className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="text-right text-sm font-bold tabular-nums text-brand-deep sm:text-base">
+                    <p className="text-right text-sm font-bold tabular-nums text-brand-ink sm:text-base">
                       {formatRupiah(item.price * item.quantity)}
                     </p>
                   </div>
@@ -138,19 +138,19 @@ export default function CartPage() {
             ))}
           </section>
 
-          <aside className="hidden rounded-2xl bg-white p-5 shadow-[0_3px_12px_rgba(20,43,31,0.05)] lg:sticky lg:top-6 lg:block">
-            <h2 className="text-lg font-bold tracking-[-0.02em] text-brand-deep">Ringkasan Pesanan</h2>
+          <aside className="hidden rounded-2xl bg-white p-5 shadow-[0_3px_12px_rgba(0,0,0,0.05)] lg:sticky lg:top-6 lg:block">
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-brand-ink">Ringkasan Pesanan</h2>
             <div className="mt-5 flex items-center justify-between border-b border-black/5 pb-4 text-sm text-neutral-600">
               <span>{totalItems} item</span>
               <span className="font-semibold tabular-nums text-brand-dark">{formatRupiah(total)}</span>
             </div>
             <div className="flex items-end justify-between gap-3 py-4">
               <span className="text-sm font-semibold text-brand-dark">Total</span>
-              <span className="text-xl font-bold tabular-nums tracking-[-0.03em] text-brand-deep">{formatRupiah(total)}</span>
+              <span className="text-xl font-bold tabular-nums tracking-[-0.03em] text-brand-ink">{formatRupiah(total)}</span>
             </div>
             <Link
               href="/checkout"
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green px-5 text-sm font-bold text-white transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-red px-5 text-sm font-bold text-white transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
             >
               Lanjut Checkout <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
@@ -159,15 +159,15 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-brand-cream/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/5 bg-brand-paper/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
         <div className="mx-auto max-w-xl">
           <div className="mb-3 flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-neutral-600">Total · {totalItems} item</span>
-            <span className="text-lg font-bold tabular-nums text-brand-deep">{formatRupiah(total)}</span>
+            <span className="text-lg font-bold tabular-nums text-brand-ink">{formatRupiah(total)}</span>
           </div>
           <Link
             href="/checkout"
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-green px-5 text-sm font-bold text-white shadow-[0_6px_14px_rgba(20,43,31,0.16)] transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-red px-5 text-sm font-bold text-white shadow-[0_6px_14px_rgba(0,0,0,0.16)] transition hover:bg-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
           >
             Checkout <ArrowRight className="size-4" aria-hidden="true" />
           </Link>

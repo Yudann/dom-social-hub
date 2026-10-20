@@ -1,6 +1,8 @@
-# hardi Coffee and Eatery Management System
+# Dom Social Hub Management System
 
-Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional hardi Coffee and Eatery. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
+Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional Dom Social Hub. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
+
+Brand Dom Social Hub memakai merah `#DD091C`, charcoal, putih, cool gray, dan aksen pale red. Aset logo ada di `public/dom-social-hub-logo.png` dan dipakai sebagai logo aplikasi serta metadata ikon.
 
 ## Teknologi
 
@@ -166,8 +168,8 @@ Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai che
 | Route | Kegunaan |
 | --- | --- |
 | `/` | Menu customer |
-| `/splash` | Splash screen hardi dengan transisi ke menu |
-| `/menu` | Digital menu hardi |
+| `/splash` | Splash screen Dom Social Hub dengan transisi ke menu |
+| `/menu` | Digital menu Dom Social Hub |
 | `/menu/[id]` | Detail produk |
 | `/cart` | Keranjang customer |
 | `/checkout` | Checkout customer |
@@ -280,7 +282,7 @@ npm run build
 
 ## Deployment Vercel
 
-Project Vercel lama masih bernama `aina-kitchen`. Repository hardi sekarang tersedia di `https://github.com/Yudann/hardi-kopi` dan dapat diimpor sebagai project baru atau dihubungkan melalui pengaturan Git project lama setelah keputusan deployment dibuat.
+Project Vercel lama masih bernama `aina-kitchen`. Repository pengembangan saat ini tersedia di `https://github.com/Yudann/hardi-kopi`; URL dan nama repository tersebut belum diubah sebagai bagian dari rebranding aplikasi.
 
 1. Import `Yudann/hardi-kopi` ke Vercel.
 2. Set environment variable berikut pada Project Settings → Environment Variables:
@@ -290,7 +292,7 @@ Project Vercel lama masih bernama `aina-kitchen`. Repository hardi sekarang ters
 4. Pastikan migration Supabase `004` sampai `008` sudah dijalankan sebelum menguji meja, kitchen/bar, dan payment.
 5. Uji route publik `/`, `/menu`, `/orders`, lalu uji role staff `/cashier`, `/kitchen`, `/bar`, dan `/admin/tables`.
 
-Remote Git lokal mempertahankan repository lama sebagai `legacy-origin`, sedangkan `origin` menunjuk ke repository Hardy.
+Remote Git lokal mempertahankan repository lama sebagai `legacy-origin`, sedangkan `origin` menunjuk ke repository pengembangan saat ini.
 
 ## Troubleshooting
 
@@ -332,7 +334,7 @@ Perubahan stok dilakukan saat order berhasil dibuat. Periksa policy update pada 
 
 ## Status Verifikasi Lokal
 
-Fondasi hardi saat ini sudah diverifikasi dengan:
+Fondasi aplikasi saat ini sudah diverifikasi dengan:
 
 - `npm run build` berhasil.
 - Route splash, account, menu, product detail, dan order lookup terdaftar dalam App Router.

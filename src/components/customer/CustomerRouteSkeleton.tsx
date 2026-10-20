@@ -18,7 +18,7 @@ function Block({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-xl bg-brand-mint/80 motion-reduce:animate-none ${className}`}
+      className={`animate-pulse rounded-xl bg-brand-blush/80 motion-reduce:animate-none ${className}`}
     />
   );
 }
@@ -87,7 +87,7 @@ function Content({ variant }: { variant: CustomerSkeletonVariant }) {
     return (
       <>
         <Block className="-mx-4 -mt-7 h-[42vh] min-h-72 rounded-none sm:mx-0 sm:mt-0 sm:rounded-3xl" />
-        <section className="relative -mt-8 rounded-t-3xl bg-brand-cream px-5 pb-8 pt-7 sm:mt-6 sm:rounded-3xl">
+        <section className="relative -mt-8 rounded-t-3xl bg-brand-paper px-5 pb-8 pt-7 sm:mt-6 sm:rounded-3xl">
           <Block className="h-8 w-48" /><Block className="mt-3 h-6 w-32" />
           <Block className="mt-6 h-4 w-full" /><Block className="mt-2 h-4 w-4/5" /><Block className="mt-2 h-4 w-3/5" />
           <div className="mt-6 flex gap-2"><Block className="h-9 w-20 rounded-full" /><Block className="h-9 w-20 rounded-full" /><Block className="h-9 w-28 rounded-full" /></div>
@@ -121,7 +121,7 @@ function Content({ variant }: { variant: CustomerSkeletonVariant }) {
   }
 
   if (variant === "orders") {
-    return <><Header titleWidth="w-52" /><Block className="mt-3 h-4 w-72 max-w-full" /><div className="mt-8 rounded-3xl bg-brand-mint p-6"><Block className="size-12 rounded-full" /><Block className="mt-5 h-6 w-44" /><div className="mt-4 flex flex-col gap-3 sm:flex-row"><Block className="h-12 flex-1 rounded-full" /><Block className="h-12 w-36 rounded-full" /></div></div></>;
+    return <><Header titleWidth="w-52" /><Block className="mt-3 h-4 w-72 max-w-full" /><div className="mt-8 rounded-3xl bg-brand-blush p-6"><Block className="size-12 rounded-full" /><Block className="mt-5 h-6 w-44" /><div className="mt-4 flex flex-col gap-3 sm:flex-row"><Block className="h-12 flex-1 rounded-full" /><Block className="h-12 w-36 rounded-full" /></div></div></>;
   }
 
   if (variant === "order-detail") {
@@ -148,7 +148,7 @@ export default function CustomerRouteSkeleton({ variant }: { variant: CustomerSk
   const padding = variant === "product" ? "pt-7" : "pt-8";
 
   return (
-    <main aria-busy="true" aria-label="Memuat halaman" className={`min-h-screen bg-brand-cream px-4 pb-32 ${padding} sm:px-6`}>
+    <main aria-busy="true" aria-label="Memuat halaman" className={`min-h-screen bg-brand-paper px-4 pb-32 ${padding} sm:px-6`}>
       <div className="mx-auto max-w-3xl" role="status" aria-live="polite">
         <span className="sr-only">Halaman sedang dimuat. Sebentar ya.</span>
         <Content variant={variant} />

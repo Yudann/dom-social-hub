@@ -13,12 +13,12 @@ export default function FloatingCartBar() {
     <Link
       href="/cart"
       aria-label={`Buka keranjang, ${totalItems} item, total Rp${total.toLocaleString("id-ID")}`}
-      className="fixed bottom-[5.75rem] left-4 right-4 z-30 mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-2xl bg-brand-deep px-4 py-3 text-white shadow-[0_8px_24px_rgba(20,43,31,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+      className="fixed bottom-[5.75rem] left-4 right-4 z-30 mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-2xl bg-brand-ink px-4 py-3 text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
     >
       <span className="flex min-w-0 items-center gap-3">
         <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
           <ShoppingBag className="size-5" aria-hidden="true" />
-          <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-brand-caramel px-1 text-[10px] font-bold leading-5 text-brand-deep">
+          <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-brand-silver px-1 text-[10px] font-bold leading-5 text-brand-ink">
             {totalItems}
           </span>
         </span>

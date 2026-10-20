@@ -97,7 +97,7 @@ export default function AccountPage() {
     .join("");
 
   return (
-    <main className="min-h-screen bg-brand-cream px-5 pb-32 pt-8">
+    <main className="min-h-screen bg-brand-paper px-5 pb-32 pt-8">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold tracking-[-0.04em] text-brand-dark">Akun</h1>
@@ -106,7 +106,7 @@ export default function AccountPage() {
 
         <section className="mt-7 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6" aria-label="Profil pelanggan">
           <div className="flex items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-green text-xl font-bold text-white" aria-hidden="true">
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-red text-xl font-bold text-white" aria-hidden="true">
               {isReady && initials ? initials : <UserRound className="size-8" />}
             </div>
             <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 onClick={beginEditing}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-mint px-4 text-sm font-bold text-brand-green transition-colors hover:bg-brand-green/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-blush px-4 text-sm font-bold text-brand-red transition-colors hover:bg-brand-red/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
                 aria-label="Edit profil"
               >
                 <Pencil className="size-4" aria-hidden="true" />
@@ -130,7 +130,7 @@ export default function AccountPage() {
           </div>
 
           {notice && !isEditing && (
-            <p className="mt-4 rounded-2xl bg-brand-mint px-4 py-3 text-sm text-brand-green" role="status">{notice}</p>
+            <p className="mt-4 rounded-2xl bg-brand-blush px-4 py-3 text-sm text-brand-red" role="status">{notice}</p>
           )}
 
           {isEditing && (
@@ -147,7 +147,7 @@ export default function AccountPage() {
                   value={draft.name}
                   onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
                   placeholder="Nama kamu"
-                  className="min-h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15"
+                  className="min-h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 text-base text-brand-dark outline-none transition focus:border-brand-red focus:ring-2 focus:ring-brand-red/15"
                 />
               </div>
               <div className="mt-4">
@@ -163,7 +163,7 @@ export default function AccountPage() {
                   onChange={(event) => setDraft((current) => ({ ...current, phone: event.target.value }))}
                   placeholder="0812 3456 7890"
                   aria-describedby="profile-phone-note"
-                  className="min-h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 text-base text-brand-dark outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15"
+                  className="min-h-12 w-full rounded-2xl border border-neutral-200 bg-white px-4 text-base text-brand-dark outline-none transition focus:border-brand-red focus:ring-2 focus:ring-brand-red/15"
                 />
                 <p id="profile-phone-note" className="mt-2 text-xs leading-5 text-neutral-500">
                   Disimpan di browser ini untuk kebutuhan kontak nanti. Belum ada pesan promo yang dikirim.
@@ -174,13 +174,13 @@ export default function AccountPage() {
                 <button
                   type="button"
                   onClick={cancelEditing}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-neutral-200 px-4 text-sm font-bold text-neutral-700 transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-neutral-200 px-4 text-sm font-bold text-neutral-700 transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
                 >
                   <X className="size-4" aria-hidden="true" /> Batal
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-green px-4 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-red px-4 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
                 >
                   <Check className="size-4" aria-hidden="true" /> Simpan
                 </button>
@@ -192,13 +192,13 @@ export default function AccountPage() {
         <div className="mt-6 divide-y divide-black/5 rounded-3xl bg-white px-5 shadow-sm ring-1 ring-black/5">
           {links.map(([label, href, Icon]) => (
             <Link key={label} href={href} className="flex min-h-14 items-center gap-4 py-4 text-sm font-semibold text-brand-dark">
-              <Icon className="size-5 text-brand-green" aria-hidden="true" />
+              <Icon className="size-5 text-brand-red" aria-hidden="true" />
               <span className="flex-1">{label}</span>
               <ChevronRight className="size-4 text-neutral-400" aria-hidden="true" />
             </Link>
           ))}
         </div>
-        <Link href="/login" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-green bg-transparent py-3 text-sm font-bold text-brand-green transition hover:bg-brand-mint">
+        <Link href="/login" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-red bg-transparent py-3 text-sm font-bold text-brand-red transition hover:bg-brand-blush">
           <LogIn className="size-4" aria-hidden="true" /> Masuk sebagai Staff
         </Link>
       </div>

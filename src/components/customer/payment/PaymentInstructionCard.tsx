@@ -67,7 +67,7 @@ export default function PaymentInstructionCard({ order, setting }: { order: Orde
             <div className="flex h-56 w-56 items-center justify-center rounded-2xl bg-white p-3">
               <Image
                 src="/qris-dummy.png"
-                alt="QRIS Dummy hardi Coffee and Eatery"
+                alt="QRIS Dummy Dom Social Hub"
                 width={220}
                 height={220}
                 className="h-full w-full object-contain"

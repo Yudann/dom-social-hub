@@ -6,7 +6,7 @@ export type CustomerProfile = {
 };
 
 export const DEFAULT_CUSTOMER_PROFILE: CustomerProfile = {
-  name: "Tamu hardi",
+  name: "Tamu Dom Social Hub",
   phone: "",
 };
 
