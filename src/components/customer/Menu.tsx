@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect } from "react";
-import { ArrowUpRight, Bell, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Product } from "@/types/product";
 import CustomerBottomNav from "./CustomerBottomNav";
 import FloatingCartBar from "./FloatingCartBar";
 import BrandLogo from "@/components/brand/BrandLogo";
+import CustomerNotifications from "@/components/customer/CustomerNotifications";
 import { siteConfig, siteMapUrl } from "@/lib/site";
 
 export default function Menu({ products, tableNumber }: { products: Product[]; tableNumber?: string | null }) {
@@ -43,13 +44,7 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
               Nikmati hari yang lebih baik dengan kopi favoritmu.
             </p>
           </div>
-          <button
-            type="button"
-            aria-label="Notifikasi"
-            className="rounded-full p-2 text-brand-dark transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
-          >
-            <Bell className="size-5" />
-          </button>
+          <CustomerNotifications />
         </header>
 
         <section className="relative mt-7 min-h-52 overflow-hidden rounded-[1.75rem] bg-brand-ink p-6 text-white shadow-[0_16px_30px_rgba(0,0,0,0.18)] sm:min-h-60 sm:p-8">
