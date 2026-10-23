@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CircleHelp,
   ClipboardList,
-  LogIn,
   Pencil,
   Phone,
   Settings,
@@ -198,9 +197,6 @@ export default function AccountPage() {
             </Link>
           ))}
         </div>
-        <Link href="/login" className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-full border border-brand-red bg-transparent py-3 text-sm font-bold text-brand-red transition hover:bg-brand-blush">
-          <LogIn className="size-4" aria-hidden="true" /> Masuk sebagai Staff
-        </Link>
       </div>
       <CustomerBottomNav />
     </main>
