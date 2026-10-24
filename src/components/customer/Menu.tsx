@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect } from "react";
-import { ArrowUpRight, ChevronRight, Coffee, MapPin, Percent, Plus, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ChevronRight, ClipboardList, Coffee, MapPin, Percent, Plus, Sparkles, type LucideIcon } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,11 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
   const { add, setTableNumber } = useCart();
   const featured = products.filter((product) => product.stock > 0).slice(0, 3);
   const heroProduct = featured[0];
-  const shortcuts: { label: string; href: string; Icon: LucideIcon }[] = [
+  const shortcuts: { label: string; href: string; Icon: LucideIcon; external?: boolean }[] = [
     { label: "Menu", href: "/menu", Icon: Coffee },
-    { label: "Promo", href: "/menu", Icon: Percent },
-    { label: "Toko", href: "/account", Icon: MapPin },
-    { label: "Rewards", href: "/account", Icon: Star },
+    { label: "Promo", href: "/promo", Icon: Percent },
+    { label: "Toko", href: siteMapUrl, Icon: MapPin, external: true },
+    { label: "Pesanan", href: "/orders", Icon: ClipboardList },
   ];
 
   useEffect(() => {
@@ -78,14 +78,26 @@ export default function Menu({ products, tableNumber }: { products: Product[]; t
         </section>
 
         <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-4">
-          {shortcuts.map(({ label, href, Icon }) => (
-            <Link key={label} href={href} prefetch={href === "/menu"} className="group text-center">
-              <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-blush text-xl text-brand-red transition group-hover:-translate-y-0.5 group-hover:bg-white group-hover:shadow-sm">
-                <Icon className="size-6" />
-              </span>
-              <span className="mt-2 block text-xs font-semibold text-brand-dark">{label}</span>
-            </Link>
-          ))}
+          {shortcuts.map(({ label, href, Icon, external }) => {
+            const content = (
+              <>
+                <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-blush text-xl text-brand-red transition group-hover:-translate-y-0.5 group-hover:bg-white group-hover:shadow-sm">
+                  <Icon className="size-6" />
+                </span>
+                <span className="mt-2 block text-xs font-semibold text-brand-dark">{label}</span>
+              </>
+            );
+
+            return external ? (
+              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label="Buka lokasi Dom Social Hub di Google Maps" className="group text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">
+                {content}
+              </a>
+            ) : (
+              <Link key={label} href={href} prefetch={href === "/menu"} className="group text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">
+                {content}
+              </Link>
+            );
+          })}
         </div>
 
         <section className="mt-8">
