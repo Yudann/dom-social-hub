@@ -134,7 +134,7 @@ export default function CustomerMenuPage({ products, tableNumber }: { products: 
         </div>
 
         <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-          <SheetContent side="bottom" className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-3xl border-neutral-200 bg-white p-0 sm:left-1/2 sm:right-auto sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:rounded-3xl">
+          <SheetContent side="bottom" className="max-h-[88dvh] gap-0 overflow-y-auto rounded-t-3xl border-neutral-200 bg-white p-0 sm:mx-auto sm:max-w-lg sm:rounded-3xl">
             <SheetHeader className="border-b border-neutral-100 px-5 pb-4 pt-6 text-left sm:px-6">
               <SheetTitle className="text-lg font-bold text-brand-dark">Filter menu</SheetTitle>
               <SheetDescription className="text-sm text-neutral-500">Atur urutan dan ketersediaan menu yang ingin kamu lihat.</SheetDescription>
