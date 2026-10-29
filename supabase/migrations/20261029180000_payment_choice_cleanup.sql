@@ -2,13 +2,22 @@
 -- Keep existing payment methods on historical orders; only change new choices.
 begin;
 
-alter table public.payment_method_settings
-  add column if not exists customer_enabled boolean not null default false;
-
 -- Cash represents "bayar di kasir"; Xendit represents "bayar sekarang".
--- Preserve the current Xendit switch during migration; owner may enable it later.
-update public.payment_method_settings
-set customer_enabled = case when code in ('cash', 'xendit') then enabled else false end;
+-- Initialize existing settings only once, preserving owner changes on rerun.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'payment_method_settings'
+      and column_name = 'customer_enabled'
+  ) then
+    alter table public.payment_method_settings
+      add column customer_enabled boolean not null default false;
+    update public.payment_method_settings
+      set customer_enabled = case when code in ('cash', 'xendit') then enabled else false end;
+  end if;
+end;
+$$;
 
 -- Settings are now written only through an authenticated admin server route.
 revoke update on public.payment_method_settings from anon, authenticated;

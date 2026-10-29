@@ -22,6 +22,10 @@ export default function PaymentSettingsClient({ initialSettings }: { initialSett
   }
 
   async function save() {
+    if (!settings.some((setting) => setting.customer_enabled) || !settings.some((setting) => setting.enabled)) {
+      setMessage("Aktifkan minimal satu pilihan pelanggan dan satu metode di kasir.");
+      return;
+    }
     setSaving(true);
     setMessage("");
     try {
