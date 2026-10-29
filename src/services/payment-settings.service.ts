@@ -23,10 +23,22 @@ const DEFAULT_SETTINGS: PaymentMethodSetting[] = [
 ];
 
 export async function getPaymentMethodSettings(): Promise<PaymentMethodSetting[]> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("payment_method_settings")
     .select("code,label,enabled,customer_enabled,instructions,bank_name,account_name,account_number,sort_order")
     .order("sort_order", { ascending: true });
+
+  // Keep existing checkout available while the admin applies the new migration.
+  if (error?.code === "42703" && error.message.includes("customer_enabled")) {
+    const legacy = await supabase.from("payment_method_settings")
+      .select("code,label,enabled,instructions,bank_name,account_name,account_number,sort_order")
+      .order("sort_order", { ascending: true });
+    data = legacy.data?.map((row) => ({
+      ...row,
+      customer_enabled: (row.code === "cash" || row.code === "xendit") && row.enabled,
+    })) ?? null;
+    error = legacy.error;
+  }
 
   if (error) throw new Error(`Pengaturan pembayaran belum tersedia. Jalankan SQL migration payment_method_settings terlebih dahulu. (${error.message})`);
 

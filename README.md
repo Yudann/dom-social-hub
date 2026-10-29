@@ -139,7 +139,7 @@ Sebelum migration Xendit, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_S
 
 Jika skema Midtrans sebelumnya sempat dijalankan, migration ini memindahkan pengaturan metode Midtrans lama ke Xendit dalam keadaan nonaktif. Migration akan berhenti jika masih ada pembayaran Midtrans berstatus pending; selesaikan atau tunggu transaksi tersebut kedaluwarsa terlebih dahulu.
 
-Jalankan migration nomor 14 sebelum memakai versi checkout terbaru. Pada `/admin/payments`, aktifkan minimal satu pilihan pelanggan dan satu metode kasir, lalu klik **Simpan perubahan**. Pilihan pelanggan adalah **Bayar sekarang** (halaman pembayaran online Xendit) dan **Bayar di kasir**. Transfer dan QRIS manual hanya tersedia pada alur kasir; pembayaran online sandbox tetap memerlukan kunci development Xendit di environment server. Setelah itu uji order sandbox hingga status pembayaran benar-benar berubah menjadi `paid`.
+Jalankan migration nomor 14 sebelum menyimpan pengaturan baru di `/admin/payments`. Checkout tetap memakai pengaturan lama sementara migration belum dijalankan. Pada halaman admin, aktifkan minimal satu pilihan pelanggan dan satu metode kasir, lalu klik **Simpan perubahan**. Pilihan pelanggan adalah **Bayar sekarang** (halaman pembayaran online Xendit) dan **Bayar di kasir**. Transfer dan QRIS manual hanya tersedia pada alur kasir; pembayaran online sandbox tetap memerlukan kunci development Xendit di environment server. Setelah itu uji order sandbox hingga status pembayaran benar-benar berubah menjadi `paid`.
 
 Setelah migration, verifikasi:
 

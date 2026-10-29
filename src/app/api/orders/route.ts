@@ -37,9 +37,15 @@ export async function POST(request: Request) {
     if (method !== "cash" && method !== "xendit") {
       return NextResponse.json({ message: "Pilih bayar sekarang atau bayar di kasir." }, { status: 400 });
     }
-    const { data: setting, error: settingError } = await getSupabaseAdmin()
+    let { data: setting, error: settingError } = await getSupabaseAdmin()
       .from("payment_method_settings").select("customer_enabled")
       .eq("code", method).maybeSingle();
+    if (settingError?.code === "42703" && settingError.message.includes("customer_enabled")) {
+      const legacy = await getSupabaseAdmin().from("payment_method_settings")
+        .select("enabled").eq("code", method).maybeSingle();
+      setting = legacy.data ? { customer_enabled: legacy.data.enabled } : null;
+      settingError = legacy.error;
+    }
     if (settingError || !setting?.customer_enabled) {
       return NextResponse.json({ message: "Pilihan pembayaran ini sedang tidak tersedia." }, { status: 409 });
     }
