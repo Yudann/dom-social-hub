@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-export default async function MidtransReturnPage({
+export default async function XenditReturnPage({
   searchParams,
 }: {
   searchParams: Promise<{ order_id?: string; source?: string }>;
@@ -9,7 +9,7 @@ export default async function MidtransReturnPage({
   if (!orderId || !/^[\da-f-]{36}$/i.test(orderId)) redirect("/orders");
 
   // Redirect parameters only select the destination. The saved payment status
-  // is changed exclusively by the signed Midtrans notification handler.
+  // is changed exclusively by the authenticated Xendit webhook handler.
   if (source === "cashier") redirect("/cashier/orders");
   redirect(`/payment/${orderId}`);
 }

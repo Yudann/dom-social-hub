@@ -15,9 +15,9 @@ function getPaymentMeta(method?: string) {
         label: "QRIS",
         icon: QrCode,
       };
-    case "midtrans":
+    case "xendit":
       return {
-        label: "Midtrans",
+        label: "Xendit",
         icon: CreditCard,
       };
     default:

@@ -9,9 +9,9 @@ import Modal from "@/components/ui/Modal";
 import { Order, PaymentMethod } from "@/types/order";
 import Notification from "@/components/ui/Notification";
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
-import MidtransCheckoutButton from "@/components/payment/MidtransCheckoutButton";
+import XenditCheckoutButton from "@/components/payment/XenditCheckoutButton";
 
-const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, midtrans: Globe2 };
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, xendit: Globe2 };
 
 export default function PaymentClient({ order, paymentMethods }: { order: Order | null; paymentMethods: PaymentMethodSetting[] }) {
  const [method,setMethod]=useState<PaymentMethod>(paymentMethods[0]?.code ?? "cash");
@@ -73,8 +73,8 @@ export default function PaymentClient({ order, paymentMethods }: { order: Order 
     </p>}
    </div>}
 
-   {selectedMethod === "midtrans" ? (
-    <MidtransCheckoutButton orderId={orderId} label="Lanjut ke pembayaran Midtrans" className="mt-6 h-12 w-full rounded-2xl" />
+   {selectedMethod === "xendit" ? (
+    <XenditCheckoutButton orderId={orderId} label="Lanjut ke pembayaran Xendit" className="mt-6 h-12 w-full rounded-2xl" />
    ) : (
     <Button
      disabled={loading || !selectedMethod}

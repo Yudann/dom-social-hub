@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { PaymentMethod } from "@/types/order";
 
-export type ConfigurablePaymentMethod = Extract<PaymentMethod, "cash" | "transfer" | "qris" | "midtrans">;
+export type ConfigurablePaymentMethod = Extract<PaymentMethod, "cash" | "transfer" | "qris" | "xendit">;
 
 export type PaymentMethodSetting = {
   code: ConfigurablePaymentMethod;
@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS: PaymentMethodSetting[] = [
   { code: "cash", label: "Tunai", enabled: true, instructions: "Bayar langsung ke kasir.", bank_name: "", account_name: "", account_number: "", sort_order: 1 },
   { code: "transfer", label: "Transfer Bank", enabled: false, instructions: "Transfer sesuai total pesanan ke rekening berikut.", bank_name: "", account_name: "", account_number: "", sort_order: 2 },
   { code: "qris", label: "QRIS", enabled: true, instructions: "Scan kode QRIS untuk membayar.", bank_name: "", account_name: "", account_number: "", sort_order: 3 },
-  { code: "midtrans", label: "Pembayaran Online (Midtrans)", enabled: false, instructions: "Bayar aman melalui halaman pembayaran Midtrans.", bank_name: "", account_name: "", account_number: "", sort_order: 4 },
+  { code: "xendit", label: "Pembayaran Online (Xendit)", enabled: false, instructions: "Bayar aman melalui halaman pembayaran Xendit.", bank_name: "", account_name: "", account_number: "", sort_order: 4 },
 ];
 
 export async function getPaymentMethodSettings(): Promise<PaymentMethodSetting[]> {

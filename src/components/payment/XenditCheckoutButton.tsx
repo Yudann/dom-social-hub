@@ -4,9 +4,9 @@ import { useState } from "react";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export default function MidtransCheckoutButton({
+export default function XenditCheckoutButton({
   orderId,
-  label = "Bayar dengan Midtrans",
+  label = "Bayar dengan Xendit",
   className,
 }: {
   orderId: string;
@@ -20,7 +20,7 @@ export default function MidtransCheckoutButton({
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/payments/midtrans/checkout", {
+      const response = await fetch("/api/payments/xendit/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId }),

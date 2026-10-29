@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
     const { data: payment, error: paymentReadError } = await admin
       .from("payments")
-      .select("id,amount,payment_status,provider")
+      .select("id,amount,payment_status,provider,provider_order_id,provider_session_id")
       .eq("order_id", body.orderId)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -45,8 +45,8 @@ export async function POST(request: Request) {
     if (!payment || Number(payment.amount) !== Number(order.total_amount)) {
       return NextResponse.json({ message: "Rincian pembayaran tidak cocok." }, { status: 409 });
     }
-    if (payment.provider === "midtrans") {
-      return NextResponse.json({ message: "Pembayaran Midtrans dikonfirmasi melalui notifikasi gateway." }, { status: 409 });
+    if (payment.provider === "xendit" && payment.payment_status !== "failed" && (payment.provider_order_id || payment.provider_session_id)) {
+      return NextResponse.json({ message: "Pembayaran Xendit dikonfirmasi melalui notifikasi gateway." }, { status: 409 });
     }
 
     const { data: settings, error: settingsError } = await admin

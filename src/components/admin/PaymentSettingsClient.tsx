@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { PaymentMethodSetting, updatePaymentMethodSetting } from "@/services/payment-settings.service";
 
-const methodIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, midtrans: Globe2 };
+const methodIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, xendit: Globe2 };
 
 export default function PaymentSettingsClient({ initialSettings }: { initialSettings: PaymentMethodSetting[] }) {
   const [settings, setSettings] = useState(initialSettings);
@@ -42,7 +42,7 @@ export default function PaymentSettingsClient({ initialSettings }: { initialSett
       </header>
 
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-        Instruksi dan nomor rekening yang disimpan akan ditampilkan kepada customer. Kunci Midtrans diatur melalui environment server, bukan dari halaman ini. Jangan masukkan PIN atau password.
+        Instruksi dan nomor rekening yang disimpan akan ditampilkan kepada customer. Kunci Xendit diatur melalui environment server, bukan dari halaman ini. Jangan masukkan PIN atau password.
       </div>
 
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}

@@ -11,7 +11,7 @@ import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile"
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
 import BrandLogo from "@/components/brand/BrandLogo";
 
-const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, midtrans: Globe2 };
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, xendit: Globe2 };
 
 export default function CheckoutPage({ paymentMethods }: { paymentMethods: PaymentMethodSetting[] }) {
   const router = useRouter();

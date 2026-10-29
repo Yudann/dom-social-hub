@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import type { CreateOrderPayload } from "@/types/order";
 
 const uuidPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-const paymentMethods = ["cash", "transfer", "qris", "midtrans", "pending"] as const;
+const paymentMethods = ["cash", "transfer", "qris", "xendit", "pending"] as const;
 
 export async function POST(request: Request) {
   let rawPayload: unknown;

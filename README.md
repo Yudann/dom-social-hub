@@ -58,16 +58,17 @@ npm --version
 
 ## Instalasi Lokal
 
-Untuk menyiapkan Midtrans Snap setelah setup database, tambahkan sandbox
-Server Key, Supabase service-role key, secret sesi staff, dan URL publik
-aplikasi ke environment server. Buat `AUTH_SESSION_SECRET` acak minimal 32
-karakter. Jangan gunakan prefix `NEXT_PUBLIC_` pada secret server. Biarkan
-`MIDTRANS_IS_PRODUCTION=false` selama pengujian.
+Untuk menyiapkan Xendit Payment Session setelah setup database, tambahkan
+development Secret API Key, webhook verification token, Supabase service-role
+key, secret sesi staff, dan URL publik HTTPS ke environment server. Buat
+`AUTH_SESSION_SECRET` acak minimal 32 karakter. Jangan gunakan prefix
+`NEXT_PUBLIC_` pada secret server.
 
-Atur notification URL di dashboard Midtrans menjadi
-`https://<domain-aplikasi>/api/payments/midtrans/notification`. URL kembali
-pelanggan dikirim saat transaksi Snap dibuat. Setelah pembayaran sandbox
-berhasil diverifikasi, baru aktifkan kunci produksi dan ubah mode ke produksi.
+Atur webhook **Payment Session – Completed** dan **Payment Session – Expired**
+di Dashboard Xendit menjadi
+`https://<domain-aplikasi>/api/payments/xendit/notification`. Simpan verification
+token ke `XENDIT_WEBHOOK_TOKEN`. Setelah transaksi development berhasil
+diverifikasi, baru ganti ke Live Secret API Key.
 
 1. Clone repository dan masuk ke folder project:
 
@@ -123,7 +124,7 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 10. `supabase/migrations/007_hardy_assign_product_stations.sql` untuk mengisi station produk lama berdasarkan kategori.
 11. `supabase/migrations/008_hardy_manage_restaurant_tables.sql` untuk CRUD meja dari admin.
 12. `supabase/migrations/20261019174301_payment_method_settings.sql` untuk pengaturan metode pembayaran.
-13. `supabase/migrations/20261029143000_midtrans_gateway.sql` untuk metadata Snap Midtrans, pembuatan order atomik dengan harga dan stok dari database, serta pembatasan penulisan order dan pembayaran dari browser.
+13. `supabase/migrations/20261029143000_xendit_gateway.sql` untuk metadata Xendit Payment Session, pembuatan order atomik dengan harga dan stok dari database, serta pembatasan penulisan order dan pembayaran dari browser.
 
 Migration payment melakukan hal berikut:
 
@@ -133,7 +134,9 @@ Migration payment melakukan hal berikut:
 - Membuat payment pending untuk order lama yang belum memilikinya.
 - Mengaktifkan RLS untuk tabel pembayaran. Status `paid` harus ditulis oleh server setelah konfirmasi kasir atau notifikasi gateway.
 
-Sebelum migration Midtrans, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_SECRET`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION=false`, dan `NEXT_PUBLIC_APP_URL` ke `.env.local` serta environment deployment. Route server memakai service-role key untuk order, status staff, dan pembayaran; sesi staff ditandatangani dengan `AUTH_SESSION_SECRET`. Atur URL notifikasi Midtrans ke `/api/payments/midtrans/notification`. Jangan kirim atau commit nilai key ke chat maupun repository.
+Sebelum migration Xendit, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, dan `NEXT_PUBLIC_APP_URL` ke `.env.local` serta environment deployment. Route server memakai service-role key untuk order, status staff, dan pembayaran; sesi staff ditandatangani dengan `AUTH_SESSION_SECRET`. Atur webhook Xendit ke `/api/payments/xendit/notification`. Jangan kirim atau commit nilai key ke chat maupun repository.
+
+Jika skema Midtrans sebelumnya sempat dijalankan, migration ini memindahkan pengaturan metode Midtrans lama ke Xendit dalam keadaan nonaktif. Migration akan berhenti jika masih ada pembayaran Midtrans berstatus pending; selesaikan atau tunggu transaksi tersebut kedaluwarsa terlebih dahulu.
 
 Setelah migration, verifikasi:
 
@@ -271,9 +274,9 @@ Harga dan stok divalidasi/diubah atomik oleh database
 Order + order_items + payment pending
         ↓
 Pembayaran manual → Kasir mengonfirmasi melalui API server
-Pembayaran Midtrans → API server membuat Snap → Customer membayar di Midtrans
+Pembayaran Xendit → API server membuat Payment Session → Customer membayar di checkout Xendit
         ↓
-Webhook bertanda tangan → server cek Status API Midtrans → payment_status = paid
+Webhook bertoken → server cek Status API Xendit → payment_status = paid
         ↓
 Order status = processing
         ↓

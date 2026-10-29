@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Order } from "@/types/order";
-import MidtransCheckoutButton from "@/components/payment/MidtransCheckoutButton";
+import XenditCheckoutButton from "@/components/payment/XenditCheckoutButton";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -46,18 +46,18 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
             <Link href={`/orders/${order.id}`}>Lihat Status</Link>
           </Button>
 
-          {order.payment_method === "midtrans" && paymentStatus !== "paid" && (
-            <MidtransCheckoutButton
+          {order.payment_method === "xendit" && paymentStatus !== "paid" && (
+            <XenditCheckoutButton
               orderId={order.id}
-              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Bayar dengan Midtrans"}
+              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Bayar dengan Xendit"}
               className="rounded-2xl px-6"
             />
           )}
         </div>
       </div>
-      {order.payment_method === "midtrans" && (
+      {order.payment_method === "xendit" && (
         <p className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground" aria-live="polite">
-          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi otomatis dari Midtrans."}
+          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi otomatis dari Xendit."}
         </p>
       )}
     </div>

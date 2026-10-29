@@ -1,23 +1,28 @@
--- Midtrans Snap support for Dom Social Hub.
--- Apply this file in the Supabase SQL Editor before enabling Midtrans.
+-- Xendit Payment Session support for Dom Social Hub.
+-- Apply this file in the Supabase SQL Editor before enabling Xendit.
 -- The Supabase CLI is not installed in this workspace, so this migration
 -- follows the repository's existing timestamped SQL convention.
+-- Settle or expire any real pending Midtrans transactions before applying.
 
 begin;
 
 alter table public.payments
   add column if not exists provider text not null default 'manual',
   add column if not exists provider_order_id text,
+  add column if not exists provider_session_id text,
   add column if not exists provider_transaction_id text,
   add column if not exists provider_payment_type text,
   add column if not exists provider_status text,
-  add column if not exists midtrans_snap_token text,
-  add column if not exists midtrans_redirect_url text,
+  add column if not exists provider_redirect_url text,
   add column if not exists paid_at timestamptz;
 
 create unique index if not exists payments_provider_order_id_uidx
   on public.payments(provider_order_id)
   where provider_order_id is not null;
+
+create unique index if not exists payments_provider_session_id_uidx
+  on public.payments(provider_session_id)
+  where provider_session_id is not null;
 
 do $$
 declare
@@ -38,15 +43,41 @@ begin
 end
 $$;
 
+do $$
+begin
+  if exists (
+    select 1 from public.payments
+    where provider = 'midtrans' and payment_status = 'pending'
+  ) then
+    raise exception 'Selesaikan transaksi Midtrans yang masih pending sebelum beralih ke Xendit';
+  end if;
+end
+$$;
+
+delete from public.payment_method_settings old_setting
+where old_setting.code = 'midtrans'
+  and exists (
+    select 1 from public.payment_method_settings xendit_setting
+    where xendit_setting.code = 'xendit'
+  );
+
+update public.payment_method_settings
+  set code = 'xendit',
+      label = 'Pembayaran Online (Xendit)',
+      enabled = false,
+      instructions = 'Bayar aman melalui halaman checkout Xendit.',
+      sort_order = 4
+  where code = 'midtrans';
+
 alter table public.payment_method_settings
   add constraint payment_method_settings_code_check
-  check (code in ('cash', 'transfer', 'qris', 'midtrans'));
+  check (code in ('cash', 'transfer', 'qris', 'xendit'));
 
 insert into public.payment_method_settings
   (code, label, enabled, instructions, sort_order)
 values
-  ('midtrans', 'Pembayaran Online (Midtrans)', false,
-   'Bayar aman melalui halaman pembayaran Midtrans.', 4)
+  ('xendit', 'Pembayaran Online (Xendit)', false,
+   'Bayar aman melalui halaman checkout Xendit.', 4)
 on conflict (code) do nothing;
 
 -- Create the order, immutable price snapshots, payment row, and stock change in
@@ -75,7 +106,7 @@ begin
   if p_source not in ('customer', 'cashier') then
     raise exception 'Sumber pesanan tidak valid';
   end if;
-  if p_payment_method not in ('cash', 'transfer', 'qris', 'midtrans', 'pending') then
+  if p_payment_method not in ('cash', 'transfer', 'qris', 'xendit', 'pending') then
     raise exception 'Metode pembayaran tidak tersedia';
   end if;
   if p_payment_method = 'pending' and p_source <> 'cashier' then
@@ -172,7 +203,7 @@ begin
     order_id, payment_method, payment_status, amount, provider
   ) values (
     v_order.id, p_payment_method, 'pending', v_total::integer,
-    case when p_payment_method = 'midtrans' then 'midtrans' else 'manual' end
+    case when p_payment_method = 'xendit' then 'xendit' else 'manual' end
   );
 
   return to_jsonb(v_order);
@@ -180,7 +211,7 @@ end;
 $$;
 
 -- Admin order deletion is also server-only, and cannot remove a paid order or
--- one that still has an active Midtrans transaction.
+-- one that still has an active gateway transaction.
 create or replace function public.delete_pending_order(p_order_id uuid)
 returns void
 language plpgsql
@@ -215,12 +246,15 @@ $$;
 
 -- Apply gateway notifications to payment and order in one transaction. A paid
 -- payment is terminal and cannot be downgraded by a later notification.
-create or replace function public.apply_midtrans_payment_status(
+create or replace function public.apply_xendit_payment_status(
   p_provider_order_id text,
+  p_provider_session_id text,
   p_payment_status text,
   p_provider_status text,
   p_transaction_id text,
-  p_payment_type text
+  p_payment_type text,
+  p_gateway_amount bigint,
+  p_currency text
 )
 returns boolean
 language plpgsql
@@ -234,15 +268,23 @@ begin
   if p_payment_status not in ('pending', 'paid', 'failed') then
     raise exception 'Status pembayaran tidak valid';
   end if;
+  if p_payment_status = 'paid'
+     and (p_provider_status is distinct from 'COMPLETED' or p_transaction_id is null) then
+    raise exception 'Pembayaran sukses belum terverifikasi oleh Xendit';
+  end if;
+  if p_currency is distinct from 'IDR' or p_gateway_amount is null or p_gateway_amount <= 0 then
+    raise exception 'Nominal atau mata uang pembayaran tidak valid';
+  end if;
 
   select * into v_payment
     from public.payments
     where provider_order_id = p_provider_order_id
+      and provider_session_id = p_provider_session_id
     for update;
   if not found or v_payment.order_id is null then
     raise exception 'Referensi pembayaran tidak ditemukan';
   end if;
-  if v_payment.provider <> 'midtrans' then
+  if v_payment.provider <> 'xendit' then
     raise exception 'Provider pembayaran tidak cocok';
   end if;
 
@@ -250,10 +292,11 @@ begin
     from public.orders
     where id = v_payment.order_id
     for update;
-  if not found or v_order.payment_method <> 'midtrans' then
-    raise exception 'Pesanan Midtrans tidak ditemukan';
+  if not found or v_order.payment_method <> 'xendit' then
+    raise exception 'Pesanan Xendit tidak ditemukan';
   end if;
-  if v_payment.amount is distinct from v_order.total_amount then
+  if v_payment.amount is distinct from v_order.total_amount
+     or v_payment.amount is distinct from p_gateway_amount then
     raise exception 'Nominal pembayaran tidak cocok';
   end if;
   if v_payment.payment_status = 'paid' and p_payment_status <> 'paid' then
@@ -303,8 +346,9 @@ begin
   if v_order.payment_status = 'paid' or v_payment.payment_status = 'paid' then
     raise exception 'Pesanan sudah dibayar';
   end if;
-  if v_payment.provider = 'midtrans' or v_payment.provider_order_id is not null then
-    raise exception 'Pembayaran gateway dikonfirmasi melalui notifikasi Midtrans';
+  if v_payment.payment_status <> 'failed'
+     and (v_payment.provider_order_id is not null or v_payment.provider_session_id is not null) then
+    raise exception 'Pembayaran gateway dikonfirmasi melalui notifikasi Xendit';
   end if;
   if v_payment.amount is distinct from v_order.total_amount then
     raise exception 'Rincian pembayaran tidak cocok';
@@ -312,7 +356,9 @@ begin
 
   update public.payments
     set payment_status = 'paid', payment_method = p_payment_method,
-        provider_status = 'confirmed_by_cashier', paid_at = now()
+        provider = 'manual', provider_order_id = null, provider_session_id = null,
+        provider_transaction_id = null, provider_payment_type = null,
+        provider_redirect_url = null, provider_status = 'confirmed_by_cashier', paid_at = now()
     where id = v_payment.id;
   update public.orders
     set payment_status = 'paid', payment_method = p_payment_method,
@@ -325,8 +371,8 @@ revoke all on function public.create_order_with_items(text, text, text, text, js
 grant execute on function public.create_order_with_items(text, text, text, text, jsonb) to service_role;
 revoke all on function public.delete_pending_order(uuid) from public, anon, authenticated;
 grant execute on function public.delete_pending_order(uuid) to service_role;
-revoke all on function public.apply_midtrans_payment_status(text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.apply_midtrans_payment_status(text, text, text, text, text) to service_role;
+revoke all on function public.apply_xendit_payment_status(text, text, text, text, text, text, bigint, text) from public, anon, authenticated;
+grant execute on function public.apply_xendit_payment_status(text, text, text, text, text, text, bigint, text) to service_role;
 revoke all on function public.confirm_manual_payment(uuid, text) from public, anon, authenticated;
 grant execute on function public.confirm_manual_payment(uuid, text) to service_role;
 
