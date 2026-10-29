@@ -4,13 +4,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { confirmPayment } from "@/services/order.service";
 import { useRouter } from "next/navigation";
-import { Banknote, QrCode, CreditCard } from "lucide-react";
+import { Banknote, QrCode, CreditCard, Globe2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { Order, PaymentMethod } from "@/types/order";
 import Notification from "@/components/ui/Notification";
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
+import MidtransCheckoutButton from "@/components/payment/MidtransCheckoutButton";
 
-const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode };
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, midtrans: Globe2 };
 
 export default function PaymentClient({ order, paymentMethods }: { order: Order | null; paymentMethods: PaymentMethodSetting[] }) {
  const [method,setMethod]=useState<PaymentMethod>(paymentMethods[0]?.code ?? "cash");
@@ -72,13 +73,17 @@ export default function PaymentClient({ order, paymentMethods }: { order: Order 
     </p>}
    </div>}
 
-   <Button
-    disabled={loading || !selectedMethod}
-    onClick={()=>setConfirmOpen(true)}
-    className="mt-6 h-12 w-full rounded-2xl"
-   >
-    {loading ? "Memproses..." : "Konfirmasi Pembayaran"}
-   </Button>
+   {selectedMethod === "midtrans" ? (
+    <MidtransCheckoutButton orderId={orderId} label="Lanjut ke pembayaran Midtrans" className="mt-6 h-12 w-full rounded-2xl" />
+   ) : (
+    <Button
+     disabled={loading || !selectedMethod}
+     onClick={()=>setConfirmOpen(true)}
+     className="mt-6 h-12 w-full rounded-2xl"
+    >
+     {loading ? "Memproses..." : "Konfirmasi Pembayaran"}
+    </Button>
+   )}
  </div>
  <Modal open={confirmOpen} title="Konfirmasi Pembayaran" onClose={()=>setConfirmOpen(false)}>
    <div className="space-y-4"><p>Metode Pembayaran: <strong>{paymentMethods.find((option)=>option.code===selectedMethod)?.label}</strong></p><p>Total: <strong>Rp{order.total_amount.toLocaleString("id-ID")}</strong></p><div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setConfirmOpen(false)}>Batalkan</Button><Button onClick={pay} disabled={loading || !selectedMethod}>{loading?"Memproses...":"Konfirmasi"}</Button></div></div>

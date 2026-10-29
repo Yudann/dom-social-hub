@@ -5,6 +5,7 @@ import {
 import type {
   NextRequest
 } from "next/server";
+import { verifySessionToken } from "@/lib/session-token";
 
 
 export function proxy(
@@ -43,13 +44,8 @@ export function proxy(
 
 
   if(session){
-
-    let user: { role?: string };
-    try {
-      user = JSON.parse(session) as { role?: string };
-    } catch {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
+    const user = verifySessionToken(session);
+    if (!user) return NextResponse.redirect(new URL("/login", request.url));
 
 
     if(

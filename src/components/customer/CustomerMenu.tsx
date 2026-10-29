@@ -123,7 +123,7 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
         <select className="mt-2 w-full rounded-xl border p-2"
           value={payment} onChange={e=>setPayment(e.target.value as PaymentMethod)}>
           <option value="cash">Tunai</option>
-          <option value="debit_card">Debit / Kartu Kredit</option>
+          <option value="midtrans">Online (Midtrans)</option>
           <option value="qris">QRIS</option>
         </select>
 

@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
 import { rememberCustomerOrder } from "@/lib/customer-order-history";
-import { CreditCard, Banknote, MapPin, QrCode } from "lucide-react";
+import { CreditCard, Banknote, MapPin, QrCode, Globe2 } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
 import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile";
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
 import BrandLogo from "@/components/brand/BrandLogo";
 
-const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode };
+const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, midtrans: Globe2 };
 
 export default function CheckoutPage({ paymentMethods }: { paymentMethods: PaymentMethodSetting[] }) {
   const router = useRouter();

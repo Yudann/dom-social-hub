@@ -15,6 +15,11 @@ function getPaymentMeta(method?: string) {
         label: "QRIS",
         icon: QrCode,
       };
+    case "midtrans":
+      return {
+        label: "Midtrans",
+        icon: CreditCard,
+      };
     default:
       return {
         label: "Tunai",

@@ -15,6 +15,8 @@ export default function OrderForm({ onSuccess }: { onSuccess?: () => void }) {
 
     await createOrder({
       customer_name: customer,
+      source: "cashier",
+      payment_method: "pending",
       items: [],
     });
 
@@ -26,6 +28,7 @@ export default function OrderForm({ onSuccess }: { onSuccess?: () => void }) {
     <form onSubmit={submit} className="space-y-4">
       <Input
         placeholder="Customer name"
+        required
         value={customer}
         onChange={(e) => setCustomer(e.target.value)}
       />

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { loginService } from "@/services/auth.service";
+import { createSessionToken } from "@/lib/session-token";
 
 
 export async function POST(
@@ -25,10 +26,10 @@ export async function POST(
 
     response.cookies.set(
       "session",
-      JSON.stringify(user),
+      createSessionToken(user),
       {
         httpOnly:true,
-        secure:false,
+        secure:process.env.NODE_ENV === "production",
         sameSite:"lax",
         maxAge:60 * 60 * 24,
         path:"/",

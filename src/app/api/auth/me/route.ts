@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { getCurrentUser } from "@/lib/auth";
 
 
 export async function GET() {
-  const cookieStore = await cookies();
-
-  const session = cookieStore.get("session")?.value;
-
-
-  if (!session) {
+  const user = await getCurrentUser();
+  if (!user) {
     return NextResponse.json(
       {
         user: null,
@@ -21,6 +17,6 @@ export async function GET() {
 
 
   return NextResponse.json({
-    user: JSON.parse(session),
+    user,
   });
 }

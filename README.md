@@ -58,6 +58,17 @@ npm --version
 
 ## Instalasi Lokal
 
+Untuk menyiapkan Midtrans Snap setelah setup database, tambahkan sandbox
+Server Key, Supabase service-role key, secret sesi staff, dan URL publik
+aplikasi ke environment server. Buat `AUTH_SESSION_SECRET` acak minimal 32
+karakter. Jangan gunakan prefix `NEXT_PUBLIC_` pada secret server. Biarkan
+`MIDTRANS_IS_PRODUCTION=false` selama pengujian.
+
+Atur notification URL di dashboard Midtrans menjadi
+`https://<domain-aplikasi>/api/payments/midtrans/notification`. URL kembali
+pelanggan dikirim saat transaksi Snap dibuat. Setelah pembayaran sandbox
+berhasil diverifikasi, baru aktifkan kunci produksi dan ubah mode ke produksi.
+
 1. Clone repository dan masuk ke folder project:
 
    ```bash
@@ -111,6 +122,8 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 9. `supabase/migrations/006_hardy_policy_cleanup.sql` untuk menghapus policy SELECT yang redundant.
 10. `supabase/migrations/007_hardy_assign_product_stations.sql` untuk mengisi station produk lama berdasarkan kategori.
 11. `supabase/migrations/008_hardy_manage_restaurant_tables.sql` untuk CRUD meja dari admin.
+12. `supabase/migrations/20261019174301_payment_method_settings.sql` untuk pengaturan metode pembayaran.
+13. `supabase/migrations/20261029143000_midtrans_gateway.sql` untuk metadata Snap Midtrans, pembuatan order atomik dengan harga dan stok dari database, serta pembatasan penulisan order dan pembayaran dari browser.
 
 Migration payment melakukan hal berikut:
 
@@ -118,7 +131,9 @@ Migration payment melakukan hal berikut:
 - Membuat tabel `payments` bila belum ada.
 - Membuat index berdasarkan `order_id`.
 - Membuat payment pending untuk order lama yang belum memilikinya.
-- Mengaktifkan RLS dan membuat policy payment untuk role `anon` dan `authenticated` sesuai kebutuhan demo publik.
+- Mengaktifkan RLS untuk tabel pembayaran. Status `paid` harus ditulis oleh server setelah konfirmasi kasir atau notifikasi gateway.
+
+Sebelum migration Midtrans, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_SECRET`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION=false`, dan `NEXT_PUBLIC_APP_URL` ke `.env.local` serta environment deployment. Route server memakai service-role key untuk order, status staff, dan pembayaran; sesi staff ditandatangani dengan `AUTH_SESSION_SECRET`. Atur URL notifikasi Midtrans ke `/api/payments/midtrans/notification`. Jangan kirim atau commit nilai key ke chat maupun repository.
 
 Setelah migration, verifikasi:
 
@@ -130,7 +145,7 @@ from pg_class
 where oid = 'public.payments'::regclass;
 ```
 
-`relrowsecurity` seharusnya bernilai `true`, dan tabel payment seharusnya dapat diakses oleh aplikasi tanpa error policy.
+`relrowsecurity` seharusnya bernilai `true`. Browser hanya boleh membuat payment berstatus pending; update status dan metadata gateway dilakukan oleh route server.
 
 Migration `003_cashier_realtime.sql` menambahkan tabel `orders` ke publication `supabase_realtime` dan menyiapkan policy SELECT agar event order baru dapat diterima oleh akun kasir.
 
@@ -243,27 +258,29 @@ Supabase Client (src/lib/supabase.ts)
 PostgreSQL Supabase
 ```
 
-Component tidak melakukan query database langsung. Business logic seperti validasi stok, pembuatan order, pembuatan payment, dan update status berada di service layer.
+Component tidak melakukan query database langsung. Business logic pembuatan order dilakukan satu transaksi melalui fungsi database `create_order_with_items`, sedangkan perubahan status dan pembayaran staff melewati route server.
 
 ## Alur Pembayaran
 
 ```text
 Customer/Kasir memilih produk
         ↓
-createOrder()
+POST /api/orders → create_order_with_items()
         ↓
+Harga dan stok divalidasi/diubah atomik oleh database
 Order + order_items + payment pending
         ↓
-Konfirmasi pembayaran
+Pembayaran manual → Kasir mengonfirmasi melalui API server
+Pembayaran Midtrans → API server membuat Snap → Customer membayar di Midtrans
         ↓
-payment_status = paid
+Webhook bertanda tangan → server cek Status API Midtrans → payment_status = paid
         ↓
 Order status = processing
         ↓
-Receipt / order success
+Dashboard Kitchen/Bar/Kasir/Admin
 ```
 
-Jika penyimpanan payment gagal, service melakukan rollback order agar tidak meninggalkan order parsial.
+Pembuatan order, pencatatan item, payment pending, dan pengurangan stok berjalan dalam satu transaksi PostgreSQL. Penghapusan order pending mengembalikan stok dalam transaksi yang sama.
 
 ## Script Project
 

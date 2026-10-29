@@ -2,30 +2,35 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { confirmPayment } from "@/services/order.service";
-import { useRouter } from "next/navigation";
 import { Order } from "@/types/order";
+import MidtransCheckoutButton from "@/components/payment/MidtransCheckoutButton";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
 export default function PaymentFooterBar({ order }: { order: Order }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const router = useRouter();
-  async function handlePaid() {
-    try {
-      setLoading(true);
-      setError("");
-      await confirmPayment(order.id, order.payment_method ?? "cash");
-      router.push(`/order-success/${order.id}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Pembayaran gagal diproses");
-      setLoading(false);
-    }
-  }
+  const [paymentStatus, setPaymentStatus] = useState(order.payment_status ?? "pending");
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`payment-status-${order.id}`)
+      .on("postgres_changes", {
+        event: "UPDATE",
+        schema: "public",
+        table: "orders",
+        filter: `id=eq.${order.id}`,
+      }, (payload) => {
+        const nextStatus = (payload.new as Partial<Order>).payment_status;
+        if (nextStatus) setPaymentStatus(nextStatus);
+      })
+      .subscribe();
+
+    return () => { void supabase.removeChannel(channel); };
+  }, [order.id]);
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -41,18 +46,18 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
             <Link href={`/orders/${order.id}`}>Lihat Status</Link>
           </Button>
 
-          <Button
-            onClick={handlePaid}
-            disabled={loading}
-            className="rounded-2xl px-6"
-          >
-            {loading ? "Memproses..." : "Saya Sudah Bayar"}
-          </Button>
+          {order.payment_method === "midtrans" && paymentStatus !== "paid" && (
+            <MidtransCheckoutButton
+              orderId={order.id}
+              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Bayar dengan Midtrans"}
+              className="rounded-2xl px-6"
+            />
+          )}
         </div>
       </div>
-      {error && (
-        <p className="mx-auto max-w-6xl px-4 pb-3 text-sm text-red-600">
-          {error}
+      {order.payment_method === "midtrans" && (
+        <p className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground" aria-live="polite">
+          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi otomatis dari Midtrans."}
         </p>
       )}
     </div>

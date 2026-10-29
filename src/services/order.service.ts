@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase";
 import { CreateOrderPayload, Order, OrderItem, OrderStatus, PaymentMethod } from "@/types/order";
-import { assertPaymentMethodEnabled } from "@/services/payment-settings.service";
 
 const allowedOrderStatuses: readonly OrderStatus[] = [
   "pending",
@@ -17,10 +16,6 @@ const allowedPaymentMethods: readonly PaymentMethod[] = [
   "qris",
   "transfer",
 ];
-
-function generateOrderNumber() {
-  return `ORD-${Date.now()}-${globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-}
 
 export async function getOrders(options: { from?: string; to?: string; source?: string; paymentMethod?: string } = {}) {
   let query = supabase
@@ -98,116 +93,14 @@ export async function getCustomerOrders(orderIds: string[]): Promise<Order[]> {
 }
 
 export async function createOrder(payload: CreateOrderPayload) {
-  await assertPaymentMethodEnabled(payload.payment_method ?? "cash");
-
-  // Phase 1: Stock validation sebelum membuat transaksi
-  const productIds = payload.items.map((item) => item.product_id);
-
-  const { data: products, error: stockError } = await supabase
-    .from("products")
-    .select("id, name, price, stock")
-    .in("id", productIds);
-
-  if (stockError) {
-    throw new Error(stockError.message);
-  }
-
-  const authoritativeItems = payload.items.map((item) => {
-    const product = products?.find((p) => p.id === item.product_id);
-
-    if (!product) {
-      throw new Error("Produk tidak ditemukan");
-    }
-
-    if (product.stock < item.quantity) {
-      throw new Error(
-        `Stock ${product.name} tidak mencukupi. Tersedia ${product.stock}`
-      );
-    }
-
-    return {
-      ...item,
-      price: product.price,
-    };
+  const response = await fetch("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
-
-  const total_amount = authoritativeItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
-  const { data: order, error } = await supabase
-    .from("orders")
-    .insert({
-      order_number: generateOrderNumber(),
-      customer_name: payload.customer_name,
-      source: payload.source ?? "customer",
-      payment_method: payload.payment_method ?? "cash",
-      table_number: payload.table_number ?? null,
-      payment_status: "pending",
-      total_amount,
-      status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error) throw new Error(error.message);
-
-  // Keep a payment record for every order so customer and cashier
-  // confirmation update the same persisted payment transaction.
-  const { error: paymentInsertError } = await supabase
-    .from("payments")
-    .insert({
-      order_id: order.id,
-      payment_method: payload.payment_method ?? "cash",
-      payment_status: "pending",
-      amount: total_amount,
-    });
-
-  if (paymentInsertError) {
-    // Compensate the order insert when payment persistence is rejected
-    // (for example, when the payments RLS migration has not been applied).
-    await supabase.from("orders").delete().eq("id", order.id);
-    throw new Error(paymentInsertError.message);
-  }
-
-  const { error: itemError } = await supabase
-    .from("order_items")
-    .insert(
-      authoritativeItems.map((item) => ({
-        order_id: order.id,
-        product_id: item.product_id,
-        quantity: item.quantity,
-        price: item.price,
-        subtotal: item.price * item.quantity,
-      }))
-    );
-
-  if (itemError) {
-    await supabase.from("payments").delete().eq("order_id", order.id);
-    await supabase.from("orders").delete().eq("id", order.id);
-    throw new Error(itemError.message);
-  }
-
-  // Phase 1: Kurangi stok setelah order berhasil dibuat
-  for (const item of authoritativeItems) {
-    const product = products?.find((p) => p.id === item.product_id);
-
-    if (!product) continue;
-
-    const { error: updateStockError } = await supabase
-      .from("products")
-      .update({
-        stock: product.stock - item.quantity,
-      })
-      .eq("id", item.product_id);
-
-    if (updateStockError) {
-      throw new Error(updateStockError.message);
-    }
-  }
-
-  return order;
+  const result = (await response.json()) as (Order & { message?: string });
+  if (!response.ok) throw new Error(result.message || "Order belum dapat dibuat.");
+  return result;
 }
 
 export async function updateOrderStatus(id: string, status: OrderStatus) {
@@ -215,21 +108,19 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
     throw new Error("Status order tidak valid");
   }
 
-  const { error } = await supabase
-    .from("orders")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) throw new Error(error.message);
+  const response = await fetch(`/api/orders/${id}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  const result = (await response.json()) as { success?: boolean; message?: string };
+  if (!response.ok) throw new Error(result.message || "Status order gagal diperbarui.");
 }
 
 export async function deleteOrder(id: string) {
-  const { error } = await supabase
-    .from("orders")
-    .delete()
-    .eq("id", id);
-
-  if (error) throw new Error(error.message);
+  const response = await fetch(`/api/orders/${id}`, { method: "DELETE" });
+  const result = (await response.json()) as { success?: boolean; message?: string };
+  if (!response.ok) throw new Error(result.message || "Order gagal dihapus.");
 }
 export async function getOrderById(id: string) {
   const { data, error } = await supabase
@@ -271,32 +162,12 @@ export async function confirmPayment(
     throw new Error("Metode pembayaran tidak valid");
   }
 
-  const { data: payment, error: paymentError } = await supabase
- .from("payments")
-  .update({
-    payment_status: "paid",
-    payment_method: method,
-  })
-  .eq("order_id", orderId)
-  .select();
-
-
-if(paymentError){
-  throw new Error(paymentError.message);
-}
-
-  const { error: orderError } = await supabase
-    .from("orders")
-    .update({
-      payment_status: "paid",
-      payment_method: method,
-      status: "processing",
-    })
-    .eq("id", orderId);
-
-  if (orderError) {
-    throw new Error(orderError.message);
-  }
-
-  return payment;
+  const response = await fetch("/api/payments/manual-confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId, method }),
+  });
+  const result = (await response.json()) as { success?: boolean; message?: string };
+  if (!response.ok) throw new Error(result.message || "Pembayaran gagal dikonfirmasi.");
+  return result;
 }

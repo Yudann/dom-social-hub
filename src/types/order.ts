@@ -1,7 +1,7 @@
 export type OrderStatus = "pending" | "processing" | "ready" | "completed" | "cancelled";
 export type OrderSource = "customer" | "cashier";
 export type StaffRole = "admin" | "cashier" | "kitchen" | "bar";
-export type PaymentMethod = "cash" | "bca_va" | "debit_card" | "qris" | "transfer" | "pending";
+export type PaymentMethod = "cash" | "bca_va" | "debit_card" | "qris" | "transfer" | "midtrans" | "pending";
 
 export interface OrderItem {
   id: string;

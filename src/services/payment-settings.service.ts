@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { PaymentMethod } from "@/types/order";
 
-export type ConfigurablePaymentMethod = Extract<PaymentMethod, "cash" | "transfer" | "qris">;
+export type ConfigurablePaymentMethod = Extract<PaymentMethod, "cash" | "transfer" | "qris" | "midtrans">;
 
 export type PaymentMethodSetting = {
   code: ConfigurablePaymentMethod;
@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS: PaymentMethodSetting[] = [
   { code: "cash", label: "Tunai", enabled: true, instructions: "Bayar langsung ke kasir.", bank_name: "", account_name: "", account_number: "", sort_order: 1 },
   { code: "transfer", label: "Transfer Bank", enabled: false, instructions: "Transfer sesuai total pesanan ke rekening berikut.", bank_name: "", account_name: "", account_number: "", sort_order: 2 },
   { code: "qris", label: "QRIS", enabled: true, instructions: "Scan kode QRIS untuk membayar.", bank_name: "", account_name: "", account_number: "", sort_order: 3 },
+  { code: "midtrans", label: "Pembayaran Online (Midtrans)", enabled: false, instructions: "Bayar aman melalui halaman pembayaran Midtrans.", bank_name: "", account_name: "", account_number: "", sort_order: 4 },
 ];
 
 export async function getPaymentMethodSettings(): Promise<PaymentMethodSetting[]> {
@@ -75,7 +76,7 @@ export async function assertPaymentMethodEnabled(method: PaymentMethod) {
   if (method === "pending") return;
   const settings = await getPaymentMethodSettings();
   const methodCode = method === "bca_va" ? "transfer" : method;
-  if (!settings.some((setting) => setting.code === methodCode && setting.enabled)) {
+  if (!settings.some((setting) => setting.code === methodCode as ConfigurablePaymentMethod && setting.enabled)) {
     throw new Error("Metode pembayaran ini sedang tidak tersedia. Pilih metode lain.");
   }
 }

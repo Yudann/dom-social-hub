@@ -52,6 +52,28 @@ export default function PaymentInstructionCard({ order, setting }: { order: Orde
     );
   }
 
+  if (method === "midtrans") {
+    return (
+      <Card className="rounded-3xl border shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <CreditCard className="h-5 w-5" />
+            Pembayaran online dengan Midtrans
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="rounded-2xl bg-brand-blush p-4 text-sm leading-6 text-brand-dark">
+            Pilih bank, e-wallet, QRIS, atau kartu yang tersedia pada halaman pembayaran aman Midtrans. Status pesanan akan diperbarui otomatis setelah pembayaran terverifikasi.
+          </div>
+          <div className="rounded-2xl border p-4">
+            <p className="text-sm text-muted-foreground">Total Pembayaran</p>
+            <p className="mt-1 text-lg font-semibold">{formatCurrency(order.total_amount ?? 0)}</p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (method === "qris") {
     return (
       <Card className="rounded-3xl border shadow-sm">
