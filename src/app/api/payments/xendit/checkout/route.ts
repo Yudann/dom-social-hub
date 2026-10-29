@@ -91,7 +91,8 @@ export async function POST(request: Request) {
     }
     const finish = new URL("/payment/return", appOrigin);
     finish.searchParams.set("order_id", order.id);
-    finish.searchParams.set("source", order.source === "cashier" ? "cashier" : "customer");
+    const cancel = new URL(finish);
+    cancel.searchParams.set("result", "cancelled");
 
     if (isCashierPendingOrder) {
       const { error: orderMethodError } = await admin
@@ -132,7 +133,7 @@ export async function POST(request: Request) {
         customerName: order.customer_name || "Pelanggan Dom Social Hub",
         customerReferenceId: providerOrderId.replace(/[^A-Za-z0-9]/g, ""),
         successUrl: finish.toString(),
-        cancelUrl: finish.toString(),
+        cancelUrl: cancel.toString(),
       });
     } catch (error) {
       if (error instanceof XenditApiError && error.safeToRetry) {

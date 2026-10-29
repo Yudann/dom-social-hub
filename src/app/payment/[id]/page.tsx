@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { getOrderById } from "@/services/order.service";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import PaymentHeader from "@/components/customer/payment/PaymentHeader";
 import PaymentSummaryCard from "@/components/customer/payment/PaymentSummaryCard";
 import PaymentInstructionCard from "@/components/customer/payment/PaymentInstructionCard";
@@ -27,6 +27,7 @@ export default async function Page({
   if (!order) {
     notFound();
   }
+  if (order.payment_status === "paid") redirect(`/orders/${id}?payment=success`);
 
   const paymentMethods = await getPaymentMethodSettings();
   const setting = paymentMethods.find((option) => option.code === order.payment_method || (order.payment_method === "bca_va" && option.code === "transfer"));

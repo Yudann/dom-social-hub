@@ -70,6 +70,12 @@ di Dashboard Xendit menjadi
 token ke `XENDIT_WEBHOOK_TOKEN`. Setelah transaksi development berhasil
 diverifikasi, baru ganti ke Live Secret API Key.
 
+Setelah pelanggan kembali dari Xendit, aplikasi membaca status order yang
+disimpan oleh webhook. Pembayaran lunas diarahkan ke `/orders/<id>` untuk
+melihat status dan mencetak struk. Jika webhook belum selesai, halaman pesanan
+menampilkan proses verifikasi dan memeriksa status kembali. Tautan kembali
+dari Xendit sendiri tidak mengubah status pembayaran.
+
 1. Clone repository dan masuk ke folder project:
 
    ```bash

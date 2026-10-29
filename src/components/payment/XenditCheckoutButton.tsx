@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function XenditCheckoutButton({
   orderId,
@@ -15,6 +16,7 @@ export default function XenditCheckoutButton({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   async function startPayment() {
     setLoading(true);
@@ -26,6 +28,10 @@ export default function XenditCheckoutButton({
         body: JSON.stringify({ orderId }),
       });
       const result = (await response.json()) as { redirectUrl?: string; message?: string };
+      if (response.status === 409 && result.message?.includes("sudah dibayar")) {
+        router.replace(`/orders/${orderId}?payment=success`);
+        return;
+      }
       if (!response.ok || !result.redirectUrl) {
         throw new Error(result.message || "Pembayaran belum dapat dimulai.");
       }

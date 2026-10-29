@@ -5,6 +5,7 @@ import { CheckCircle2, ChefHat, Clock3, Coffee, RefreshCw, Utensils } from "luci
 import ReceiptCard from "@/components/order/ReceiptCard";
 import { supabase } from "@/lib/supabase";
 import { Order, OrderStatus } from "@/types/order";
+import Link from "next/link";
 
 const statusSteps: { status: OrderStatus; label: string; Icon: typeof CheckCircle2 }[] = [
   { status: "pending", label: "Pesanan diterima", Icon: CheckCircle2 },
@@ -25,9 +26,10 @@ function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function OrderTrackingClient({ initialOrder }: { initialOrder: Order }) {
+export default function OrderTrackingClient({ initialOrder, returnState }: { initialOrder: Order; returnState?: "success" | "verifying" | "cancelled" }) {
   const [order, setOrder] = useState(initialOrder);
   const [isConnected, setIsConnected] = useState(false);
+  const [verificationSlow, setVerificationSlow] = useState(false);
 
   useEffect(() => {
     const channel = supabase
@@ -52,6 +54,26 @@ export default function OrderTrackingClient({ initialOrder }: { initialOrder: Or
     };
   }, [initialOrder.id]);
 
+  useEffect(() => {
+    if (initialOrder.payment_method !== "xendit" || !returnState || order.payment_status !== "pending") return;
+    let cancelled = false;
+    let attempts = 0;
+    const checkStatus = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      const { data } = await supabase.from("orders").select("payment_status,status")
+        .eq("id", initialOrder.id).maybeSingle();
+      if (!cancelled && data) setOrder((current) => ({ ...current, ...data }));
+      if (!cancelled && attempts >= 15) setVerificationSlow(true);
+    };
+    void checkStatus();
+    const interval = window.setInterval(() => {
+      if (attempts < 15) void checkStatus();
+      else window.clearInterval(interval);
+    }, 3000);
+    return () => { cancelled = true; window.clearInterval(interval); };
+  }, [initialOrder.id, initialOrder.payment_method, order.payment_status, returnState]);
+
   const currentRank = statusRank[order.status];
   const statusCopy = useMemo(() => {
     if (order.status === "completed") return "Pesanan sudah selesai. Terima kasih sudah mampir!";
@@ -64,6 +86,22 @@ export default function OrderTrackingClient({ initialOrder }: { initialOrder: Or
   return (
     <main className="min-h-screen bg-brand-paper px-4 py-6 text-brand-dark">
       <div className="mx-auto max-w-md space-y-5">
+        {initialOrder.payment_method === "xendit" && returnState && (
+          <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm">
+            {order.payment_status === "paid" ? <>
+              <h1 className="flex items-center gap-2 text-lg font-bold text-brand-dark"><CheckCircle2 className="size-5 text-brand-red" /> Pembayaran berhasil</h1>
+              <p className="mt-2 text-sm leading-6 text-neutral-600">Pembayaran sudah diterima. Pantau pesananmu dan cetak struk di bawah.</p>
+            </> : order.payment_status === "failed" || returnState === "cancelled" ? <>
+              <h1 className="text-lg font-bold text-brand-dark">Pembayaran belum selesai</h1>
+              <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu tersimpan. Periksa status pembayaran sebelum mencoba lagi.</p>
+              <Link href={`/payment/${order.id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white">Lihat pembayaran</Link>
+            </> : <>
+              <h1 className="text-lg font-bold text-brand-dark">Pembayaran sedang diverifikasi</h1>
+              <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu sudah tercatat. Kami menunggu konfirmasi pembayaran otomatis. Jangan bayar ulang dulu.</p>
+              {verificationSlow && <p className="mt-2 text-sm text-neutral-600">Belum ada konfirmasi. Muat ulang halaman ini nanti atau hubungi kasir dengan nomor pesanan di bawah.</p>}
+            </>}
+          </section>
+        )}
         <section className="rounded-3xl bg-white p-6 text-center shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-blush text-brand-red">
             <Coffee className="h-7 w-7" aria-hidden="true" />

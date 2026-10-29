@@ -25,7 +25,7 @@ export default function ReceiptCard({
     <div className={containerClassName}>
       <div className="text-center border-b pb-4">
         <BrandLogo className="mx-auto w-36" priority />
-        <p className="text-sm text-muted-foreground">Receipt Pesanan</p>
+        <p className="text-sm text-muted-foreground">{order.payment_status === "paid" ? "Struk Pesanan" : "Ringkasan Pesanan"}</p>
       </div>
 
       <div className="mt-4 space-y-1 text-sm">
@@ -33,7 +33,8 @@ export default function ReceiptCard({
         <p>Customer: <b>{order.customer_name || "Walk In"}</b></p>
         <p>Meja: <b>{order.table_number || "Take away"}</b></p>
         <p>Status: <b className="capitalize">{order.status}</b></p>
-        <p>Pembayaran: <b>{order.payment_method || "-"}</b></p>
+        <p>Metode: <b>{order.payment_method === "xendit" ? "Pembayaran online" : order.payment_method === "cash" ? "Bayar di kasir" : order.payment_method || "-"}</b></p>
+        <p>Status pembayaran: <b>{order.payment_status === "paid" ? "Lunas" : order.payment_status === "failed" ? "Gagal" : "Belum lunas"}</b></p>
       </div>
 
       <div className="my-5 border-t pt-4 space-y-3">
@@ -54,7 +55,7 @@ export default function ReceiptCard({
         onClick={downloadPdf}
         className="mt-5 w-full rounded-xl bg-brand-ink py-3 font-semibold text-white print:hidden"
       >
-        Cetak Struk
+        {order.payment_status === "paid" ? "Cetak Struk" : "Cetak Ringkasan"}
       </button>
 
       {showHome && (

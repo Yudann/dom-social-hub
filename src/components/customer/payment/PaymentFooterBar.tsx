@@ -6,6 +6,7 @@ import { Order } from "@/types/order";
 import XenditCheckoutButton from "@/components/payment/XenditCheckoutButton";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
 
 function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
@@ -13,6 +14,7 @@ function formatCurrency(value: number) {
 
 export default function PaymentFooterBar({ order }: { order: Order }) {
   const [paymentStatus, setPaymentStatus] = useState(order.payment_status ?? "pending");
+  const router = useRouter();
 
   useEffect(() => {
     const channel = supabase
@@ -30,6 +32,22 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
 
     return () => { void supabase.removeChannel(channel); };
   }, [order.id]);
+
+  useEffect(() => {
+    if (order.payment_method !== "xendit") return;
+    if (paymentStatus === "paid") {
+      router.replace(`/orders/${order.id}?payment=success`);
+      return;
+    }
+    const checkStatus = async () => {
+      const { data } = await supabase.from("orders").select("payment_status")
+        .eq("id", order.id).maybeSingle();
+      if (data?.payment_status) setPaymentStatus(data.payment_status);
+    };
+    void checkStatus();
+    const interval = window.setInterval(() => { void checkStatus(); }, 4000);
+    return () => window.clearInterval(interval);
+  }, [order.id, order.payment_method, paymentStatus, router]);
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 backdrop-blur">
@@ -57,7 +75,7 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
       </div>
       {order.payment_method === "xendit" && (
         <p className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground" aria-live="polite">
-          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi pembayaran otomatis."}
+          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Status pembayaran akan diperbarui otomatis."}
         </p>
       )}
     </div>
