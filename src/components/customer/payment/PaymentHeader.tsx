@@ -17,12 +17,12 @@ function getPaymentMeta(method?: string) {
       };
     case "xendit":
       return {
-        label: "Xendit",
+        label: "Bayar sekarang",
         icon: CreditCard,
       };
     default:
       return {
-        label: "Tunai",
+        label: "Bayar di kasir",
         icon: Banknote,
       };
   }
@@ -61,7 +61,7 @@ export default function PaymentHeader({
 
       <Badge className="flex items-center gap-2 rounded-full px-3 py-1.5 text-xs">
         <Icon className="h-3.5 w-3.5" />
-        {methodLabel ?? meta.label}
+        {paymentMethod === "cash" || paymentMethod === "xendit" ? meta.label : methodLabel ?? meta.label}
       </Badge>
     </div>
   );

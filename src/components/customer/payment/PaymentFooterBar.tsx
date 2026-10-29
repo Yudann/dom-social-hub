@@ -49,7 +49,7 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
           {order.payment_method === "xendit" && paymentStatus !== "paid" && (
             <XenditCheckoutButton
               orderId={order.id}
-              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Bayar dengan Xendit"}
+              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Lanjut ke pembayaran"}
               className="rounded-2xl px-6"
             />
           )}
@@ -57,7 +57,7 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
       </div>
       {order.payment_method === "xendit" && (
         <p className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground" aria-live="polite">
-          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi otomatis dari Xendit."}
+          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Menunggu konfirmasi pembayaran otomatis."}
         </p>
       )}
     </div>

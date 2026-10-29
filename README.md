@@ -125,6 +125,7 @@ Jalankan migration di SQL Editor Supabase secara berurutan:
 11. `supabase/migrations/008_hardy_manage_restaurant_tables.sql` untuk CRUD meja dari admin.
 12. `supabase/migrations/20261019174301_payment_method_settings.sql` untuk pengaturan metode pembayaran.
 13. `supabase/migrations/20261029143000_xendit_gateway.sql` untuk metadata Xendit Payment Session, pembuatan order atomik dengan harga dan stok dari database, serta pembatasan penulisan order dan pembayaran dari browser.
+14. `supabase/migrations/20261029180000_payment_choice_cleanup.sql` untuk memisahkan pilihan pembayaran pelanggan dari metode kasir dan menyimpan semua toggle admin secara atomik.
 
 Migration payment melakukan hal berikut:
 
@@ -137,6 +138,8 @@ Migration payment melakukan hal berikut:
 Sebelum migration Xendit, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, dan `NEXT_PUBLIC_APP_URL` ke `.env.local` serta environment deployment. Route server memakai service-role key untuk order, status staff, dan pembayaran; sesi staff ditandatangani dengan `AUTH_SESSION_SECRET`. Atur webhook Xendit ke `/api/payments/xendit/notification`. Jangan kirim atau commit nilai key ke chat maupun repository.
 
 Jika skema Midtrans sebelumnya sempat dijalankan, migration ini memindahkan pengaturan metode Midtrans lama ke Xendit dalam keadaan nonaktif. Migration akan berhenti jika masih ada pembayaran Midtrans berstatus pending; selesaikan atau tunggu transaksi tersebut kedaluwarsa terlebih dahulu.
+
+Jalankan migration nomor 14 sebelum memakai versi checkout terbaru. Pada `/admin/payments`, aktifkan minimal satu pilihan pelanggan dan satu metode kasir, lalu klik **Simpan perubahan**. Pilihan pelanggan adalah **Bayar sekarang** (halaman pembayaran online Xendit) dan **Bayar di kasir**. Transfer dan QRIS manual hanya tersedia pada alur kasir; pembayaran online sandbox tetap memerlukan kunci development Xendit di environment server. Setelah itu uji order sandbox hingga status pembayaran benar-benar berubah menjadi `paid`.
 
 Setelah migration, verifikasi:
 

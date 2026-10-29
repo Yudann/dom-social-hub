@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/stores/cart";
 import { createOrder } from "@/services/order.service";
 import { rememberCustomerOrder } from "@/lib/customer-order-history";
-import { CreditCard, Banknote, MapPin, QrCode, Globe2 } from "lucide-react";
+import { Banknote, MapPin, WalletCards } from "lucide-react";
 import { PaymentMethod } from "@/types/order";
 import { getCustomerProfile, saveCustomerProfile } from "@/lib/customer-profile";
 import { PaymentMethodSetting } from "@/services/payment-settings.service";
 import BrandLogo from "@/components/brand/BrandLogo";
 
-const paymentIcons = { cash: Banknote, transfer: CreditCard, qris: QrCode, xendit: Globe2 };
+const paymentIcons = { cash: Banknote, xendit: WalletCards };
 
 export default function CheckoutPage({ paymentMethods }: { paymentMethods: PaymentMethodSetting[] }) {
   const router = useRouter();
@@ -60,6 +60,20 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
       saveCustomerProfile({ name: customerName, phone: customerPhone });
       rememberCustomerOrder(order.id);
       clearCart();
+      if (pay === "xendit") {
+        try {
+          const response = await fetch("/api/payments/xendit/checkout", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.id }),
+          });
+          const result = await response.json() as { redirectUrl?: string; message?: string };
+          if (!response.ok || !result.redirectUrl) throw new Error(result.message || "Pembayaran online belum dapat dibuka.");
+          window.location.assign(result.redirectUrl);
+          return;
+        } catch {
+          router.push(`/payment/${order.id}`);
+          return;
+        }
+      }
       router.push(`/payment/${order.id}`);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Pesanan belum berhasil dibuat. Silakan coba lagi.");
@@ -125,13 +139,13 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
           </div>
         </div>
         <div className="space-y-2">
-          {paymentMethods.map(({ code, label })=>{
-            const Icon = paymentIcons[code];
+          {paymentMethods.map(({ code })=>{
+            const Icon = paymentIcons[code as "cash" | "xendit"];
             return (
             <button key={code} type="button" onClick={()=>setPay(code)} aria-pressed={pay === code}
               className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${pay===code?"border-brand-red bg-brand-blush text-brand-red":"border-neutral-200"}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
-              {label}
+              <span><strong>{code === "xendit" ? "Bayar sekarang" : "Bayar di kasir"}</strong><span className="mt-1 block text-xs text-neutral-600">{code === "xendit" ? "Pilih metode pembayaran di halaman berikutnya" : "Tunjukkan nomor pesanan saat membayar"}</span></span>
             </button>
           );})}
         </div>
@@ -145,7 +159,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
         {paymentMethods.length === 0 && <p className="text-sm text-amber-800" role="status">Belum ada metode pembayaran yang aktif. Hubungi kasir.</p>}
         <button type="submit" disabled={loading || !profileReady || !items.length || paymentMethods.length === 0}
           className="min-h-12 w-full rounded-full bg-brand-red p-3 font-bold text-white transition hover:bg-brand-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 disabled:opacity-50">
-          {loading ? "Memproses..." : "Bayar Sekarang"}
+          {loading ? "Memproses..." : pay === "xendit" ? "Lanjut ke pembayaran" : "Buat pesanan"}
         </button>
       </form>
     </main>

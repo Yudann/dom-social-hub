@@ -7,6 +7,7 @@ export type PaymentMethodSetting = {
   code: ConfigurablePaymentMethod;
   label: string;
   enabled: boolean;
+  customer_enabled: boolean;
   instructions: string;
   bank_name: string;
   account_name: string;
@@ -15,16 +16,16 @@ export type PaymentMethodSetting = {
 };
 
 const DEFAULT_SETTINGS: PaymentMethodSetting[] = [
-  { code: "cash", label: "Tunai", enabled: true, instructions: "Bayar langsung ke kasir.", bank_name: "", account_name: "", account_number: "", sort_order: 1 },
-  { code: "transfer", label: "Transfer Bank", enabled: false, instructions: "Transfer sesuai total pesanan ke rekening berikut.", bank_name: "", account_name: "", account_number: "", sort_order: 2 },
-  { code: "qris", label: "QRIS", enabled: true, instructions: "Scan kode QRIS untuk membayar.", bank_name: "", account_name: "", account_number: "", sort_order: 3 },
-  { code: "xendit", label: "Pembayaran Online (Xendit)", enabled: false, instructions: "Bayar aman melalui halaman pembayaran Xendit.", bank_name: "", account_name: "", account_number: "", sort_order: 4 },
+  { code: "cash", label: "Tunai", enabled: true, customer_enabled: true, instructions: "Bayar langsung ke kasir.", bank_name: "", account_name: "", account_number: "", sort_order: 1 },
+  { code: "transfer", label: "Transfer Bank", enabled: false, customer_enabled: false, instructions: "Transfer sesuai total pesanan ke rekening berikut.", bank_name: "", account_name: "", account_number: "", sort_order: 2 },
+  { code: "qris", label: "QRIS", enabled: true, customer_enabled: false, instructions: "Scan kode QRIS untuk membayar.", bank_name: "", account_name: "", account_number: "", sort_order: 3 },
+  { code: "xendit", label: "Pembayaran Online (Xendit)", enabled: false, customer_enabled: false, instructions: "Bayar aman melalui halaman pembayaran Xendit.", bank_name: "", account_name: "", account_number: "", sort_order: 4 },
 ];
 
 export async function getPaymentMethodSettings(): Promise<PaymentMethodSetting[]> {
   const { data, error } = await supabase
     .from("payment_method_settings")
-    .select("code,label,enabled,instructions,bank_name,account_name,account_number,sort_order")
+    .select("code,label,enabled,customer_enabled,instructions,bank_name,account_name,account_number,sort_order")
     .order("sort_order", { ascending: true });
 
   if (error) throw new Error(`Pengaturan pembayaran belum tersedia. Jalankan SQL migration payment_method_settings terlebih dahulu. (${error.message})`);
@@ -44,32 +45,6 @@ export async function getPaymentMethodSettings(): Promise<PaymentMethodSetting[]
       account_number: setting?.account_number ?? "",
     };
   });
-}
-
-export async function updatePaymentMethodSetting(
-  setting: Pick<PaymentMethodSetting, "code" | "label" | "enabled" | "instructions" | "bank_name" | "account_name" | "account_number">,
-) {
-  if (setting.code === "transfer" && setting.enabled && (!setting.bank_name.trim() || !setting.account_number.trim() || !setting.account_name.trim())) {
-    throw new Error("Lengkapi nama bank, nomor rekening, dan nama pemilik sebelum mengaktifkan transfer.");
-  }
-
-  const { data, error } = await supabase
-    .from("payment_method_settings")
-    .update({
-      label: setting.label.trim(),
-      enabled: setting.enabled,
-      instructions: setting.instructions.trim(),
-      bank_name: setting.bank_name.trim() || null,
-      account_name: setting.account_name.trim() || null,
-      account_number: setting.account_number.trim() || null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("code", setting.code)
-    .select("code")
-    .maybeSingle();
-
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Pengaturan tidak tersimpan. Pastikan SQL migration sudah dijalankan dan kebijakan RLS mengizinkan perubahan.");
 }
 
 export async function assertPaymentMethodEnabled(method: PaymentMethod) {

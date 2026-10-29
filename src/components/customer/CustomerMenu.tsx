@@ -122,9 +122,8 @@ export default function CustomerMenu({ products }: { products: Product[] }) {
 
         <select className="mt-2 w-full rounded-xl border p-2"
           value={payment} onChange={e=>setPayment(e.target.value as PaymentMethod)}>
-          <option value="cash">Tunai</option>
-          <option value="xendit">Online (Xendit)</option>
-          <option value="qris">QRIS</option>
+          <option value="cash">Bayar di kasir</option>
+          <option value="xendit">Bayar sekarang</option>
         </select>
 
         <button onClick={checkout} disabled={!cart.length}

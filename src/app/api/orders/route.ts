@@ -33,6 +33,17 @@ export async function POST(request: Request) {
   if (source === "customer" && method === "pending") {
     return NextResponse.json({ message: "Metode pembayaran customer tidak valid." }, { status: 400 });
   }
+  if (source === "customer") {
+    if (method !== "cash" && method !== "xendit") {
+      return NextResponse.json({ message: "Pilih bayar sekarang atau bayar di kasir." }, { status: 400 });
+    }
+    const { data: setting, error: settingError } = await getSupabaseAdmin()
+      .from("payment_method_settings").select("customer_enabled")
+      .eq("code", method).maybeSingle();
+    if (settingError || !setting?.customer_enabled) {
+      return NextResponse.json({ message: "Pilihan pembayaran ini sedang tidak tersedia." }, { status: 409 });
+    }
+  }
   if (!paymentMethods.includes(method as (typeof paymentMethods)[number])) {
     return NextResponse.json({ message: "Metode pembayaran tidak tersedia." }, { status: 400 });
   }
