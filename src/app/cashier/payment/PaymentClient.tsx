@@ -51,17 +51,18 @@ export default function PaymentClient({ order, paymentMethods }: { order: Order 
     <p className="text-2xl font-bold">Rp{order.total_amount.toLocaleString("id-ID")}</p>
    </div>
 
-   {paymentMethods.length > 0 ? <div className="mt-6 grid grid-cols-3 gap-3">
+   {paymentMethods.length > 0 ? <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
     {paymentMethods.map(({code,label})=>{
       const Icon = paymentIcons[code];
       return (
       <button
        key={code}
        onClick={()=>setMethod(code)}
-       className={`rounded-2xl border p-4 ${selectedMethod===code?"bg-black text-white":""}`}
+       aria-pressed={selectedMethod===code}
+       className={`min-h-24 rounded-2xl border p-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red ${selectedMethod===code?"border-brand-red bg-brand-blush text-brand-red":"border-neutral-200"}`}
       >
         <Icon className="mx-auto mb-2 size-5"/>
-        {label}
+        {code === "xendit" ? "Online" : label}
       </button>
     );})}
    </div> : <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Tidak ada metode aktif. Atur metode pembayaran terlebih dahulu.</p>}

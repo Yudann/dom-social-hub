@@ -6,6 +6,12 @@ import OrderActions from "./OrderActions";
 import { Order } from "@/types/order";
 import { supabase } from "@/lib/supabase";
 
+const paymentLabels: Record<string, string> = {
+  cash: "Bayar di kasir · tunai", transfer: "Transfer manual", qris: "QRIS manual",
+  xendit: "Bayar sekarang · online", pending: "Belum dipilih", bca_va: "Transfer bank", debit_card: "Kartu debit",
+};
+const statusLabels: Record<string, string> = { pending: "Belum bayar", paid: "Lunas", failed: "Gagal" };
+
 export default function OrdersList({ orders, dateFrom, dateTo, source, method, totalRevenue, paidCount }: { orders: Order[]; dateFrom: string; dateTo: string; source: string; method: string; totalRevenue: number; paidCount: number }) {
   const router = useRouter();
   const refreshTimer = useRef<number | null>(null);
@@ -125,7 +131,7 @@ export default function OrdersList({ orders, dateFrom, dateTo, source, method, t
                 <h2 className="font-bold">{order.order_number}</h2>
                 <p className="text-sm text-muted-foreground">{order.customer_name || "Walk In"}</p>
                 <p className="mt-1 font-semibold">Rp{order.total_amount.toLocaleString("id-ID")}</p>
-                <p className="text-sm">Pembayaran: {order.payment_method || "-"} ({order.payment_status || "pending"})</p>
+                <p className="text-sm">Pembayaran: {paymentLabels[order.payment_method ?? ""] || order.payment_method || "-"} ({statusLabels[order.payment_status ?? ""] || order.payment_status || "Belum bayar"})</p>
                 <p className="text-sm">Meja: {order.table_number || "Take away"}</p>
               </div>
               <OrderActions id={order.id} status={order.status} paymentStatus={order.payment_status} />

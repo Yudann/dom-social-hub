@@ -70,7 +70,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
           window.location.assign(result.redirectUrl);
           return;
         } catch {
-          router.push(`/payment/${order.id}`);
+          router.push(`/payment/${order.id}?checkout=retry`);
           return;
         }
       }
