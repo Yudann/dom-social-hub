@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChefHat, Clock3, Coffee, RefreshCw, Utensils } from "lucide-react";
+import { CheckCircle2, ChefHat, Clock3, Coffee, Utensils } from "lucide-react";
 import ReceiptCard from "@/components/order/ReceiptCard";
+import OrderStatusArtwork from "@/components/customer/OrderStatusArtwork";
 import { supabase } from "@/lib/supabase";
 import { Order, OrderStatus } from "@/types/order";
 import Link from "next/link";
@@ -75,6 +76,7 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
   }, [initialOrder.id, initialOrder.payment_method, order.payment_status, returnState]);
 
   const currentRank = statusRank[order.status];
+  const showPaymentState = initialOrder.payment_method === "xendit" && Boolean(returnState);
   const statusCopy = useMemo(() => {
     if (order.status === "completed") return "Pesanan sudah selesai. Terima kasih sudah mampir!";
     if (order.status === "ready") return "Pesananmu siap disajikan. Silakan ambil di counter.";
@@ -86,20 +88,25 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
   return (
     <main className="min-h-screen bg-brand-paper px-4 py-6 text-brand-dark">
       <div className="mx-auto max-w-md space-y-5">
-        {initialOrder.payment_method === "xendit" && returnState && (
-          <section aria-live="polite" className="rounded-2xl bg-white p-5 shadow-sm">
-            {order.payment_status === "paid" ? <>
-              <h1 className="flex items-center gap-2 text-lg font-bold text-brand-dark"><CheckCircle2 className="size-5 text-brand-red" /> Pembayaran berhasil</h1>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">Pembayaran sudah diterima. Pantau pesananmu dan cetak struk di bawah.</p>
-            </> : order.payment_status === "failed" || returnState === "cancelled" ? <>
-              <h1 className="text-lg font-bold text-brand-dark">Pembayaran belum selesai</h1>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu tersimpan. Periksa status pembayaran sebelum mencoba lagi.</p>
-              <Link href={`/payment/${order.id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white">Lihat pembayaran</Link>
-            </> : <>
-              <h1 className="text-lg font-bold text-brand-dark">Pembayaran sedang diverifikasi</h1>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu sudah tercatat. Kami menunggu konfirmasi pembayaran otomatis. Jangan bayar ulang dulu.</p>
-              {verificationSlow && <p className="mt-2 text-sm text-neutral-600">Belum ada konfirmasi. Muat ulang halaman ini nanti atau hubungi kasir dengan nomor pesanan di bawah.</p>}
-            </>}
+        {showPaymentState && (
+          <section aria-live="polite" className="rounded-3xl bg-white px-5 py-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] sm:px-7">
+            <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
+              <OrderStatusArtwork state={order.payment_status === "paid" ? "paid" : order.payment_status === "failed" || returnState === "cancelled" ? "incomplete" : "verifying"} />
+              <div className="min-w-0 pb-1">
+                {order.payment_status === "paid" ? <>
+                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran berhasil</h1>
+                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pembayaran sudah diterima. Pantau pesananmu dan cetak struk di bawah.</p>
+                </> : order.payment_status === "failed" || returnState === "cancelled" ? <>
+                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran belum selesai</h1>
+                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu tersimpan. Periksa status pembayaran sebelum mencoba lagi.</p>
+                  <Link href={`/payment/${order.id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2">Lihat pembayaran</Link>
+                </> : <>
+                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran sedang diverifikasi</h1>
+                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu sudah tercatat. Kami menunggu konfirmasi pembayaran otomatis. Jangan bayar ulang dulu.</p>
+                  {verificationSlow && <p className="mt-2 text-sm text-neutral-600">Belum ada konfirmasi. Muat ulang halaman ini nanti atau hubungi kasir dengan nomor pesanan di bawah.</p>}
+                </>}
+              </div>
+            </div>
           </section>
         )}
         <section className="rounded-3xl bg-white p-6 text-center shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
@@ -107,7 +114,7 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
             <Coffee className="h-7 w-7" aria-hidden="true" />
           </div>
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-red/70">Dom Social Hub</p>
-          <h1 className="mt-2 text-xl font-bold">Status Pesanan</h1>
+          {showPaymentState ? <h2 className="mt-2 text-xl font-bold">Status Pesanan</h2> : <h1 className="mt-2 text-xl font-bold">Status Pesanan</h1>}
           <p className="mt-1 text-sm text-neutral-500">{order.order_number}</p>
           <p className="mt-4 text-sm leading-6 text-neutral-600">{statusCopy}</p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-blush px-3 py-1.5 text-xs font-semibold text-brand-red" aria-live="polite">
@@ -119,15 +126,16 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
         <section className="rounded-3xl bg-white p-6 shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-bold">Perjalanan Pesanan</h2>
-            <RefreshCw className={`size-4 text-brand-red ${isConnected ? "animate-spin [animation-duration:3s]" : ""}`} aria-hidden="true" />
+            <span className="text-xs font-medium text-neutral-500">{isConnected ? "Status langsung" : "Memuat status"}</span>
           </div>
           <div className="space-y-5">
-            {statusSteps.map(({ status, label, Icon }) => {
+            {statusSteps.map(({ status, label, Icon }, index) => {
               const active = statusRank[status] <= currentRank;
               const current = status === order.status;
               return (
-                <div key={status} className="flex items-center gap-4">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${active ? "bg-brand-red text-white" : "bg-brand-blush text-brand-red/35"} ${current ? "ring-4 ring-brand-blush" : ""}`}>
+                <div key={status} aria-current={current ? "step" : undefined} className="relative flex min-h-[3.75rem] items-center gap-4">
+                  {index < statusSteps.length - 1 && <span data-done={statusRank[status] < currentRank} className="order-step-connector absolute left-[19px] top-10 h-10 w-[2px] bg-brand-silver/70" aria-hidden="true" />}
+                  <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${active ? "bg-brand-red text-white" : "bg-brand-blush text-brand-red/35"} ${current ? "ring-4 ring-brand-blush" : ""}`}>
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>

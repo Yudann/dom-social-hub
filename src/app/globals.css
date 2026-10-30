@@ -94,6 +94,79 @@ html {
   animation: customer-notification-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Order payment: the scan resolves into a stamped, verified receipt. */
+.order-artwork {
+  width: 9.5rem;
+  height: 9.1rem;
+  flex: none;
+}
+
+@keyframes order-scan-pass {
+  0% { transform: translateY(-15px); opacity: 0; }
+  12% { opacity: 1; }
+  58% { transform: translateY(64px); opacity: 1; }
+  78% { transform: translateY(64px); opacity: 0; }
+  100% { transform: translateY(-15px); opacity: 0; }
+}
+
+@keyframes order-scan-signal {
+  0%, 20% { opacity: .25; transform: scale(.8); }
+  55% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: .25; transform: scale(.8); }
+}
+
+@keyframes order-seal-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(.72); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes order-check-draw {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes order-track-fill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.order-artwork-scan {
+  animation: order-scan-pass 2.4s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+.order-artwork-dot {
+  transform-origin: 78px 136px;
+  animation: order-scan-signal 2.4s ease-in-out infinite;
+}
+
+.order-artwork--verifying[data-visible="false"] .order-artwork-scan,
+.order-artwork--verifying[data-visible="false"] .order-artwork-dot {
+  animation-play-state: paused;
+}
+
+.order-artwork-seal {
+  transform-origin: 111px 105px;
+  animation: order-seal-arrive 560ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.order-artwork-check {
+  stroke-dasharray: 40;
+  animation: order-check-draw 520ms 180ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.order-step-connector::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--brand-red);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.order-step-connector[data-done="true"]::after {
+  animation: order-track-fill 480ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cashier-notification-enter {
     animation: none;
@@ -103,6 +176,17 @@ html {
   .customer-notification-enter {
     animation: none;
   }
+
+  .order-artwork-scan, .order-artwork-dot {
+    animation: none;
+  }
+
+  .order-artwork-scan { transform: translateY(22px); }
+  .order-artwork-seal, .order-artwork-check, .order-step-connector[data-done="true"]::after {
+    animation: none;
+  }
+
+  .order-step-connector[data-done="true"]::after { transform: scaleY(1); }
 }
 
 /* Smooth transition global */
