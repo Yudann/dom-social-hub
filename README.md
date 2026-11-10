@@ -372,3 +372,5 @@ Fondasi aplikasi saat ini sudah diverifikasi dengan:
 - `/orders/[id]` berlangganan perubahan status order secara realtime pada channel order spesifik.
 
 End-to-end runtime terhadap Supabase tetap membutuhkan project yang aktif dan environment variable yang valid.
+#   p i k o p i  
+ 
