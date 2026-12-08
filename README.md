@@ -15,6 +15,10 @@ Sistem manajemen kafe berbasis web untuk menu digital, pemesanan mandiri lewat Q
 
 SRS versi 1.0 bertanggal 14 Oktober 2026 dan SDD versi 1.0 bertanggal 27 Oktober 2026 merupakan dokumen kebutuhan dan rancangan Kelompok 1. Implementasi berkembang setelah dokumen disusun. Panduan setup dan peta kode menjelaskan kondisi aplikasi yang ada di repo.
 
+## Kesesuaian dokumen
+
+Lihat [peta SRS/SDD ke implementasi](docs/KESESUAIAN_DOKUMEN.md) untuk perbedaan rancangan dengan kode, URL layar, dan lokasi komponen UI yang dapat ditunjukkan saat presentasi.
+
 ## Fitur
 
 | Pengguna | Fitur |
