@@ -11,6 +11,7 @@ Sistem manajemen kafe berbasis web untuk menu digital, pemesanan mandiri lewat Q
 | Menjalankan project | [Panduan setup](docs/SETUP.md) |
 | Memahami kebutuhan | [Software Requirements Specification](docs/SRS_DomSocialHub_v1.0.pdf) |
 | Memahami rancangan | [Software Design Document](docs/SDD_DomSocialHub_v1.0.pdf) |
+| Belajar database, JavaScript/TypeScript, React dan alur aplikasi | [Modul belajar kelompok](docs/belajar/README.md) |
 | Menelusuri implementasi | [Struktur project](#struktur-project) |
 
 SRS versi 1.0 bertanggal 14 Oktober 2026 dan SDD versi 1.0 bertanggal 27 Oktober 2026 merupakan dokumen kebutuhan dan rancangan Kelompok 1. Implementasi berkembang setelah dokumen disusun. Panduan setup dan peta kode menjelaskan kondisi aplikasi yang ada di repo.
