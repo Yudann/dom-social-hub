@@ -2,6 +2,10 @@
 
 Materi untuk anggota kelompok yang ingin memahami database, kode, tampilan, dan arsitektur Dom Social Hub. Mulai dari nomor 01 dan gunakan kode repo sebagai bahan praktik.
 
+## Bedah aplikasi yang dibangun
+
+Untuk mempelajari setiap fitur Dom dari URL, komponen, fungsi, sampai database, baca [Bedah fitur Dom Social Hub](bedah-fitur/README.md). Bagian ini membahas perilaku aplikasi dan pertanyaan demonstrasi secara khusus.
+
 ## Urutan membaca
 
 | Materi | Yang dikuasai setelah membaca |
