@@ -1,376 +1,155 @@
-# Dom Social Hub Management System
+# Dom Social Hub
 
-Sistem informasi cafe berbasis Next.js untuk mengelola digital menu, QR-based ordering, stok, pesanan, pembayaran, dan operasional Dom Social Hub. Project ini dikembangkan dari existing system dan menggunakan Supabase sebagai database PostgreSQL melalui Data API.
+Sistem manajemen kafe berbasis web untuk menu digital, pemesanan mandiri lewat QR meja, kasir, antrean Kitchen dan Bar, stok produk, serta pembayaran.
 
-Brand Dom Social Hub memakai merah `#DD091C`, charcoal, putih, cool gray, dan aksen pale red. Aset logo ada di `public/dom-social-hub-logo.png` dan dipakai sebagai logo aplikasi serta metadata ikon.
+**[Buka aplikasi](https://dom-social.webuildy.id/)** · **[Panduan setup](docs/SETUP.md)** · **[SRS](docs/SRS_DomSocialHub_v1.0.pdf)** · **[SDD](docs/SDD_DomSocialHub_v1.0.pdf)**
+
+## Mulai dari sini
+
+| Keperluan | Bacaan |
+| --- | --- |
+| Menjalankan project | [Panduan setup](docs/SETUP.md) |
+| Memahami kebutuhan | [Software Requirements Specification](docs/SRS_DomSocialHub_v1.0.pdf) |
+| Memahami rancangan | [Software Design Document](docs/SDD_DomSocialHub_v1.0.pdf) |
+| Menelusuri implementasi | [Struktur project](#struktur-project) |
+
+SRS versi 1.0 bertanggal 14 Oktober 2026 dan SDD versi 1.0 bertanggal 27 Oktober 2026 merupakan dokumen kebutuhan dan rancangan Kelompok 1. Implementasi berkembang setelah dokumen disusun. Panduan setup dan peta kode menjelaskan kondisi aplikasi yang ada di repo.
+
+## Fitur
+
+| Pengguna | Fitur |
+| --- | --- |
+| Pelanggan | QR meja, cari/filter menu, detail produk, keranjang, checkout tanpa login staf, status order, struk, profil perangkat, dan notifikasi pesanan. |
+| Kasir | Billing/POS, pencarian produk, daftar order real-time, notifikasi order pelanggan, dan konfirmasi pembayaran manual. |
+| Kitchen dan Bar | Antrean item sesuai stasiun dan pembaruan status order. |
+| Admin | Dashboard, produk, kategori, stok, order, meja/QR, pengaturan pembayaran, dan daftar transaksi. |
+
+Pelanggan memilih **Bayar sekarang** untuk menuju halaman pembayaran Xendit atau **Bayar di kasir**, sesuai opsi aktif. Kasir memiliki metode tunai, transfer, dan QRIS manual sesuai konfigurasi.
 
 ## Teknologi
 
-- Next.js 16 App Router
-- React 19 dan TypeScript
-- Tailwind CSS v4
-- shadcn/ui dan Lucide React
-- Supabase PostgreSQL
-- Vercel (deployment)
-
-## Fitur Utama
-
-### Customer
-
-- Melihat menu berdasarkan kategori.
-- Home customer mobile-first, shortcut menu, dan favorite products.
-- Product detail dan bottom navigation customer.
-- Menambahkan produk ke keranjang.
-- Checkout tanpa login.
-- Memilih pembayaran cash, QRIS, atau transfer.
-- Melihat instruksi QRIS dummy.
-- Mengonfirmasi pembayaran dan melihat order success/receipt.
-
-### Kasir
-
-- Membuat billing/POS.
-- Mencari dan memilih produk.
-- Validasi stok serta perhitungan total otomatis.
-- Konfirmasi pembayaran melalui modal.
-- Mendukung cash, QRIS, dan transfer.
-- Mengelola status order: processing, ready, completed.
-
-### Administrator
-
-- Dashboard statistik transaksi.
-- CRUD produk dan kategori.
-- Manajemen order.
-- Laporan transaksi.
-- Manajemen stok dengan status Available, Low Stock, dan Out Of Stock.
-
-## Persyaratan
-
-- Node.js 20 atau lebih baru.
-- npm 10 atau lebih baru.
-- Project Supabase yang dapat diakses melalui Data API.
-
-Cek versi lokal:
-
-```bash
-node --version
-npm --version
-```
-
-## Instalasi Lokal
-
-Untuk menyiapkan Xendit Payment Session setelah setup database, tambahkan
-development Secret API Key, webhook verification token, Supabase service-role
-key, secret sesi staff, dan URL publik HTTPS ke environment server. Buat
-`AUTH_SESSION_SECRET` acak minimal 32 karakter. Jangan gunakan prefix
-`NEXT_PUBLIC_` pada secret server.
-
-Atur webhook **Payment Session – Completed** dan **Payment Session – Expired**
-di Dashboard Xendit menjadi
-`https://<domain-aplikasi>/api/payments/xendit/notification`. Simpan verification
-token ke `XENDIT_WEBHOOK_TOKEN`. Setelah transaksi development berhasil
-diverifikasi, baru ganti ke Live Secret API Key.
-
-Setelah pelanggan kembali dari Xendit, aplikasi membaca status order yang
-disimpan oleh webhook. Pembayaran lunas diarahkan ke `/orders/<id>` untuk
-melihat status dan mencetak struk. Jika webhook belum selesai, halaman pesanan
-menampilkan proses verifikasi dan memeriksa status kembali. Tautan kembali
-dari Xendit sendiri tidak mengubah status pembayaran.
-
-1. Clone repository dan masuk ke folder project:
-
-   ```bash
-   git clone https://github.com/Yudann/dapur-ina-aina.git
-   cd dapur-ina-aina
-   ```
-
-2. Install dependency:
-
-   ```bash
-   npm install
-   ```
-
-3. Buat file environment:
-
-   ```bash
-   copy .env.example .env.local
-   ```
-
-   Pada macOS/Linux, gunakan `cp .env.example .env.local`.
-
-4. Isi `.env.local` dengan URL dan anon key dari Supabase:
-
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   ```
-
-   Jangan commit `.env.local`, service-role key, atau secret lain ke repository.
-
-5. Jalankan development server:
-
-   ```bash
-   npm run dev
-   ```
-
-   Buka [http://localhost:3000](http://localhost:3000).
-
-## Setup Database Supabase
-
-Jalankan migration di SQL Editor Supabase secara berurutan:
-
-1. `supabase/migrations/001_product_module.sql`
-2. `supabase/migrations/order-migration.sql`
-3. `supabase/migrations/restaurant_tables.sql` (opsional untuk meja restoran)
-4. `supabase/migrations/002_payment_integrity.sql`
-5. `supabase/migrations/003_cashier_realtime.sql`
-6. `supabase/seed/product_seed.sql` untuk data menu awal
-7. `supabase/migrations/004_hardy_operational_integrity.sql` untuk station produk, index order, dan RLS tabel restoran.
-8. `supabase/migrations/005_hardy_foreign_key_indexes.sql` untuk index foreign key operasional.
-9. `supabase/migrations/006_hardy_policy_cleanup.sql` untuk menghapus policy SELECT yang redundant.
-10. `supabase/migrations/007_hardy_assign_product_stations.sql` untuk mengisi station produk lama berdasarkan kategori.
-11. `supabase/migrations/008_hardy_manage_restaurant_tables.sql` untuk CRUD meja dari admin.
-12. `supabase/migrations/20261019174301_payment_method_settings.sql` untuk pengaturan metode pembayaran.
-13. `supabase/migrations/20261029143000_xendit_gateway.sql` untuk metadata Xendit Payment Session, pembuatan order atomik dengan harga dan stok dari database, serta pembatasan penulisan order dan pembayaran dari browser.
-14. `supabase/migrations/20261029180000_payment_choice_cleanup.sql` untuk memisahkan pilihan pembayaran pelanggan dari metode kasir dan menyimpan semua toggle admin secara atomik.
-
-Migration payment melakukan hal berikut:
-
-- Menambahkan kolom order yang dibutuhkan (`source`, `payment_status`, `table_number`, `payment_method`).
-- Membuat tabel `payments` bila belum ada.
-- Membuat index berdasarkan `order_id`.
-- Membuat payment pending untuk order lama yang belum memilikinya.
-- Mengaktifkan RLS untuk tabel pembayaran. Status `paid` harus ditulis oleh server setelah konfirmasi kasir atau notifikasi gateway.
-
-Sebelum migration Xendit, tambahkan `SUPABASE_SERVICE_ROLE_KEY`, `AUTH_SESSION_SECRET`, `XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, dan `NEXT_PUBLIC_APP_URL` ke `.env.local` serta environment deployment. Route server memakai service-role key untuk order, status staff, dan pembayaran; sesi staff ditandatangani dengan `AUTH_SESSION_SECRET`. Atur webhook Xendit ke `/api/payments/xendit/notification`. Jangan kirim atau commit nilai key ke chat maupun repository.
-
-Jika skema Midtrans sebelumnya sempat dijalankan, migration ini memindahkan pengaturan metode Midtrans lama ke Xendit dalam keadaan nonaktif. Migration akan berhenti jika masih ada pembayaran Midtrans berstatus pending; selesaikan atau tunggu transaksi tersebut kedaluwarsa terlebih dahulu.
-
-Jalankan migration nomor 14 sebelum menyimpan pengaturan baru di `/admin/payments`. Checkout tetap memakai pengaturan lama sementara migration belum dijalankan. Pada halaman admin, aktifkan minimal satu pilihan pelanggan dan satu metode kasir, lalu klik **Simpan perubahan**. Pilihan pelanggan adalah **Bayar sekarang** (halaman pembayaran online Xendit) dan **Bayar di kasir**. Transfer dan QRIS manual hanya tersedia pada alur kasir; pembayaran online sandbox tetap memerlukan kunci development Xendit di environment server. Setelah itu uji order sandbox hingga status pembayaran benar-benar berubah menjadi `paid`.
-
-Setelah migration, verifikasi:
-
-```sql
-select count(*) from public.payments;
-
-select relrowsecurity
-from pg_class
-where oid = 'public.payments'::regclass;
-```
-
-`relrowsecurity` seharusnya bernilai `true`. Browser hanya boleh membuat payment berstatus pending; update status dan metadata gateway dilakukan oleh route server.
-
-Migration `003_cashier_realtime.sql` menambahkan tabel `orders` ke publication `supabase_realtime` dan menyiapkan policy SELECT agar event order baru dapat diterima oleh akun kasir.
-
-Migration `004_hardy_operational_integrity.sql` menambahkan station opsional pada produk (`kitchen` atau `bar`) agar antrean operasional tidak bergantung pada tebakan nama produk. Produk lama tetap aman karena nilai station boleh `NULL`; dashboard memakai fallback kategori/nama sampai data station dilengkapi.
-
-## Akun Demo
-
-Sistem memiliki role terautentikasi berikut:
-
-| Role | Email demo | Route utama |
-| --- | --- | --- |
-| Administrator | `admin@dapur.com` | `/admin/dashboard` |
-| Kasir | `kasir@dapur.com` | `/cashier` |
-| Kitchen Staff | akun dengan role `kitchen` | `/kitchen` |
-| Bar Staff | akun dengan role `bar` | `/bar` |
-
-Password demo dibagikan oleh pemilik project untuk kebutuhan pengujian dan tidak boleh digunakan sebagai password production.
-
-Akun kitchen dan bar menggunakan tabel `users` yang sama dengan nilai `role` masing-masing. Kredensialnya perlu dibuat oleh owner/admin di environment Supabase aktif sebelum pengujian.
-
-Customer tidak membutuhkan login dan dapat mengakses `/`.
-
-### QR Self Ordering
-
-QR meja dapat diarahkan ke URL customer dengan query `table`, misalnya:
-
-```text
-https://domain-cafe.example/menu?table=12
-```
-
-Nomor meja disimpan pada session browser customer dan otomatis dibawa sampai checkout serta disimpan pada kolom `orders.table_number`. Jika URL tidak memiliki parameter meja, checkout diperlakukan sebagai take away/tanpa nomor meja.
-
-## Route Penting
-
-| Route | Kegunaan |
+| Bagian | Teknologi |
 | --- | --- |
-| `/` | Menu customer |
-| `/splash` | Splash screen Dom Social Hub dengan transisi ke menu |
-| `/menu` | Digital menu Dom Social Hub |
-| `/menu/[id]` | Detail produk |
-| `/cart` | Keranjang customer |
-| `/checkout` | Checkout customer |
-| `/payment/[id]` | Instruksi pembayaran customer |
-| `/dummy-qr` | QRIS dummy akademik |
-| `/order-success/[id]` | Konfirmasi order customer |
-| `/orders` | Lookup status order customer |
-| `/orders/[id]` | Detail/status order |
-| `/login` | Login administrator/kasir |
-| `/account` | Akun customer |
-| `/account/settings` | Pengaturan akun customer |
-| `/account/help` | Bantuan dan FAQ customer |
-| `/cashier` | Dashboard kasir |
-| `/cashier/billing` | POS/billing kasir |
-| `/cashier/orders` | Daftar order kasir |
-| `/cashier/payment` | Pembayaran kasir |
-| `/cashier/payment/success/[id]` | Receipt pembayaran kasir |
-| `/kitchen` | Antrean kitchen dan status pengerjaan |
-| `/bar` | Antrean minuman dan status pengerjaan |
-| `/admin/dashboard` | Dashboard administrator |
-| `/admin/products` | Produk |
-| `/admin/categories` | Kategori |
-| `/admin/orders` | Order administrator |
-| `/admin/reports` | Laporan transaksi |
-| `/admin/stocks` | Manajemen stok |
-| `/admin/tables` | Manajemen meja dan link QR self-order |
-| `/api/health` | Health check aplikasi dan koneksi Supabase |
+| Web dan API | Next.js 16.3.6 App Router, React 19.2.8, TypeScript |
+| UI | Tailwind CSS 4, komponen UI, Lucide dan Hugeicons |
+| Data | Supabase PostgreSQL, supabase-js, SQL RPC |
+| Real-time dan gambar | Supabase Realtime dan Storage |
+| QR dan pembayaran | qrcode dan Xendit Payment Session |
+| Deployment | Vercel |
 
-## Struktur Folder
+## Instalasi singkat
 
-```text
-dapur-ina-aina/
-├─ public/                 # Asset statis, termasuk qris-dummy.png
-├─ supabase/
-│  ├─ migrations/          # SQL schema, RLS, index, dan payment integrity
-│  └─ seed/                # Data produk awal
-├─ src/
-│  ├─ app/                 # Route Next.js App Router dan API route
-│  ├─ components/          # UI reusable dan feature components
-│  │  ├─ customer/         # Menu, cart, checkout, payment customer
-│  │  ├─ dashboard/        # Widget dashboard dan chart
-│  │  ├─ layout/           # Sidebar, header, dan layout admin
-│  │  ├─ order/            # Table, form, receipt, dialog order
-│  │  ├─ product/          # CRUD produk dan statistik stok
-│  │  ├─ category/         # CRUD kategori
-│  │  ├─ operations/       # Board workflow kitchen dan bar
-│  │  └─ ui/               # Komponen UI generik
-│  ├─ hooks/               # React hooks
-│  ├─ lib/                 # Supabase client, auth helper, utility
-│  ├─ services/            # Akses data dan business logic Supabase
-│  ├─ stores/              # Cart customer dan cart kasir
-│  ├─ types/               # TypeScript domain types
-│  └─ validation/          # Schema validasi input
-├─ .env.example            # Template environment variable
-├─ next.config.ts          # Konfigurasi Next.js
-├─ package.json            # Script dan dependency
-└─ tsconfig.json           # Konfigurasi TypeScript
-```
-
-## Arsitektur Data
-
-Project mempertahankan alur sederhana berikut:
-
-```text
-Page / Component
-        ↓
-Service (src/services)
-        ↓
-Supabase Client (src/lib/supabase.ts)
-        ↓
-PostgreSQL Supabase
-```
-
-Component tidak melakukan query database langsung. Business logic pembuatan order dilakukan satu transaksi melalui fungsi database `create_order_with_items`, sedangkan perubahan status dan pembayaran staff melewati route server.
-
-## Alur Pembayaran
-
-```text
-Customer/Kasir memilih produk
-        ↓
-POST /api/orders → create_order_with_items()
-        ↓
-Harga dan stok divalidasi/diubah atomik oleh database
-Order + order_items + payment pending
-        ↓
-Pembayaran manual → Kasir mengonfirmasi melalui API server
-Pembayaran Xendit → API server membuat Payment Session → Customer membayar di checkout Xendit
-        ↓
-Webhook bertoken → server cek Status API Xendit → payment_status = paid
-        ↓
-Order status = processing
-        ↓
-Dashboard Kitchen/Bar/Kasir/Admin
-```
-
-Pembuatan order, pencatatan item, payment pending, dan pengurangan stok berjalan dalam satu transaksi PostgreSQL. Penghapusan order pending mengembalikan stok dalam transaksi yang sama.
-
-## Script Project
+Siapkan Node.js 20.9 atau lebih baru, npm, Git, dan project Supabase.
 
 ```bash
-npm run dev       # Development server
-npm run lint      # ESLint
-npm run build     # Production build
-npm run start     # Menjalankan hasil production build
+git clone https://github.com/Yudann/dom-social-hub.git
+cd dom-social-hub
+npm ci
 ```
 
-Sebelum deployment, jalankan minimal:
+Salin konfigurasi pada PowerShell.
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Isi environment, siapkan database, akun staf, dan Storage mengikuti [panduan setup](docs/SETUP.md). Setelah siap, jalankan aplikasi.
 
 ```bash
-npm run build
+npm run dev
 ```
 
-## Deployment Vercel
+Buka [localhost:3000](http://localhost:3000).
 
-Project Vercel lama masih bernama `aina-kitchen`. Repository pengembangan saat ini tersedia di `https://github.com/Yudann/hardi-kopi`; URL dan nama repository tersebut belum diubah sebagai bagian dari rebranding aplikasi.
+## Arsitektur
 
-1. Import `Yudann/hardi-kopi` ke Vercel.
-2. Set environment variable berikut pada Project Settings → Environment Variables:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-3. Deploy branch `main`.
-4. Pastikan migration Supabase `004` sampai `008` sudah dijalankan sebelum menguji meja, kitchen/bar, dan payment.
-5. Uji route publik `/`, `/menu`, `/orders`, lalu uji role staff `/cashier`, `/kitchen`, `/bar`, dan `/admin/tables`.
+Client pelanggan dan staf mengakses satu aplikasi Next.js yang berisi modul menu, kasir, operasional, admin, dan API. Halaman, komponen, serta service membagi tanggung jawab antarmuka dan logika aplikasi. Sebagian operasi menggunakan Supabase Data API langsung. Order dan pembayaran penting memakai backend serta RPC PostgreSQL.
 
-Remote Git lokal mempertahankan repository lama sebagai `legacy-origin`, sedangkan `origin` menunjuk ke repository pengembangan saat ini.
-
-## Troubleshooting
-
-### Error RLS pada tabel payments
-
-Pastikan `002_payment_integrity.sql` sudah dijalankan dan policy berikut tersedia:
-
-```sql
-create policy "public manage payments"
-on public.payments
-for all
-to anon, authenticated
-using (true)
-with check (true);
+```mermaid
+flowchart LR
+    Browser["Browser pelanggan dan staf"] -->|HTTPS| App["Next.js di Vercel"]
+    App -->|Data API dan RPC| DB[("Supabase PostgreSQL")]
+    Browser -->|Data API sesuai izin| DB
+    DB --> Realtime["Supabase Realtime"]
+    Realtime -->|Perubahan orders| Browser
+    Browser --> Storage["Supabase Storage"]
+    App -->|Payment Session| Xendit
+    Xendit -->|Webhook| App
 ```
 
-### Produk tidak tampil
+RPC create_order_with_items membaca harga dan stok dari database, lalu membuat order, detail, pembayaran, dan perubahan stok dalam satu transaksi. Webhook Xendit memverifikasi pembayaran. Realtime meneruskan perubahan order ke pelanggan dan staf.
 
-- Pastikan `NEXT_PUBLIC_SUPABASE_URL` dan anon key benar.
-- Pastikan project Supabase dalam keadaan aktif dan dapat diakses melalui Data API.
-- Pastikan migration product sudah dijalankan.
-- Pastikan `product_seed.sql` sudah dijalankan bila database masih kosong.
+## Struktur project
 
-### Login gagal
+```text
+dom-social-hub/
+├── docs/                   # Panduan setup, SRS, dan SDD
+├── public/                 # Logo dan aset publik
+├── src/
+│   ├── app/
+│   │   ├── admin/          # Dashboard dan pengelolaan kafe
+│   │   ├── api/            # Endpoint auth, order, dan pembayaran
+│   │   ├── cashier/        # POS, order, dan pembayaran kasir
+│   │   ├── kitchen/        # Antrean dapur
+│   │   ├── bar/            # Antrean bar
+│   │   ├── menu/           # Menu dan detail produk
+│   │   ├── orders/         # Riwayat perangkat dan tracking
+│   │   └── ...             # Home, cart, checkout, account, payment
+│   ├── components/         # UI pelanggan, staf, dan board operasional
+│   ├── stores/             # State bersama seperti keranjang
+│   ├── hooks/              # Hook aplikasi
+│   ├── lib/                # Client Supabase, sesi, dan Xendit
+│   ├── services/           # Akses data dan operasi domain
+│   ├── types/              # Tipe TypeScript
+│   └── proxy.ts            # Kontrol akses halaman staf
+├── supabase/
+│   ├── migrations/         # Skema, policy, index, dan fungsi SQL
+│   └── seed/               # Kategori awal
+├── .env.example
+└── package.json
+```
 
-- Pastikan row user tersedia pada tabel `users`.
-- Pastikan email dan password sesuai data demo.
-- Pastikan API route `/api/auth/login` dapat membaca tabel `users`.
+| Ingin mempelajari | Lokasi awal |
+| --- | --- |
+| Checkout dan transaksi | [CheckoutPage](src/components/customer/CheckoutPage.tsx), [API order](src/app/api/orders/route.ts), [RPC transaksi](supabase/migrations/20261029143000_xendit_gateway.sql) |
+| Kitchen dan Bar | [OperationsBoard](src/components/operations/OperationsBoard.tsx) |
+| Pembayaran online | [Xendit helper](src/lib/xendit.ts), [webhook](src/app/api/payments/xendit/notification/route.ts) |
+| Login staf | [Auth service](src/services/auth.service.ts), [token sesi](src/lib/session-token.ts), [login API](src/app/api/auth/login/route.ts) |
+| Katalog dan stok | [Product service](src/services/product.service.ts), [Stock service](src/services/stock.service.ts) |
+| QR meja | [RestaurantTablePage](src/components/table/RestaurantTablePage.tsx) |
 
-### Stok tidak berubah
+## Halaman utama
 
-Perubahan stok dilakukan saat order berhasil dibuat. Periksa policy update pada tabel `products` dan pastikan produk memiliki stok lebih besar dari jumlah yang dipesan.
+| URL | Fungsi |
+| --- | --- |
+| / dan /menu | Home dan menu pelanggan |
+| /menu?table=4 | Contoh menu untuk meja 4 |
+| /cart dan /checkout | Keranjang dan checkout |
+| /orders dan /orders/[id] | Riwayat perangkat dan status order |
+| /account | Profil pada perangkat |
+| /login | Login staf |
+| /cashier dan /cashier/billing | Area kasir dan POS |
+| /cashier/orders | Monitoring pesanan |
+| /kitchen dan /bar | Antrean operasional |
+| /admin/dashboard | Dashboard admin |
+| /admin/products, /admin/categories, /admin/stocks | Katalog dan stok |
+| /admin/orders, /admin/reports | Pesanan dan daftar transaksi |
+| /admin/tables, /admin/payments | Meja/QR dan pembayaran |
 
-### Notifikasi realtime tidak muncul
+## Catatan implementasi
 
-- Pastikan `003_cashier_realtime.sql` sudah dijalankan.
-- Pastikan browser tidak memblokir audio; suara dapat diaktifkan melalui tombol speaker pada notification stack.
-- Notifikasi hanya dibuat untuk order dengan `source = customer`, bukan order yang dibuat dari POS kasir.
+- Login staf memakai tabel users dan cookie sesi aplikasi. Auth service saat ini membandingkan kolom password secara langsung. Penyimpanan dan verifikasi kredensial perlu ditingkatkan sebelum penggunaan produksi.
+- Profil dan riwayat pelanggan disimpan pada perangkat. Identitas ini berbeda dari akun pelanggan lintas perangkat.
+- Kitchen dan Bar membagi tampilan item menurut stasiun. Status operasional berlaku pada order secara keseluruhan.
+- Reports memuat daftar transaksi. Input tanggal pada halaman tersebut belum tersambung ke filter query.
+- Seed yang tersedia mengisi kategori awal. Tambahkan produk melalui admin.
+- Beberapa nama migration memakai nama historis. Gunakan nama berkas persis sesuai panduan setup.
 
-## Status Verifikasi Lokal
+## Perintah project
 
-Fondasi aplikasi saat ini sudah diverifikasi dengan:
-
-- `npm run build` berhasil.
-- Route splash, account, menu, product detail, dan order lookup terdaftar dalam App Router.
-- Lint targeted untuk route baru berhasil tanpa error.
-- Error boundary customer menampilkan retry saat koneksi database gagal.
-- `/orders/[id]` berlangganan perubahan status order secara realtime pada channel order spesifik.
-
-End-to-end runtime terhadap Supabase tetap membutuhkan project yang aktif dan environment variable yang valid.
-#   p i k o p i  
- 
+```bash
+npm run dev      # Development server
+npm run build    # Production build
+npm start        # Menjalankan production build
+npm run lint     # Pemeriksaan ESLint
+```
