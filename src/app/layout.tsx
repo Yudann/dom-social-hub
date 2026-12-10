@@ -70,6 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-full flex flex-col">
+        {process.env.MIDTRANS_ENVIRONMENT === "sandbox" && (
+          <aside className="bg-brand-blush px-4 py-2 text-center text-xs font-medium text-brand-ink">
+            Pembayaran online dalam mode uji sandbox. Jangan transfer uang nyata.
+          </aside>
+        )}
         <CartProvider>{children}</CartProvider>
       </body>
     </html>
