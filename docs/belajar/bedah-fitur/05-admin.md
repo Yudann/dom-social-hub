@@ -1,5 +1,7 @@
 # 05 Katalog, stok, meja dan laporan admin
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../../SETUP.md), [addendum](../../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../../KESESUAIAN_DOKUMEN.md).
+
 ## Produk dan kategori
 
 /admin/products memakai komponen ProductPage dan form produk. ProductForm.submit membaca FormData, membentuk payload name, category_id, price, stock, station dan description. Jika produk sudah ada, form memanggil updateProductService. Jika baru, createProductService digunakan. Setelah sukses router.refresh memuat kondisi server terbaru dan dialog dapat ditutup melalui onSuccess.

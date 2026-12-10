@@ -1,15 +1,17 @@
 # 02 Checkout dan pembentukan transaksi
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../../SETUP.md), [addendum](../../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../../KESESUAIAN_DOKUMEN.md).
+
 ## URL, fungsi dan data
 
-| Bagian | File |
-| --- | --- |
-| /checkout | [Entry page](../../../src/app/checkout/page.tsx) |
-| Form dan submit | [CheckoutPage](../../../src/components/customer/CheckoutPage.tsx) |
-| Request createOrder | [order.service.ts](../../../src/services/order.service.ts) |
-| POST /api/orders | [Order route](../../../src/app/api/orders/route.ts) |
+| Bagian                  | File                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| /checkout               | [Entry page](../../../src/app/checkout/page.tsx)                                   |
+| Form dan submit         | [CheckoutPage](../../../src/components/customer/CheckoutPage.tsx)                  |
+| Request createOrder     | [order.service.ts](../../../src/services/order.service.ts)                         |
+| POST /api/orders        | [Order route](../../../src/app/api/orders/route.ts)                                |
 | create_order_with_items | [Migration Xendit](../../../supabase/migrations/20261029143000_xendit_gateway.sql) |
-| Tipe payload/hasil | [types/order.ts](../../../src/types/order.ts) |
+| Tipe payload/hasil      | [types/order.ts](../../../src/types/order.ts)                                      |
 
 Contoh, meja 4 memesan dua minuman seharga Rp28.000. Stok awal 10. Sesudah order berhasil, saldo produk menjadi 8 dan total resmi Rp56.000.
 

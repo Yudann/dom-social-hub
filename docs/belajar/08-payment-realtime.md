@@ -1,47 +1,31 @@
-# 08 Pembayaran Xendit dan pembaruan Realtime
+# Pembayaran dan sinkronisasi pesanan
 
-## Tujuan
+Panduan ini mengikuti kode upgrade 10 Desember 2026. Provider baru adalah Midtrans Snap **sandbox**. Xendit hanya kompatibilitas histori.
 
-Bisa membedakan pilihan pembayaran, callback browser, webhook, dan event database.
+## Dari checkout ke paid
 
-## Dua status yang berbeda
+Checkout membuat order, item snapshot, payment pending dan pengurangan stok dalam satu RPC. Browser tidak mengirim harga final yang dipercaya server. Setelah itu tombol Snap memanggil /api/payments/midtrans/checkout.
 
-orders.status menyimpan tahap pengerjaan seperti pending, processing, ready dan completed. payment_status menyimpan keadaan pembayaran. Makanan dapat belum selesai walaupun uang sudah diterima. Order selesai secara operasional tidak otomatis membuktikan pembayaran valid.
+reserve_midtrans_payment mengunci order/payment dan menyimpan referensi provider sebelum request Snap. Klik berikutnya mengembalikan token yang sama. Hasil request yang tidak diketahui tidak boleh di-reset sembarangan.
 
-## Alur pembayaran online
+Browser callback memanggil /api/payments/midtrans/status. Webhook /api/payments/midtrans/notification memeriksa SHA512 signature dengan Signature Secret Key, kemudian mengambil status langsung dari Midtrans. RPC apply_midtrans_status mencocokkan nominal/order dan mempertahankan paid terhadap event terlambat.
 
-1. Customer memilih Bayar sekarang pada checkout.
-2. Backend membuat Xendit Payment Session dengan referensi dan jumlah order.
-3. Customer diarahkan ke payment_link_url.
-4. Xendit mengirim event Payment Session ke webhook aplikasi.
-5. Route memverifikasi token callback, mengambil sesi dari API Xendit, lalu mencocokkan referensi, ID, jumlah dan status.
-6. RPC apply_xendit_payment_status memperbarui data yang sesuai.
-7. Browser yang kembali menampilkan kondisi verifikasi atau status terbaru.
+Pembayaran manual menggunakan confirm_manual_payment, role kasir/admin, nominal tunai mencukupi dan recorded_by. Gateway aktif tidak dapat diganti menjadi manual.
 
-[Checkout gateway](../../src/app/api/payments/xendit/checkout/route.ts) · [Xendit helper](../../src/lib/xendit.ts) · [Notification](../../src/app/api/payments/xendit/notification/route.ts) · [RPC payment](../../supabase/migrations/20261029143000_xendit_gateway.sql)
+## Stok dan pengerjaan
 
-Browser return membantu navigasi pelanggan. Webhook adalah request dari layanan eksternal ke server. Parameter sukses pada browser tidak cukup untuk menetapkan paid. Notifikasi dapat datang sebelum atau sesudah pelanggan kembali, sehingga UI menyediakan tahap verifikasi.
+failed final/expire membatalkan order dan memanggil release_order_stock. stock_restored_at mencegah release kedua. Paid yang datang setelah release dicatat paid + cancelled + requires_review; kasir melakukan rekonsiliasi.
 
-Callback token diperiksa dari header x-callback-token. Kredensial XENDIT_SECRET_KEY dan XENDIT_WEBHOOK_TOKEN berasal dari environment server. Integrasi memakai Payment Session PAY dengan mode PAYMENT_LINK. Provider Midtrans/Snap pada PDF lama perlu disesuaikan.
+payment_status berbeda dari orders.status. Order paid masuk antrean Kitchen/Bar. Tahap pengerjaan tetap order-level dan bergerak pending → processing → ready → completed.
 
-## Pembayaran manual dan pengaturan
+## Realtime yang aman
 
-Bayar di kasir melanjutkan pencatatan pembayaran melalui cashier/admin. API manual-confirm memeriksa sesi dan metode, lalu memakai confirm_manual_payment. Admin mengatur pilihan pelanggan dan metode kasir pada /admin/payments. Simpan universal memakai RPC save_payment_choices. [Manual payment](../../src/app/api/payments/manual-confirm/route.ts) · [Pengaturan UI](../../src/components/admin/PaymentSettingsClient.tsx)
+Staf menerima postgres_changes dengan sesi Google dan policy role. Pelanggan baru membuktikan akses dengan cookie acak HttpOnly; browser tidak memiliki SELECT publik atas seluruh orders.
 
-## Subscription Realtime
+Server /api/customer/order-events memeriksa akses, berlangganan Supabase Realtime, dan meneruskan hanya id/status/payment_status melalui SSE. Reconnect otomatis dan polling 3 detik merupakan pemulihan. Identitas nama/telepon tidak dipakai untuk memperoleh histori.
 
-Pada OrderTrackingClient, browser membuat channel, mendaftarkan postgres_changes untuk UPDATE orders dengan filter ID order, lalu subscribe. Callback memasukkan payload.new ke state. React merender timeline lagi. Cleanup melepas channel saat komponen tidak dipakai.
+## Pengujian
 
-[Tracking client](../../src/components/customer/OrderTrackingClient.tsx) · [Publication orders](../../supabase/migrations/003_cashier_realtime.sql)
+npm test memeriksa signature/mapping/nominal/tanggal/ownership. npm run test:db memeriksa transaksi dan RLS pada PostgreSQL terisolasi. OAuth, QRIS/BCA sandbox, webhook publik dan event Realtime live tetap memerlukan pengujian pada environment yang telah dikonfigurasi.
 
-Daftar kasir dan OperationsBoard memakai subscription untuk menyegarkan tampilan saat orders berubah. Notifikasi order baru kasir memakai komponen tersendiri. Ketiganya mempunyai tujuan tampilan berbeda. [OrdersList](../../src/app/cashier/orders/OrdersList.tsx) · [Notifications](../../src/components/cashier/CashierOrderNotifications.tsx) · [Board](../../src/components/operations/OperationsBoard.tsx)
-
-## Jika notifikasi atau koneksi gagal
-
-Periksa publication orders, policy SELECT subscriber, koneksi browser dan console. Untuk pembayaran, periksa log webhook dan status di database. Ketika verifikasi pembayaran berjalan, tracking juga mempunyai pemeriksaan berkala pada kondisi terkait. Jangan menyamakan polling terbatas itu dengan mekanisme semua layar.
-
-Percobaan webhook berulang perlu aman. RPC mengunci data terkait dan menjaga paid agar tidak diturunkan oleh notifikasi berikutnya. Status expired tidak otomatis berarti stok dipulihkan pada seluruh alur. Ikuti SQL dan guard penghapusan order untuk menjelaskan pemulihan stok.
-
-## Latihan
-
-Jelaskan bagaimana pembayaran bisa sudah berhasil di Xendit tetapi browser masih menampilkan verifikasi sesaat. Buat gambar tiga panah untuk return browser, webhook server, dan update Realtime. Jawaban ada pada latihan H.
+Lihat [setup](../SETUP.md), [addendum](../IMPLEMENTATION_ADDENDUM.md), dan [hasil uji](../TEST_RESULTS.md).

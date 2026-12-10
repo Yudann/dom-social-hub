@@ -1,160 +1,74 @@
 # Dom Social Hub
 
-Sistem manajemen kafe berbasis web untuk menu digital, pemesanan mandiri lewat QR meja, kasir, antrean Kitchen dan Bar, stok produk, serta pembayaran.
+Sistem manajemen kafe untuk menu QR, pemesanan tanpa login pelanggan, POS, antrean Kitchen/Bar, stok, staf Google, serta pembayaran Midtrans Snap sandbox.
 
-**[Buka aplikasi](https://dom-social.webuildy.id/)** · **[Panduan setup](docs/SETUP.md)** · **[SRS](docs/SRS_DomSocialHub_v1.0.pdf)** · **[SDD](docs/SDD_DomSocialHub_v1.0.pdf)**
+**Status 10 Desember 2026:** implementasi upgrade tersedia pada branch `codex/srs-sdd-alignment`. Fondasi profil Auth sudah diterapkan pada Supabase **LSP**. Cutover akses dan pembayaran belum diterapkan ke produksi: provider Google, admin pertama, serta kredensial sandbox Midtrans perlu disiapkan pemilik. Push branch tidak membuktikan deployment atau integrasi live berhasil.
 
-## Mulai dari sini
+- [Setup dan urutan upgrade](docs/SETUP.md)
+- [Matriks seluruh FR/NFR dan bukti](docs/KESESUAIAN_DOKUMEN.md)
+- [Addendum SDD dan keputusan implementasi](docs/IMPLEMENTATION_ADDENDUM.md)
+- [Hasil pemeriksaan](docs/TEST_RESULTS.md)
+- [Checkpoint delivery](docs/DELIVERY_CHECKPOINT.md)
+- [Materi belajar](docs/belajar/README.md)
+- [SRS sumber](docs/SRS_DomSocialHub_v1.0.pdf) dan [SDD sumber](docs/SDD_DomSocialHub_v1.0.pdf). PDF belum direvisi.
 
-| Keperluan | Bacaan |
-| --- | --- |
-| Menjalankan project | [Panduan setup](docs/SETUP.md) |
-| Memahami kebutuhan | [Software Requirements Specification](docs/SRS_DomSocialHub_v1.0.pdf) |
-| Memahami rancangan | [Software Design Document](docs/SDD_DomSocialHub_v1.0.pdf) |
-| Belajar database, JavaScript/TypeScript, React dan alur aplikasi | [Modul belajar kelompok](docs/belajar/README.md) |
-| Menelusuri implementasi | [Struktur project](#struktur-project) |
+## Menjalankan
 
-SRS versi 1.0 bertanggal 14 Oktober 2026 dan SDD versi 1.0 bertanggal 27 Oktober 2026 merupakan dokumen kebutuhan dan rancangan Kelompok 1. Implementasi berkembang setelah dokumen disusun. Panduan setup dan peta kode menjelaskan kondisi aplikasi yang ada di repo.
-
-## Kesesuaian dokumen
-
-Lihat [peta SRS/SDD ke implementasi](docs/KESESUAIAN_DOKUMEN.md) untuk perbedaan rancangan dengan kode, URL layar, dan lokasi komponen UI yang dapat ditunjukkan saat presentasi.
-
-## Fitur
-
-| Pengguna | Fitur |
-| --- | --- |
-| Pelanggan | QR meja, cari/filter menu, detail produk, keranjang, checkout tanpa login staf, status order, struk, profil perangkat, dan notifikasi pesanan. |
-| Kasir | Billing/POS, pencarian produk, daftar order real-time, notifikasi order pelanggan, dan konfirmasi pembayaran manual. |
-| Kitchen dan Bar | Antrean item sesuai stasiun dan pembaruan status order. |
-| Admin | Dashboard, produk, kategori, stok, order, meja/QR, pengaturan pembayaran, dan daftar transaksi. |
-
-Pelanggan memilih **Bayar sekarang** untuk menuju halaman pembayaran Xendit atau **Bayar di kasir**, sesuai opsi aktif. Kasir memiliki metode tunai, transfer, dan QRIS manual sesuai konfigurasi.
-
-## Teknologi
-
-| Bagian | Teknologi |
-| --- | --- |
-| Web dan API | Next.js 16.3.6 App Router, React 19.2.8, TypeScript |
-| UI | Tailwind CSS 4, komponen UI, Lucide dan Hugeicons |
-| Data | Supabase PostgreSQL, supabase-js, SQL RPC |
-| Real-time dan gambar | Supabase Realtime dan Storage |
-| QR dan pembayaran | qrcode dan Xendit Payment Session |
-| Deployment | Vercel |
-
-## Instalasi singkat
-
-Siapkan Node.js 20.9 atau lebih baru, npm, Git, dan project Supabase.
-
-```bash
-git clone https://github.com/Yudann/dom-social-hub.git
-cd dom-social-hub
-npm ci
-```
-
-Salin konfigurasi pada PowerShell.
+Gunakan Node.js 24 LTS (pengujian TypeScript langsung membutuhkan Node.js 22.18+), npm, dan project Supabase yang benar.
 
 ```powershell
+npm ci
 Copy-Item .env.example .env.local
-```
-
-Isi environment, siapkan database, akun staf, dan Storage mengikuti [panduan setup](docs/SETUP.md). Setelah siap, jalankan aplikasi.
-
-```bash
 npm run dev
 ```
 
-Buka [localhost:3000](http://localhost:3000).
+Isi nilai environment hanya pada file lokal yang diabaikan Git atau dashboard hosting. Ikuti setup database/Auth sebelum menguji fitur staf atau checkout upgrade.
 
-## Arsitektur
-
-Client pelanggan dan staf mengakses satu aplikasi Next.js yang berisi modul menu, kasir, operasional, admin, dan API. Halaman, komponen, serta service membagi tanggung jawab antarmuka dan logika aplikasi. Sebagian operasi menggunakan Supabase Data API langsung. Order dan pembayaran penting memakai backend serta RPC PostgreSQL.
-
-```mermaid
-flowchart LR
-    Browser["Browser pelanggan dan staf"] -->|HTTPS| App["Next.js di Vercel"]
-    App -->|Data API dan RPC| DB[("Supabase PostgreSQL")]
-    Browser -->|Data API sesuai izin| DB
-    DB --> Realtime["Supabase Realtime"]
-    Realtime -->|Perubahan orders| Browser
-    Browser --> Storage["Supabase Storage"]
-    App -->|Payment Session| Xendit
-    Xendit -->|Webhook| App
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run test:db
+npm run build
+# Saat server lokal sedang berjalan:
+npm run test:http
 ```
 
-RPC create_order_with_items membaca harga dan stok dari database, lalu membuat order, detail, pembayaran, dan perubahan stok dalam satu transaksi. Webhook Xendit memverifikasi pembayaran. Realtime meneruskan perubahan order ke pelanggan dan staf.
+`test:db` menjalankan PostgreSQL terisolasi melalui PGlite; tidak mengubah database Supabase. Fixture Auth/Storage bukan bukti integrasi layanan sebenarnya.
 
-## Struktur project
+## Alur dan route
 
-```text
-dom-social-hub/
-├── docs/                   # Panduan setup, SRS, dan SDD
-├── public/                 # Logo dan aset publik
-├── src/
-│   ├── app/
-│   │   ├── admin/          # Dashboard dan pengelolaan kafe
-│   │   ├── api/            # Endpoint auth, order, dan pembayaran
-│   │   ├── cashier/        # POS, order, dan pembayaran kasir
-│   │   ├── kitchen/        # Antrean dapur
-│   │   ├── bar/            # Antrean bar
-│   │   ├── menu/           # Menu dan detail produk
-│   │   ├── orders/         # Riwayat perangkat dan tracking
-│   │   └── ...             # Home, cart, checkout, account, payment
-│   ├── components/         # UI pelanggan, staf, dan board operasional
-│   ├── stores/             # State bersama seperti keranjang
-│   ├── hooks/              # Hook aplikasi
-│   ├── lib/                # Client Supabase, sesi, dan Xendit
-│   ├── services/           # Akses data dan operasi domain
-│   ├── types/              # Tipe TypeScript
-│   └── proxy.ts            # Kontrol akses halaman staf
-├── supabase/
-│   ├── migrations/         # Skema, policy, index, dan fungsi SQL
-│   └── seed/               # Kategori awal
-├── .env.example
-└── package.json
-```
+| Pengguna    | Route dan fungsi                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| Pelanggan   | `/`, `/menu?table=N`, `/menu/[id]`, `/cart`, `/checkout`, `/payment/[id]`, `/orders`, `/orders/[id]`, `/account` |
+| Staf        | `/login`, callback `/auth/callback`; role dibaca dari profil aktif                                               |
+| Kasir       | `/cashier/billing` untuk POS/varian/pager; `/cashier/orders`, pembayaran manual dan online                       |
+| Kitchen/Bar | `/kitchen`, `/bar`; hanya antrean lunas, status order berurutan                                                  |
+| Admin       | `/admin/dashboard`, `products`, `categories`, `stocks`, `tables`, `users`, `orders`, `payments`, `reports`       |
+| Operasional | `/api/health`                                                                                                    |
 
-| Ingin mempelajari | Lokasi awal |
-| --- | --- |
-| Checkout dan transaksi | [CheckoutPage](src/components/customer/CheckoutPage.tsx), [API order](src/app/api/orders/route.ts), [RPC transaksi](supabase/migrations/20261029143000_xendit_gateway.sql) |
-| Kitchen dan Bar | [OperationsBoard](src/components/operations/OperationsBoard.tsx) |
-| Pembayaran online | [Xendit helper](src/lib/xendit.ts), [webhook](src/app/api/payments/xendit/notification/route.ts) |
-| Login staf | [Auth service](src/services/auth.service.ts), [token sesi](src/lib/session-token.ts), [login API](src/app/api/auth/login/route.ts) |
-| Katalog dan stok | [Product service](src/services/product.service.ts), [Stock service](src/services/stock.service.ts) |
-| QR meja | [RestaurantTablePage](src/components/table/RestaurantTablePage.tsx) |
+## Arsitektur dan aturan utama
 
-## Halaman utama
+Next.js 16.5.1 App Router, React 19.2.8, TypeScript, Tailwind 4, Supabase PostgreSQL/Auth/Storage/Realtime, serta qrcode. `@supabase/ssr` mengelola cookie Auth; PGlite hanya dependency pengujian.
 
-| URL | Fungsi |
-| --- | --- |
-| / dan /menu | Home dan menu pelanggan |
-| /menu?table=4 | Contoh menu untuk meja 4 |
-| /cart dan /checkout | Keranjang dan checkout |
-| /orders dan /orders/[id] | Riwayat perangkat dan status order |
-| /account | Profil pada perangkat |
-| /login | Login staf |
-| /cashier dan /cashier/billing | Area kasir dan POS |
-| /cashier/orders | Monitoring pesanan |
-| /kitchen dan /bar | Antrean operasional |
-| /admin/dashboard | Dashboard admin |
-| /admin/products, /admin/categories, /admin/stocks | Katalog dan stok |
-| /admin/orders, /admin/reports | Pesanan dan daftar transaksi |
-| /admin/tables, /admin/payments | Meja/QR dan pembayaran |
+- Google membuktikan identitas; profil database menentukan role dan status aktif. Akun baru tidak mendapat akses staf.
+- Harga varian, stok, item snapshot, order dan pembayaran dibuat atomik di `create_dom_order`. Request checkout yang sama dapat diputar ulang tanpa mengurangi stok lagi.
+- Browser tidak menetapkan `paid`. Snap callback meminta verifikasi server; webhook memeriksa signature dan status langsung dari Midtrans.
+- Pembayaran dan tahap pengerjaan berbeda. Kitchen/Bar melihat order lunas; pengerjaan tetap pada tingkat order sesuai cakupan SRS.
+- Nama/telepon lokal membantu autofill, bukan bukti kepemilikan. Pesanan baru memakai cookie perangkat acak HttpOnly; riwayat lama mempertahankan tautan UUID sebagai capability kompatibilitas.
+- Staf menerima Realtime langsung dengan RLS. Pelanggan menerima status melalui SSE server yang memverifikasi akses, dengan polling pemulihan 3 detik.
+- Dashboard, Reports dan ringkasan kasir memakai definisi pendapatan lunas yang sama dan batas hari WIB.
+- Nama migration dan localStorage historis dipertahankan. Xendit lama tetap dapat dibaca; pembuatan sesi baru dihentikan pada kode upgrade.
 
-## Catatan implementasi
+## Peta kode
 
-- Login staf memakai tabel users dan cookie sesi aplikasi. Auth service saat ini membandingkan kolom password secara langsung. Penyimpanan dan verifikasi kredensial perlu ditingkatkan sebelum penggunaan produksi.
-- Profil dan riwayat pelanggan disimpan pada perangkat. Identitas ini berbeda dari akun pelanggan lintas perangkat.
-- Kitchen dan Bar membagi tampilan item menurut stasiun. Status operasional berlaku pada order secara keseluruhan.
-- Reports memuat daftar transaksi. Input tanggal pada halaman tersebut belum tersambung ke filter query.
-- Seed yang tersedia mengisi kategori awal. Tambahkan produk melalui admin.
-- Beberapa nama migration memakai nama historis. Gunakan nama berkas persis sesuai panduan setup.
+| Area                     | Lokasi                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Auth dan role            | `src/lib/auth.ts`, `supabase-server.ts`, `src/proxy.ts`, `src/app/auth/callback`, `src/app/api/admin/users`       |
+| Checkout dan akses order | `src/app/api/orders`, `src/lib/order-server.ts`, `src/lib/order-access.ts`                                        |
+| Snap                     | `src/lib/midtrans.ts`, `midtrans-status.ts`, `src/app/api/payments/midtrans`                                      |
+| Stok dan varian          | `src/components/admin/StockAdjustment.tsx`, `src/components/product/VariantEditor.tsx`, migration order integrity |
+| Laporan                  | `src/lib/reporting.ts`, `src/components/dashboard/ReportView.tsx`                                                 |
+| Uji                      | `tests/domain.test.mjs`, `tests/database.mjs`, `tests/http-smoke.mjs`                                             |
 
-## Perintah project
-
-```bash
-npm run dev      # Development server
-npm run build    # Production build
-npm start        # Menjalankan production build
-npm run lint     # Pemeriksaan ESLint
-```
+Repository: [Yudann/dom-social-hub](https://github.com/Yudann/dom-social-hub). Domain historis: [dom-social.webuildy.id](https://dom-social.webuildy.id/). Pemilik perlu memastikan domain tujuan saat cutover.

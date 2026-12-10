@@ -1,12 +1,14 @@
 # 09 Arsitektur dan menjalankan project
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../SETUP.md), [addendum](../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../KESESUAIAN_DOKUMEN.md).
+
 ## Tujuan
 
 Bisa menggambar komponen utama, menjelaskan lokasinya, dan membaca konfigurasi project.
 
 ## Diagram aplikasi
 
-~~~mermaid
+```mermaid
 flowchart LR
     Browser["Browser pelanggan dan staf"] -->|HTTPS| Next["Next.js di Vercel"]
     Next -->|Data API dan RPC| DB[("Supabase PostgreSQL")]
@@ -16,7 +18,7 @@ flowchart LR
     RT -->|Subscription| Browser
     Next -->|Payment Session API| X["Xendit"]
     X -->|Webhook HTTPS| Next
-~~~
+```
 
 Client-server menjelaskan permintaan browser dan layanan yang menjawab. Modular monolith menjelaskan UI, service serta API berbagai modul berada dalam satu aplikasi Next.js. Arsitektur berlapis menjelaskan tanggung jawab presentasi, logika dan penyimpanan. Ketiganya menjawab aspek desain yang berbeda.
 
@@ -38,11 +40,11 @@ Development server biasanya memakai port 3000 dan dapat memilih port lain jika t
 
 ## Setup lokal
 
-~~~bash
+```bash
 git clone https://github.com/Yudann/dom-social-hub.git
 cd dom-social-hub
 npm ci
-~~~
+```
 
 Salin .env.example ke .env.local, lengkapi konfigurasi, siapkan SQL, akun staf dan bucket, lalu jalankan npm run dev. Urutan SQL dan kebutuhan akun yang belum tercakup migration ada dalam [panduan setup](../SETUP.md).
 

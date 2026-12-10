@@ -1,5 +1,7 @@
 # Belajar Dom Social Hub
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../SETUP.md), [addendum](../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../KESESUAIAN_DOKUMEN.md).
+
 Materi untuk anggota kelompok yang ingin memahami database, kode, tampilan, dan arsitektur Dom Social Hub. Mulai dari nomor 01 dan gunakan kode repo sebagai bahan praktik.
 
 ## Bedah aplikasi yang dibangun
@@ -8,18 +10,18 @@ Untuk mempelajari setiap fitur Dom dari URL, komponen, fungsi, sampai database, 
 
 ## Urutan membaca
 
-| Materi | Yang dikuasai setelah membaca |
-| --- | --- |
-| [01 Dasar aplikasi dan peta kode](01-dasar-dan-peta-kode.md) | Menemukan halaman, komponen, service, API dan SQL. |
-| [02 JavaScript dasar](02-javascript.md) | Membaca variabel, object, array, fungsi dan async/await. |
-| [03 TypeScript](03-typescript.md) | Memahami type, interface, union, optional dan pemeriksaan input. |
-| [04 Database dan SQL](04-database-sql.md) | Merancang tabel, PK/FK, CRUD, JOIN, transaksi dan migration. |
-| [05 React dan Next.js](05-react-nextjs.md) | Props, state, effect, route dan hubungan UI dengan data. |
-| [06 Telusuri checkout](06-alur-checkout.md) | Mengikuti satu klik sampai transaksi PostgreSQL. |
-| [07 Login dan izin akses](07-login-keamanan.md) | Membedakan identitas, sesi, role dan RLS. |
-| [08 Pembayaran dan Realtime](08-payment-realtime.md) | Menjelaskan Xendit, webhook dan pembaruan status. |
-| [09 Arsitektur dan deployment](09-arsitektur-deployment.md) | Menggambar sistem dan menjelaskan komunikasi komponennya. |
-| [10 Latihan dan jawaban](10-latihan-ujian.md) | Berlatih SQL, membaca kode dan menjawab pertanyaan dosen. |
+| Materi                                                       | Yang dikuasai setelah membaca                                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [01 Dasar aplikasi dan peta kode](01-dasar-dan-peta-kode.md) | Menemukan halaman, komponen, service, API dan SQL.               |
+| [02 JavaScript dasar](02-javascript.md)                      | Membaca variabel, object, array, fungsi dan async/await.         |
+| [03 TypeScript](03-typescript.md)                            | Memahami type, interface, union, optional dan pemeriksaan input. |
+| [04 Database dan SQL](04-database-sql.md)                    | Merancang tabel, PK/FK, CRUD, JOIN, transaksi dan migration.     |
+| [05 React dan Next.js](05-react-nextjs.md)                   | Props, state, effect, route dan hubungan UI dengan data.         |
+| [06 Telusuri checkout](06-alur-checkout.md)                  | Mengikuti satu klik sampai transaksi PostgreSQL.                 |
+| [07 Login dan izin akses](07-login-keamanan.md)              | Membedakan identitas, sesi, role dan RLS.                        |
+| [08 Pembayaran dan Realtime](08-payment-realtime.md)         | Menjelaskan Xendit, webhook dan pembaruan status.                |
+| [09 Arsitektur dan deployment](09-arsitektur-deployment.md)  | Menggambar sistem dan menjelaskan komunikasi komponennya.        |
+| [10 Latihan dan jawaban](10-latihan-ujian.md)                | Berlatih SQL, membaca kode dan menjawab pertanyaan dosen.        |
 
 ## Cara memakai materi
 

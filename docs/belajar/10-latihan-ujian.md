@@ -1,5 +1,7 @@
 # 10 Latihan ujian dan jawaban
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../SETUP.md), [addendum](../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../KESESUAIAN_DOKUMEN.md).
+
 Gunakan latihan ini untuk diskusi berpasangan. Satu anggota mengajukan pertanyaan, anggota lain menunjukkan berkas atau menjelaskan hasil. Jawaban di bawah merupakan acuan belajar.
 
 ## A Peta kode
@@ -12,11 +14,16 @@ Gunakan latihan ini untuk diskusi berpasangan. Satu anggota mengajukan pertanyaa
 
 **Soal.** Hitung 2 × 15000 + 1 × 22000 menggunakan array.
 
-~~~js
-const items = [{ price: 15000, quantity: 2 }, { price: 22000, quantity: 1 }];
-const total = items.map((x) => x.price * x.quantity).reduce((sum, value) => sum + value, 0);
+```js
+const items = [
+  { price: 15000, quantity: 2 },
+  { price: 22000, quantity: 1 },
+];
+const total = items
+  .map((x) => x.price * x.quantity)
+  .reduce((sum, value) => sum + value, 0);
 console.log(total); // 52000
-~~~
+```
 
 **Jawaban lanjutan.** fetch tidak otomatis melempar error untuk setiap HTTP 4xx/5xx. response.ok membantu membedakan hasil HTTP sukses dari kegagalan, lalu kode dapat melempar Error untuk ditangani UI.
 
@@ -24,7 +31,7 @@ console.log(total); // 52000
 
 **Soal.** Buat tipe produk untuk latihan.
 
-~~~ts
+```ts
 type ProductExercise = {
   id: string;
   name: string;
@@ -32,7 +39,7 @@ type ProductExercise = {
   stock: number;
   station: "kitchen" | "bar" | null;
 };
-~~~
+```
 
 **Jawaban lanjutan.** TypeScript memeriksa kode sebelum runtime. JSON request tetap perlu pemeriksaan runtime. Menulis as ProductExercise tidak memvalidasi payload.
 
@@ -40,7 +47,7 @@ type ProductExercise = {
 
 **Soal.** Buat rancangan header dan rincian pesanan.
 
-~~~sql
+```sql
 create table latihan_dom.orders (
   id uuid primary key default gen_random_uuid(),
   order_number text not null unique,
@@ -54,7 +61,7 @@ create table latihan_dom.order_lines (
   quantity integer not null check (quantity > 0),
   price integer not null check (price >= 0)
 );
-~~~
+```
 
 **Jawaban lanjutan.** Harga total browser dapat dimodifikasi, maka nominal resmi dihitung dari database. Jika salah satu produk habis dan fungsi checkout melempar exception, perubahan dalam transaksi RPC tersebut dibatalkan. Perhatikan batasnya pada transaksi lokal SQL.
 
@@ -82,7 +89,7 @@ create table latihan_dom.order_lines (
 
 **Jawaban.** Browser return dan webhook adalah dua request berbeda yang dapat tiba pada waktu berbeda. Backend perlu memeriksa pembayaran lalu menyimpan hasil, setelah itu browser memperoleh kondisi terbaru melalui mekanisme tracking.
 
-~~~mermaid
+```mermaid
 sequenceDiagram
     participant B as Browser
     participant X as Xendit
@@ -93,7 +100,7 @@ sequenceDiagram
     A->>X: Ambil dan verifikasi sesi
     A->>D: RPC status pembayaran
     D-->>B: Perubahan orders melalui Realtime
-~~~
+```
 
 Urutan return dan webhook pada gambar hanya ilustrasi. Keduanya dapat saling mendahului.
 
@@ -105,29 +112,29 @@ Urutan return dan webhook pada gambar hanya ilustrasi. Keduanya dapat saling men
 
 ## Pertanyaan dosen yang perlu dipersiapkan
 
-| Pertanyaan | Jawaban yang perlu ditunjukkan |
-| --- | --- |
-| Mana UI pada rancangan ini? | URL, page.tsx, komponen dan handler. Gunakan [peta SDD](../KESESUAIAN_DOKUMEN.md). |
-| Mengapa order_items ada? | Satu order memiliki banyak produk dan tiap detail menyimpan jumlah serta snapshot harga. |
-| Mengapa harga lama tetap? | order_items.price merekam harga saat transaksi. Nama produk belum memiliki snapshot pada DDL yang diperiksa. |
-| Mana kode yang mengurangi stok? | create_order_with_items pada migration Xendit. |
-| Apakah semua stok masuk stock_movements? | Ikuti jalur penulisannya. Checkout mengubah products.stock dan jangan mengklaim pencatatan movement otomatis tanpa kode terkait. |
-| Mana login Google pada SDD? | Dokumen masih memakai rancangan Google, sedangkan implementasi memakai email/password dan sesi custom. |
-| Mana Midtrans? | Implementasi aktif yang dipelajari memakai Xendit. Tunjukkan helper dan endpoint Xendit. |
-| Apakah Kitchen dan Bar punya status sendiri? | UI menyaring item stasiun, tetapi status operasional masih pada satu order. |
-| Mana pengelolaan user? | Route /admin/users belum tersedia meskipun dirancang pada SDD. |
-| Apakah laporan tanggal sudah bekerja? | Input tanggal Reports belum terhubung ke filter query pada halaman tersebut. |
+| Pertanyaan                                   | Jawaban yang perlu ditunjukkan                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Mana UI pada rancangan ini?                  | URL, page.tsx, komponen dan handler. Gunakan [peta SDD](../KESESUAIAN_DOKUMEN.md).                                               |
+| Mengapa order_items ada?                     | Satu order memiliki banyak produk dan tiap detail menyimpan jumlah serta snapshot harga.                                         |
+| Mengapa harga lama tetap?                    | order_items.price merekam harga saat transaksi. Nama produk belum memiliki snapshot pada DDL yang diperiksa.                     |
+| Mana kode yang mengurangi stok?              | create_order_with_items pada migration Xendit.                                                                                   |
+| Apakah semua stok masuk stock_movements?     | Ikuti jalur penulisannya. Checkout mengubah products.stock dan jangan mengklaim pencatatan movement otomatis tanpa kode terkait. |
+| Mana login Google pada SDD?                  | Dokumen masih memakai rancangan Google, sedangkan implementasi memakai email/password dan sesi custom.                           |
+| Mana Midtrans?                               | Implementasi aktif yang dipelajari memakai Xendit. Tunjukkan helper dan endpoint Xendit.                                         |
+| Apakah Kitchen dan Bar punya status sendiri? | UI menyaring item stasiun, tetapi status operasional masih pada satu order.                                                      |
+| Mana pengelolaan user?                       | Route /admin/users belum tersedia meskipun dirancang pada SDD.                                                                   |
+| Apakah laporan tanggal sudah bekerja?        | Input tanggal Reports belum terhubung ke filter query pada halaman tersebut.                                                     |
 
 ## Praktik kelompok selama dua jam
 
-| Waktu | Kegiatan |
-| --- | --- |
-| 0–20 menit | Gambar tabel kategori, produk, order, rincian dan pembayaran. Tandai PK/FK. |
-| 20–40 menit | Kerjakan contoh SQL dan JavaScript memakai data latihan. |
-| 40–65 menit | Buka page, komponen, service, API dan RPC checkout berurutan. |
-| 65–85 menit | Satu orang mendemokan menu, keranjang dan tracking. Anggota lain menunjukkan file UI. |
-| 85–105 menit | Jelaskan login, role, pembayaran dan Realtime dari diagram. |
-| 105–120 menit | Tanya jawab dan catat jawaban yang belum bisa ditunjukkan ke kode. |
+| Waktu         | Kegiatan                                                                              |
+| ------------- | ------------------------------------------------------------------------------------- |
+| 0–20 menit    | Gambar tabel kategori, produk, order, rincian dan pembayaran. Tandai PK/FK.           |
+| 20–40 menit   | Kerjakan contoh SQL dan JavaScript memakai data latihan.                              |
+| 40–65 menit   | Buka page, komponen, service, API dan RPC checkout berurutan.                         |
+| 65–85 menit   | Satu orang mendemokan menu, keranjang dan tracking. Anggota lain menunjukkan file UI. |
+| 85–105 menit  | Jelaskan login, role, pembayaran dan Realtime dari diagram.                           |
+| 105–120 menit | Tanya jawab dan catat jawaban yang belum bisa ditunjukkan ke kode.                    |
 
 ## Checklist pemahaman pribadi
 

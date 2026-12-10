@@ -1,14 +1,16 @@
 # 03 Kasir, POS dan daftar pesanan
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../../SETUP.md), [addendum](../../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../../KESESUAIAN_DOKUMEN.md).
+
 ## Peta tampilan
 
-| URL | File dan peran |
-| --- | --- |
-| /cashier | [Halaman awal](../../../src/app/cashier/page.tsx) |
-| /cashier/billing | [Page](../../../src/app/cashier/billing/page.tsx) mengambil getProductsGrouped, lalu [BillingClient](../../../src/app/cashier/billing/BillingClient.tsx) menangani interaksi |
-| /cashier/payment?order=ID | [PaymentClient](../../../src/app/cashier/payment/PaymentClient.tsx) memproses pilihan bayar |
-| /cashier/orders | [Page](../../../src/app/cashier/orders/page.tsx) dan [OrdersList](../../../src/app/cashier/orders/OrdersList.tsx) |
-| Notifikasi area kasir | [CashierOrderNotifications](../../../src/components/cashier/CashierOrderNotifications.tsx) |
+| URL                       | File dan peran                                                                                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| /cashier                  | [Halaman awal](../../../src/app/cashier/page.tsx)                                                                                                                            |
+| /cashier/billing          | [Page](../../../src/app/cashier/billing/page.tsx) mengambil getProductsGrouped, lalu [BillingClient](../../../src/app/cashier/billing/BillingClient.tsx) menangani interaksi |
+| /cashier/payment?order=ID | [PaymentClient](../../../src/app/cashier/payment/PaymentClient.tsx) memproses pilihan bayar                                                                                  |
+| /cashier/orders           | [Page](../../../src/app/cashier/orders/page.tsx) dan [OrdersList](../../../src/app/cashier/orders/OrdersList.tsx)                                                            |
+| Notifikasi area kasir     | [CashierOrderNotifications](../../../src/components/cashier/CashierOrderNotifications.tsx)                                                                                   |
 
 ## POS membuat pesanan
 

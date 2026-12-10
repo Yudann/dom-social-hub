@@ -1,129 +1,150 @@
-# Panduan setup Dom Social Hub
+# Setup dan upgrade Dom Social Hub
 
-## Persiapan
+## Target dan keadaan aktual
 
-- Node.js 20.9 atau lebih baru, npm, dan Git.
-- Project Supabase dengan akses SQL Editor serta Storage.
-- Akun Xendit development untuk mencoba pembayaran online.
+Pemilik mengonfirmasi **LSP**, project ref `ypxnafqbeoilefllmner`, sebagai target. Project Vercel `dom-social-hub` terhubung ke repository yang dimaksud; URL Supabase pada environment Vercel cocok dengan LSP.
 
-Clone repo, jalankan npm ci, lalu salin .env.example menjadi .env.local. Pada macOS/Linux gunakan cp .env.example .env.local. Pada PowerShell gunakan Copy-Item .env.example .env.local.
+Pemeriksaan 10 Desember 2026: 20 produk, 59 order, 59 pembayaran, 4 pengguna lama. Pembayaran: 32 manual paid, 21 manual pending, 6 Xendit paid, **0 Xendit pending**. Tidak ditemukan pembayaran ganda per order atau produk dengan stok/harga negatif/kategori atau station kosong.
+
+Fondasi profil Google dan validasi sesi telah diterapkan live. Migration lainnya merupakan paket rollout yang telah diuji terisolasi. Tidak ada transaksi, produk, atau akun lama yang dihapus.
 
 ## Environment
 
-| Variabel | Isi |
-| --- | --- |
-| NEXT_PUBLIC_SUPABASE_URL | Project URL Supabase |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | Anon key project yang sama |
-| SUPABASE_SERVICE_ROLE_KEY | Service role key, digunakan backend |
-| AUTH_SESSION_SECRET | Nilai acak minimal 32 karakter untuk tanda tangan sesi |
-| NEXT_PUBLIC_APP_URL | http://localhost:3000 saat lokal, URL HTTPS aplikasi saat deployment |
-| XENDIT_SECRET_KEY | Development Secret API Key untuk sandbox |
-| XENDIT_WEBHOOK_TOKEN | Token verifikasi webhook dari Xendit |
+Gunakan Node.js 24 LTS. Salin `.env.example` menjadi `.env.local`; file ini diabaikan Git. Tidak ada secret yang boleh dimasukkan source, screenshot, atau chat.
 
-Buat secret sesi dengan perintah berikut dan simpan hasilnya di environment server.
+| Nama variabel                   | Kegunaan / environment                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| NEXT_PUBLIC_SUPABASE_URL        | URL project yang sama untuk browser/server                                          |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY   | Publishable key atau legacy anon key; jangan isi service role                       |
+| SUPABASE_SERVICE_ROLE_KEY       | Server saja; operasi domain dan pembacaan order terverifikasi                       |
+| NEXT_PUBLIC_APP_URL             | Origin lokal atau deployment yang sedang diuji; callback Midtrans memakai nilai ini |
+| MIDTRANS_ENVIRONMENT            | Isi sandbox; kode sengaja menolak production                                        |
+| MIDTRANS_SERVER_KEY             | Sandbox Server Key, server saja                                                     |
+| MIDTRANS_SIGNATURE_SECRET_KEY   | Sandbox Signature Secret Key, server saja                                           |
+| NEXT_PUBLIC_MIDTRANS_CLIENT_KEY | Sandbox Client Key untuk script Snap                                                |
+| XENDIT_SECRET_KEY               | Hanya selama rekonsiliasi histori Xendit masih diperlukan                           |
+| XENDIT_WEBHOOK_TOKEN            | Verifikasi webhook histori Xendit                                                   |
 
-```bash
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
+`AUTH_SESSION_SECRET` tidak lagi digunakan kode upgrade. Hapus dari environment setelah rollback ke kode lama tidak dibutuhkan. Google Client ID/Secret diisi pada dashboard Supabase provider Google, bukan pada aplikasi.
 
-Environment server tidak memakai awalan NEXT_PUBLIC_. Simpan nilainya di .env.local dan environment deployment. File contoh hanya berisi nama variabel dan nilai pengganti.
+Pada pemeriksaan Vercel, variabel Midtrans belum tersedia. Environment lokal telah dipulihkan dari project yang cocok tanpa menampilkan nilainya; jangan salin nilai itu ke dokumentasi.
 
-## Database Supabase
+## Database baru
 
-Untuk database baru, jalankan isi berkas berikut satu per satu di SQL Editor. Berkas baseline membuat tabel dengan CREATE TABLE biasa. Untuk database yang sudah berisi data, periksa perubahan yang telah diterapkan sebelum menjalankan baseline lagi.
+Jangan menjalankan seluruh folder migration dengan urutan alfabet. Repository memiliki baseline manual dan migration bernama historis. Gunakan urutan berikut pada project baru yang kosong; Supabase menyediakan schema auth dan storage.
 
-| Urutan | Berkas | Fungsi |
-| --- | --- | --- |
-| 1 | [001_product_module.sql](../supabase/migrations/001_product_module.sql) | Kategori, produk, stok |
-| 2 | [order-migration.sql](../supabase/migrations/order-migration.sql) | Order dan rincian |
-| 3 | [002_payment_integrity.sql](../supabase/migrations/002_payment_integrity.sql) | Pembayaran dan kolom order |
-| 4 | [003_cashier_realtime.sql](../supabase/migrations/003_cashier_realtime.sql) | Publikasi Realtime orders |
-| 5 | [004_hardy_operational_integrity.sql](../supabase/migrations/004_hardy_operational_integrity.sql) | Stasiun produk, meja, index |
-| 6 | [005_hardy_foreign_key_indexes.sql](../supabase/migrations/005_hardy_foreign_key_indexes.sql) | Index relasi |
-| 7 | [006_hardy_policy_cleanup.sql](../supabase/migrations/006_hardy_policy_cleanup.sql) | Pembersihan policy |
-| 8 | [007_hardy_assign_product_stations.sql](../supabase/migrations/007_hardy_assign_product_stations.sql) | Klasifikasi stasiun produk lama |
-| 9 | [008_hardy_manage_restaurant_tables.sql](../supabase/migrations/008_hardy_manage_restaurant_tables.sql) | Pengelolaan meja |
-| 10 | [20261019174301_payment_method_settings.sql](../supabase/migrations/20261019174301_payment_method_settings.sql) | Pengaturan pembayaran |
-| 11 | [20261029143000_xendit_gateway.sql](../supabase/migrations/20261029143000_xendit_gateway.sql) | RPC order dan integrasi Xendit |
-| 12 | [20261029180000_payment_choice_cleanup.sql](../supabase/migrations/20261029180000_payment_choice_cleanup.sql) | Opsi pelanggan/kasir dan simpan pengaturan |
+1. `001_product_module.sql`.
+2. `order-migration.sql`.
+3. `supabase/setup/fresh_legacy_prerequisites.sql` (lokasinya di luar folder migration).
+4. `002_payment_integrity.sql`.
+5. `003_cashier_realtime.sql`.
+6. `004_hardy_operational_integrity.sql`.
+7. `005_hardy_foreign_key_indexes.sql`.
+8. `006_hardy_policy_cleanup.sql`.
+9. `007_hardy_assign_product_stations.sql`.
+10. `008_hardy_manage_restaurant_tables.sql`.
+11. `20261019174301_payment_method_settings.sql`.
+12. `20261029143000_xendit_gateway.sql` (histori fondasi RPC; jangan mengaktifkan Xendit baru).
+13. `20261029180000_payment_choice_cleanup.sql`.
+14. Fondasi `20261210013011_dom_auth_access.sql`.
+15. `20261210021830_dom_staff_session_validation.sql` (aditif; setelah fondasi Auth, sebelum login staf).
+16. Aktifkan Google, login sekali, jalankan bootstrap admin di bawah.
+17. `20261210013030_dom_order_integrity.sql`.
+18. `20261210013035_dom_midtrans_snap.sql`.
+19. `20261210020241_dom_access_cutover.sql`.
+20. Opsional, `supabase/seed/product_seed.sql` untuk katalog **sintetis**. Jangan gunakan seed demo pada production berisi katalog nyata.
 
-Jalankan [product_seed.sql](../supabase/seed/product_seed.sql) satu kali untuk kategori awal. Seed belum mengisi katalog produk lengkap. Tambahkan menu dari /admin/products setelah akun admin tersedia.
+`restaurant_tables.sql` adalah baseline alternatif dan tidak boleh dijalankan setelah migration 004. Tambahkan meja melalui admin; migration tidak mengarang 20 meja aktif di database berisi data.
 
-### Meja restoran
+## Upgrade LSP yang sudah berisi data
 
-Migration 004 menyediakan tabel restaurant_tables. Berkas restaurant_tables.sql juga membuat tabel dengan nama sama dan mengisi lima meja. Pada setup di atas, tambahkan meja melalui /admin/tables. Menjalankan kedua CREATE TABLE tersebut berurutan akan menimbulkan konflik tabel yang sudah ada.
+### Preflight dan backup
 
-### Akun staf pada database baru
+Pastikan dashboard menampilkan LSP dan ref yang tepat. Ambil backup/snapshot sesuai paket Supabase dan simpan definisi policy/grant/function lama untuk rencana pemulihan. Hentikan perubahan data selama cutover; jangan menghapus database untuk memperbaiki konflik.
 
-Layanan login membaca tabel public.users dengan kolom id, name, email, password, dan role. DDL tabel tersebut belum disertakan dalam migration repo. Pada database baru, lengkapi tabel ini melalui Supabase Table Editor sebelum mencoba login.
+Jalankan `supabase/setup/upgrade_preflight.sql`. Tinjau:
 
-| Kolom | Tipe | Aturan dasar |
-| --- | --- | --- |
-| id | uuid | Primary key, default gen_random_uuid() |
-| name | text | Wajib |
-| email | text | Wajib dan unik |
-| password | text | Wajib, mengikuti implementasi login saat ini |
-| role | text | admin, cashier, kitchen, atau bar |
+- duplikasi pembayaran per order;
+- saldo/harga negatif dan master yang tidak lengkap;
+- pembayaran gateway yang masih pending;
+- policy Storage tambahan di luar nama historis yang telah diaudit;
+- admin Google aktif sebelum cutover.
 
-Buat akun dengan kredensial khusus environment latihan melalui Table Editor dan pastikan role sesuai area yang dibuka. Client Supabase yang digunakan auth service memerlukan izin SELECT dan policy RLS untuk jalur login tersebut. Jika izin akses belum dikonfigurasi, minta pengelola database menyiapkan akses yang sesuai sebelum login. Kode yang ada membandingkan password secara langsung. Migrasi ke verifikasi hash atau provider autentikasi diperlukan sebelum deployment produksi yang memuat kredensial nyata.
+Constraint baru tidak memperbaiki diam-diam data lama yang tidak valid. Constraint berlabel NOT VALID melindungi penulisan baru; validasi data historis dilakukan setelah rekonsiliasi. Unique payment/pager akan menolak migration jika ditemukan konflik.
 
-### Storage dan Realtime
+### Urutan dan status
 
-Buat bucket product-images pada Supabase Storage. Gambar produk ditampilkan lewat public URL, sehingga bucket perlu tersedia untuk pembacaan publik. uploadProductImage memakai path products/UUID.webp. Atur izin upload sesuai akses aplikasi. Migration aplikasi belum menyertakan setup bucket dan policy Storage.
+| File repository                                 | Target / status                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 20261210013011_dom_auth_access.sql              | **Sudah diterapkan ke LSP**, server migration version `20261210020403`, nama `dom_auth_access`; jangan jalankan lagi |
+| 20261210021830_dom_staff_session_validation.sql | **Sudah diterapkan ke LSP**, server version `20261210022003`; validasi sesi aktif untuk API/RLS                      |
+| 20261210013030_dom_order_integrity.sql          | Belum diterapkan live; menambah varian, snapshot/backfill, pager, request key, ledger dan RPC atomik                 |
+| 20261210013035_dom_midtrans_snap.sql            | Belum diterapkan live; mengubah RPC konfirmasi tunai dan pilihan provider                                            |
+| 20261210020241_dom_access_cutover.sql           | Belum diterapkan live; menutup grant/policy lama dan memasang role RLS/Storage; menolak jika admin Google belum ada  |
 
-Pastikan migration 003 sudah menambahkan orders ke publication supabase_realtime. UI pelanggan, daftar kasir, dan board staf mendengarkan perubahan tabel tersebut. Pastikan policy SELECT orders tetap memungkinkan subscriber yang dipakai aplikasi membaca perubahan.
+Versi server untuk fondasi dibuat oleh connector. Migration historis juga memiliki pemetaan versi berbeda. **Jangan memakai `supabase db push` atau repair history secara membabi buta.** Pada upgrade LSP gunakan isi SQL yang belum diterapkan, berurutan, dan catat versi server hasil penerapannya.
 
-## Pembayaran dan Xendit
+Siapkan Google dan admin pertama sebelum jendela cutover. Terapkan order integrity, Midtrans, dan access cutover saat trafik dihentikan, lalu rilis kode upgrade dengan environment yang lengkap. Kode lama memanggil signature RPC tunai yang berbeda; jangan membiarkan dua versi kode melayani kasir bersamaan setelah peralihan.
 
-1. Isi development secret key dan webhook token pada environment server.
-2. Untuk penerimaan webhook, gunakan deployment HTTPS yang dapat dijangkau Xendit.
-3. Pada pengaturan Xendit Payment Session, arahkan event Completed dan Expired ke URL berikut.
+Backfill mengambil nama/station produk yang tersedia sekarang. Nama historis sebelum produk diganti tidak dapat dipulihkan; baris tanpa produk diberi label Menu historis. Order lama tetap menggunakan nomor/nama metode existing. Kolom created_by/recorded_by historis dibiarkan null karena pelakunya tidak dapat dibuktikan.
 
-```text
-https://dom-social.webuildy.id/api/payments/xendit/notification
-```
+Rollback: sebelum cutover, fondasi profil dapat dibiarkan terpasang bersama aplikasi lama. Setelah cutover, utamakan forward fix dan hentikan trafik bila kontrak API tidak cocok. Jangan otomatis membuka kembali policy publik atau menghapus tabel baru. Pemulihan backup harus ditinjau terhadap transaksi yang dibuat setelah snapshot.
 
-Ganti domain dengan domain deployment sendiri saat menyiapkan salinan aplikasi. Untuk localhost, callback memerlukan URL publik yang meneruskan request ke aplikasi lokal.
+## Google OAuth dan admin pertama
 
-4. Login admin, buka /admin/payments, aktifkan minimal satu pilihan pelanggan dan satu metode kasir, lalu klik Simpan perubahan.
-5. Bayar sekarang membuka Xendit Payment Session. Bayar di kasir mengikuti konfirmasi kasir. Transfer dan QRIS manual merupakan metode kasir.
-6. Coba transaksi sandbox. Setelah pelanggan kembali, status dapat menampilkan verifikasi sampai webhook diproses. Server memvalidasi pembayaran sebelum menyimpan paid.
+Rujukan: [Supabase Google OAuth](https://supabase.com/docs/guides/auth/social-login/auth-google) dan [SSR Next.js](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs).
 
-Jika migrasi gateway lama pernah dipakai, perhatikan pemeriksaan transaksi pending dalam migration Xendit sebelum melanjutkan.
+1. Pada Google Cloud Console, siapkan OAuth consent screen dan OAuth client bertipe **Web application**. Jika masih mode Testing, masukkan akun staf penguji pada daftar test users.
+2. Authorized JavaScript origins: `http://localhost:3000` serta origin deployment yang benar. Untuk domain historis: `https://dom-social.webuildy.id`.
+3. Authorized redirect URI Google: **`https://ypxnafqbeoilefllmner.supabase.co/auth/v1/callback`**. Ini callback provider Supabase, berbeda dari route aplikasi.
+4. Supabase LSP → Authentication → Sign In / Providers → Google: aktifkan provider dan isi Client ID/Secret dari Google Cloud. Simpan hanya di dashboard layanan.
+5. Authentication → URL Configuration: Site URL adalah origin aplikasi tujuan. Tambahkan redirect allowlist:
+   - `http://localhost:3000/auth/callback`
+   - `https://dom-social.webuildy.id/auth/callback` jika domain ini dipakai
+   - `https://<preview-host>/auth/callback` untuk preview tertentu. Gunakan host preview sebenarnya.
+6. Jalankan aplikasi upgrade, buka /login, masuk dengan akun Google pemilik. Callback menukar code PKCE. Akun baru akan melihat pesan belum memiliki akses; ini perilaku yang benar.
+7. Pada Authentication → Users, periksa UUID dan identitas Google akun pemilik. Buka `supabase/setup/bootstrap_admin.sql`, ganti placeholder UUID dengan UUID yang sudah diperiksa, jalankan di SQL Editor **LSP**. Script menolak akun non-Google dan menolak bootstrap kedua jika admin aktif sudah ada.
+8. Masuk kembali. /admin/users menampilkan profil Google, role, dan switch aktif. Staf lain harus masuk sekali dahulu, lalu admin menetapkan role dan mengaktifkannya.
+9. Untuk mengubah/menonaktifkan, edit pada /admin/users dan simpan dengan konfirmasi. Pengguna tidak dapat mengubah akses admin dirinya sendiri. Jalur server memverifikasi getUser/getClaims, memeriksa session_id terhadap auth.sessions, lalu membaca ulang profil. RLS memeriksa sesi dan profil aktif, bukan user_metadata.
 
-## Menjalankan aplikasi
+Empat akun `public.users` lama tidak dikonversi otomatis dan passwordnya tidak dipakai lagi. Pemilik mencocokkan email staf secara manual setelah identitas Google terverifikasi. Tabel lama tetap tersimpan tetapi akses browser dicabut pada cutover. Riwayat transaksi tidak bergantung pada migrasi password.
 
-```bash
-npm run dev
-```
+## Midtrans Snap sandbox
 
-Buka http://localhost:3000. Untuk production build gunakan npm run build, lalu npm start. Jika port 3000 terpakai, gunakan URL yang ditampilkan development server dan sesuaikan NEXT_PUBLIC_APP_URL.
+Rujukan resmi: [Snap integration](https://docs.midtrans.com/docs/snap-snap-integration-guide), [notification](https://docs.midtrans.com/docs/https-notification-webhooks), [access keys](https://docs.midtrans.com/docs/access-keys).
 
-## Checklist setelah setup
+1. Pada Midtrans Merchant Administration Portal, pilih **Sandbox**. Isi Server Key, Client Key, dan Signature Secret Key pada environment yang sesuai.
+2. Gunakan `MIDTRANS_ENVIRONMENT=sandbox`. Implementasi sengaja tidak menyediakan transaksi production/uang nyata.
+3. Payment notification URL:
+   `https://<app-host>/api/payments/midtrans/notification`.
+   Untuk domain historis, `https://dom-social.webuildy.id/api/payments/midtrans/notification`.
+4. Finish redirect memakai `NEXT_PUBLIC_APP_URL/payment/return?order_id=<internal-order-uuid>`. Aplikasi juga menyediakan `POST /api/payments/midtrans/status` untuk verifikasi setelah callback popup. Return query maupun callback browser tidak dipercaya untuk menetapkan paid.
+5. Kanal Snap dibatasi pada QRIS dan BCA VA. Kanal harus aktif pada merchant sandbox. Halaman kasir tetap membedakan metode manual dari gateway.
+6. Setelah migration dan environment siap, buka /admin/payments, aktifkan pembayaran online serta pilihan pelanggan yang dikehendaki, klik **Simpan perubahan** satu kali. Server menolak aktivasi Midtrans jika konfigurasi sandbox belum lengkap.
+7. Uji sandbox: QRIS dan BCA VA, pending, settlement, expire/cancel/deny, callback sebelum/sesudah webhook, event berulang dan nominal tidak cocok.
 
-- [ ] Home dan menu bisa membaca kategori serta produk.
-- [ ] Akun admin, cashier, kitchen, dan bar masuk ke halaman sesuai role.
-- [ ] Admin bisa menambah produk dan mengunggah gambar.
-- [ ] QR meja membuka /menu?table=N dan checkout membawa nomor meja.
-- [ ] Customer membuat order dan stok produk berkurang sesuai jumlah.
-- [ ] Order masuk ke daftar kasir dan board sesuai stasiun produk.
-- [ ] Perubahan status terlihat di browser pelanggan tanpa refresh manual.
-- [ ] Kasir dapat mengonfirmasi pembayaran manual yang diaktifkan.
-- [ ] Transaksi Xendit sandbox memperbarui payment_status melalui webhook.
+Dokumentasi Midtrans terkini menggunakan **Signature Secret Key** untuk SHA512 atas order_id + status_code + gross_amount + secret. Jangan menganggapnya selalu identik dengan Server Key setelah rotasi.
 
-## Deployment Vercel
+### Retry dan rekonsiliasi
 
-Import repository, gunakan konfigurasi Next.js, dan isi environment pada project Vercel. Gunakan URL HTTPS deployment sebagai NEXT_PUBLIC_APP_URL. Setelah mengubah environment, lakukan redeploy dan perbarui URL webhook Xendit. Database, Storage, dan akun staf disiapkan pada project Supabase yang sama dengan environment deployment.
+Satu order memiliki satu reservasi provider dan token Snap. Klik berulang mengembalikan token yang sama. Menutup popup tidak membatalkan order; buka kembali token yang sama atau periksa status. Gagal final/expiry membatalkan order dan memulihkan stok tepat sekali; pelanggan membuat order baru bila ingin mencoba ulang, karena stok harus divalidasi lagi.
 
-## Mengatasi masalah setup
+Jika request pembuatan token terputus dengan hasil tidak diketahui, reservasi **tidak dihapus otomatis**. Tinjau merchant dashboard dengan provider_order_id. Jangan reset referensi hanya karena Core API sementara belum menemukan transaksi: sesi Snap dapat sudah terbentuk sebelum metode pembayaran dipilih. Pemilik perlu memastikan transaksi lama telah final/diinvalidasi oleh provider sebelum tindakan pemulihan. Kasus ini tidak diklaim sebagai retry otomatis.
 
-| Gejala | Pemeriksaan |
-| --- | --- |
-| Menu kosong | Periksa URL/key Supabase, data products/categories, grant dan policy SELECT. |
-| Login gagal | Periksa tabel users, row akun, role, izin SELECT dan AUTH_SESSION_SECRET. |
-| Upload gagal | Periksa bucket product-images serta policy upload. |
-| Order gagal | Periksa migration Xendit, service role key, stok, dan opsi pembayaran aktif. |
-| Status tidak real-time | Periksa publication orders dan akses SELECT subscriber. |
-| Pembayaran masih verifikasi | Periksa webhook HTTPS, token callback, environment Xendit dan log route notification. |
+Late settlement setelah stok dipulihkan disimpan paid + cancelled dengan `requires_review=true`. Laporan/struk menandainya untuk rekonsiliasi kasir; aplikasi tidak menjual stok orang lain secara diam-diam. Refund/keputusan pemenuhan memerlukan tindakan pemilik melalui provider.
 
-Panduan ini mencatat kebutuhan yang terlihat di source code. Konfigurasi dashboard Supabase, Storage, dan Xendit tetap perlu diselesaikan pada environment masing-masing.
+Xendit: tidak ada record lama dihapus. Helper dan endpoint `/api/payments/xendit/notification` tetap tersedia untuk verifikasi histori. Endpoint checkout lama mengembalikan 410 pada kode upgrade. Pertahankan key/token lama selama dibutuhkan untuk rekonsiliasi. Periksa ulang pending sebelum cutover karena hasil audit merupakan snapshot waktu pemeriksaan.
+
+## Storage, Realtime, dan batas operasional
+
+Cutover menyiapkan bucket product-images publik untuk baca, dengan write hanya admin Google aktif. Policy anonim lama yang teridentifikasi di LSP dihapus. Bila ada policy Storage lain, tinjau karena policy permisif digabung OR oleh Postgres.
+
+Publikasi orders berasal dari migration 003. Staf menggunakan Supabase Realtime dengan sesi Auth/RLS. Pelanggan memakai `/api/customer/order-events`: server memeriksa cookie/UUID dan hanya meneruskan id/status/payment_status melalui SSE. Koneksi dibatasi 55 detik dan browser reconnect; polling 3 detik memulihkan status bila stream gagal. Uji latensi/kapasitas pada hosting tujuan; server SSE membutuhkan runtime Node dengan streaming.
+
+QR meja diverifikasi di menu dan kembali di RPC. Pager 1–999 harus unik pada order aktif; hanya nomor software dicatat. Tidak ada klaim alarm fisik dipicu aplikasi.
+
+## Pemeriksaan setelah rollout
+
+Jalankan checklist integrasi pada TEST_RESULTS.md. Bandingkan dashboard dan kasir dengan from/to sama serta filter sumber/metode yang sama. Revenue adalah total order **paid yang dibuat pada periode**, bukan laporan arus kas berdasarkan paid_at.
+
+Pastikan /api/health membaca data, login/logout keempat role berhasil, akses role salah ditolak, CRUD dan upload bekerja, cash/Snap masuk antrean, tracking/struk diperbarui, serta tidak ada pending gateway lama yang terabaikan. Jangan menandai layanan live lulus hanya karena build atau unit test lulus.

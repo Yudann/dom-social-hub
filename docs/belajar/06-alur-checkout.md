@@ -1,5 +1,7 @@
 # 06 Menelusuri checkout dari klik sampai database
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../SETUP.md), [addendum](../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../KESESUAIAN_DOKUMEN.md).
+
 ## Tujuan
 
 Bisa menjelaskan satu transaksi lengkap sambil membuka file implementasi.
@@ -21,18 +23,19 @@ Meja 4 membeli dua Iced Latte dengan harga Rp28.000 per gelas. Stok awal ilustra
 
 ## Kode asli request browser
 
-~~~ts
+```ts
 export async function createOrder(payload: CreateOrderPayload) {
   const response = await fetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const result = (await response.json()) as (Order & { message?: string });
-  if (!response.ok) throw new Error(result.message || "Order belum dapat dibuat.");
+  const result = (await response.json()) as Order & { message?: string };
+  if (!response.ok)
+    throw new Error(result.message || "Order belum dapat dibuat.");
   return result;
 }
-~~~
+```
 
 JSON.stringify mengubah object ke teks. Server membaca request.json untuk mengembalikannya menjadi nilai JavaScript. response.ok menunjukkan rentang HTTP 2xx. Promise yang gagal ditangani oleh pemanggil agar UI dapat memberi pesan.
 

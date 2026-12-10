@@ -1,20 +1,22 @@
 # 07 Panduan demonstrasi dan menjawab perubahan fitur
 
+> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../../SETUP.md), [addendum](../../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../../KESESUAIAN_DOKUMEN.md).
+
 ## Latihan menunjukkan UI
 
 Gunakan dokumen SDD dan aplikasi secara berdampingan. Pilih satu layar dan sebutkan URL, entry page, komponen, handler dan sumber data. Beri penjelasan sesuai kontrol yang sudah berfungsi.
 
-| Permintaan dosen | Tempat yang dibuka |
-| --- | --- |
-| Mana layar menu digital? | /menu, menu/page.tsx dan CustomerMenuPage |
-| Mana home pada gambar greeting? | / dan komponen customer/Menu |
-| Mana saat tombol tambah ditekan? | Handler add pada kartu/detail dan src/stores/cart.tsx |
-| Mana data checkout disimpan? | CheckoutPage.submit, createOrder, POST /api/orders dan create_order_with_items |
-| Mana pesanan dibagi Kitchen/Bar? | OperationsBoard.stationItems dan isBeverage |
-| Mana status pelanggan bergerak? | OrderTrackingClient, statusSteps dan callback Realtime |
-| Mana tombol toggle bayar disimpan? | PaymentSettingsClient.save, API admin settings dan save_payment_choices |
-| Mana filter transaksi tanggal? | /cashier/orders, query from/to dan getOrders |
-| Mana struk? | ReceiptCard dan pemakaiannya di halaman terkait |
+| Permintaan dosen                   | Tempat yang dibuka                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| Mana layar menu digital?           | /menu, menu/page.tsx dan CustomerMenuPage                                      |
+| Mana home pada gambar greeting?    | / dan komponen customer/Menu                                                   |
+| Mana saat tombol tambah ditekan?   | Handler add pada kartu/detail dan src/stores/cart.tsx                          |
+| Mana data checkout disimpan?       | CheckoutPage.submit, createOrder, POST /api/orders dan create_order_with_items |
+| Mana pesanan dibagi Kitchen/Bar?   | OperationsBoard.stationItems dan isBeverage                                    |
+| Mana status pelanggan bergerak?    | OrderTrackingClient, statusSteps dan callback Realtime                         |
+| Mana tombol toggle bayar disimpan? | PaymentSettingsClient.save, API admin settings dan save_payment_choices        |
+| Mana filter transaksi tanggal?     | /cashier/orders, query from/to dan getOrders                                   |
+| Mana struk?                        | ReceiptCard dan pemakaiannya di halaman terkait                                |
 
 [Peta lengkap SDD ke URL/file](../../KESESUAIAN_DOKUMEN.md)
 
@@ -32,16 +34,16 @@ Gunakan dokumen SDD dan aplikasi secara berdampingan. Pilih satu layar dan sebut
 
 ## Jika diminta mengembangkan fitur
 
-| Permintaan | Titik perubahan yang perlu dirancang |
-| --- | --- |
-| Tambah atribut produk | Migration products, types/product, ProductForm, payload service, kartu/detail |
-| Tambah catatan order | Migration orders, tipe payload, CheckoutPage, API pemetaan, RPC dan tampilan order |
-| Filter baru pada menu | State/filter UI CustomerMenuPage dan comparator/predicate |
-| Ubah kebijakan order hanya masuk antrean setelah paid | Query/visibleOrders board, refresh saat paid berubah, kebijakan order kasir/customer |
-| Status pengerjaan per item | Entitas status item/ticket, RPC/transisi, API, board dan agregasi status order |
-| Filter tanggal Reports | State/query URL, penerusan parameter ke getOrders dan tampilan hasil |
-| Simpan telepon terpusat | Schema, persetujuan kebutuhan data, payload/validasi server, RPC dan pembacaan berizin |
-| Kelola akun staf | Schema autentikasi, API berizin, UI akun dan pengelolaan role, verifikasi sesi |
+| Permintaan                                            | Titik perubahan yang perlu dirancang                                                   |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tambah atribut produk                                 | Migration products, types/product, ProductForm, payload service, kartu/detail          |
+| Tambah catatan order                                  | Migration orders, tipe payload, CheckoutPage, API pemetaan, RPC dan tampilan order     |
+| Filter baru pada menu                                 | State/filter UI CustomerMenuPage dan comparator/predicate                              |
+| Ubah kebijakan order hanya masuk antrean setelah paid | Query/visibleOrders board, refresh saat paid berubah, kebijakan order kasir/customer   |
+| Status pengerjaan per item                            | Entitas status item/ticket, RPC/transisi, API, board dan agregasi status order         |
+| Filter tanggal Reports                                | State/query URL, penerusan parameter ke getOrders dan tampilan hasil                   |
+| Simpan telepon terpusat                               | Schema, persetujuan kebutuhan data, payload/validasi server, RPC dan pembacaan berizin |
+| Kelola akun staf                                      | Schema autentikasi, API berizin, UI akun dan pengelolaan role, verifikasi sesi         |
 
 Tabel tersebut menjelaskan lingkup perubahan jika diminta, bukan daftar fitur yang sudah tersedia.
 

@@ -1,0 +1,37 @@
+# Checkpoint implementasi Dom Social Hub
+
+Tanggal: 10 Desember 2026. Baseline a227507; workspace aktif C:\YUDAN\KULIAH\Semester 7\dom-social-hub. Branch awal main; working tree awal bersih. Remote fetch/push https://github.com/Yudann/dom-social-hub.
+
+## Audit dan rencana
+
+SRS 35 halaman dan SDD 59 halaman tersedia; kebutuhan FR-01–FR-14, NFR, kamus data, matriks, serta diagram relevan ditinjau. PDF sumber dipertahankan.
+
+- READY: katalog, QR, cart persisten, fondasi checkout atomik, notifikasi dan health.
+- MODIFY: Auth/RLS, pembayaran, snapshot/stok, antrean paid, dashboard dan Reports.
+- BUILD: profil/role dan UI staf, varian, pager, regresi.
+
+Checkpoint implementasi: Auth/data → staf → Midtrans → varian/pager/stok → reporting/operasional → pengujian/dokumentasi → review/commit/push.
+
+## Yang sudah konkret
+
+Google SSR/callback dan API role, admin/users, migration bertambah, Snap sandbox dengan reservasi/verifikasi server, histori Xendit, stock ledger/release once, varian dan snapshot, pager unik, order workflow paid/sequential, laporan WIB bersama, device ownership dan Realtime–SSE bridge, seed sintetis serta CI lokal disiapkan.
+
+Next.js dinaikkan dari 16.3.6 ke 16.5.1 setelah audit security; React tetap 19.2.8. @supabase/ssr versi tetap untuk cookie SSR; PGlite dev-only untuk uji PostgreSQL terisolasi. Key localStorage historis tetap dipertahankan.
+
+## Live dan rollout
+
+Pemilik mengonfirmasi LSP (ypxnafqbeoilefllmner). Environment Vercel cocok. Google provider masih disabled; auth.users=0; Midtrans env belum tersedia. Fondasi profiles serta validasi sesi diterapkan live (server versions 20261210020403 dan 20261210022003), dengan RLS/grants diverifikasi dan jumlah order/payment/users lama tetap 59/59/4.
+
+Migration order/payment/access cutover belum diterapkan. Cutover memiliki guard admin Google. Perubahan berada di codex/srs-sdd-alignment agar main tidak memicu peralihan produksi sebelum konfigurasi siap.
+
+## Hasil pemeriksaan
+
+Baseline lint lulus; seluruh hasil akhir dan batas pengujian pada TEST_RESULTS.md. Domain, PostgreSQL/RLS dan HTTP smoke lulus. Npm audit setelah pembaruan 0 vulnerabilities. Build akhir Next.js 16.5.1 lulus, termasuk perubahan validasi sesi. Production server lokal: HTTP smoke 18 pemeriksaan lulus, health 200 dan menu mobile tanpa console error/warning. Secret scan 128 path perubahan tidak menemukan nilai key lokal. Commit/push dilakukan setelah review akhir.
+
+## Langkah eksternal berikutnya
+
+Aktifkan Google dan bootstrap admin terverifikasi, siapkan Midtrans sandbox/environment/webhook, jalankan O/M/C dalam maintenance window dengan deployment kode baru, lalu UAT serta uji beban. Detail tepat pada SETUP.md. Goal keseluruhan belum dapat disebut selesai sebelum integrasi eksternal tersebut diverifikasi.
+
+## Commit implementasi
+
+Kode dan pengujian: 6c07ae8091b4b840759303241634eac30d8e4de3. Dokumentasi dicatat pada commit berikutnya pada branch yang sama. Hasil push diverifikasi terpisah setelah commit dokumentasi.
