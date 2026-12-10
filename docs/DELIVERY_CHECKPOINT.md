@@ -39,3 +39,7 @@ Google dan bootstrap admin pertama sudah dikonfirmasi. Lanjutkan UAT akun kedua/
 ## Commit implementasi
 
 Kode dan pengujian: 6c07ae8091b4b840759303241634eac30d8e4de3. Dokumentasi dicatat pada commit berikutnya pada branch yang sama. Hasil push diverifikasi terpisah setelah commit dokumentasi.
+
+## Persiapan Midtrans setelah penerimaan Auth
+
+Akun penguji dipertahankan; screenshot penolakan akses staf diterima. Pemeriksaan environment lokal menemukan key Midtrans belum tersedia. Template sandbox ditambahkan hanya pada .env.local yang diabaikan Git. Perintah npm run check:payments disiapkan untuk melaporkan kelengkapan tanpa menampilkan nilai secret. Migration O/M/C dan aktivasi online belum dilakukan; kredensial serta URL webhook publik harus disiapkan sebelum UAT provider.

@@ -118,7 +118,9 @@ Status penerimaan Auth, troubleshooting cookie, dan langkah UAT staf/deployment 
 Rujukan resmi: [Snap integration](https://docs.midtrans.com/docs/snap-snap-integration-guide), [notification](https://docs.midtrans.com/docs/https-notification-webhooks), [access keys](https://docs.midtrans.com/docs/access-keys).
 
 1. Pada Midtrans Merchant Administration Portal, pilih **Sandbox**. Isi Server Key, Client Key, dan Signature Secret Key pada environment yang sesuai.
-2. Gunakan `MIDTRANS_ENVIRONMENT=sandbox`. Implementasi sengaja tidak menyediakan transaksi production/uang nyata.
+2. Gunakan `MIDTRANS_ENVIRONMENT=sandbox`. Implementasi sengaja tidak menyediakan transaksi production/uang nyata. Pada dashboard Access Keys terbaru, buat Server Key khusus integrasi ini dengan Snap Checkout **Write** dan Core API **Read** untuk pembuatan token serta GET status; kemampuan refund/cancel/capture tidak dibutuhkan kode saat ini. Simpan Server Key ketika dibuat karena nilainya hanya ditampilkan sekali.
+
+   Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY` dan `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` langsung pada `.env.local` yang diabaikan Git. Setelah mengisi, jalankan `npm run check:payments`, lalu restart dev server. Pemeriksa hanya menampilkan status variabel; lengkap tidak berarti key/permission/provider atau webhook sudah terbukti bekerja. Signature Secret Key berbeda dari Server Key; jangan menggantinya dengan tebakan.
 3. Payment notification URL:
    `https://<app-host>/api/payments/midtrans/notification`.
    Untuk domain historis, `https://dom-social.webuildy.id/api/payments/midtrans/notification`.

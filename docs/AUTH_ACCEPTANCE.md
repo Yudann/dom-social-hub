@@ -18,6 +18,8 @@ Checkpoint: 10 Desember 2026. Target Supabase LSP (`ypxnafqbeoilefllmner`), apli
 | Role tidak valid dan penurunan role admin sendiri | PASS: RPC LSP menolak kedua permintaan dalam transaksi yang di-rollback; tidak ada perubahan akses tersimpan |
 | Akun baru dan pergantian role staf | PASS pada fixture PostgreSQL; belum merupakan OAuth akun kedua live |
 
+Pemilik kemudian memberikan screenshot akun Google tanpa akses staf aktif yang ditolak pada halaman login. Ini membuktikan tampilan penolakan akun penguji; tidak dipakai sebagai bukti seluruh transisi role live. Akun penguji dipertahankan sesuai instruksi pemilik.
+
 Bootstrap admin pertama **sudah selesai**. Jangan menjalankan ulang script bootstrap atau memindahkan role dari public.users. Gunakan /admin/users setelah akun staf masuk melalui Google sekali.
 
 ## UAT berikutnya bersama pemilik
