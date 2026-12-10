@@ -43,6 +43,8 @@ Bukti yang dijalankan:
 - Stok kurang menolak order dan seluruh perubahan transaksi dibatalkan.
 - Tahap pengerjaan sebelum paid serta lompatan status ditolak.
 - Manual payment ganda ditolak, paid tersimpan atomik dengan order.
+- Tunai kurang/kosong ditolak tanpa mengubah order/payment; nominal diterima, total dan pelaku konfirmasi tersimpan.
+- Kasir tidak dapat mengubah varian; admin dapat mengganti nama/harga dan menonaktifkan tanpa mengubah snapshot penjualan atau saldo. Checkout varian nonaktif ditolak.
 - Reservasi gateway pertama tunggal, pemanggilan berikutnya tidak membuat reservasi kedua.
 - Nominal gateway salah ditolak; expiry berulang memulihkan stok sekali.
 - Late paid setelah release dipertahankan dan flagged; pending/failed berikutnya tidak menurunkan paid.
@@ -71,6 +73,10 @@ Request dilakukan terhadap server lokal yang berjalan. Tidak ada cookie Auth val
 - Pembuatan order dengan source cashier oleh guest → 403. Tidak ada order live dibuat.
 
 ## Observasi browser
+
+Checkpoint lanjutan memakai komponen ProductCatalog/VariantEditor asli pada route fixture lokal sementara, dua produk sintetis dan respons Supabase mock. Pada 390×844 dan 1440×900: pencarian case-insensitive berdasarkan deskripsi, kombinasi kategori, hasil kosong, reset, simpan/batal varian, serta pemulihan setelah toggle gagal lalu berhasil lulus. Route fixture dihapus setelah pemeriksaan. Skrip reproduksi ada di `tests/ui/README.md`; ini bukan bukti akses admin Google live.
+
+Browser awal menemukan nested button pada DialogTrigger dan hydration error. Dialog produk/kategori/order kini memakai prop render Base UI; pengujian ulang katalog tidak menunjukkan hydration error. Satu console resource 403 sengaja berasal dari mock gagal untuk menguji pemulihan UI. Tabel mobile memakai scroll horizontal di dalam tabel. Tidak ada overflow halaman pada fixture yang lebarnya dibatasi viewport.
 
 Playwright CLI, Chromium lokal:
 

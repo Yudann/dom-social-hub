@@ -17,10 +17,10 @@ export default function CategoryDialog({ category }: { category?: Category }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button variant={category ? "outline" : "default"} size="sm">
-          {category ? "Edit" : "+ Add Category"}
-        </Button>
+      <DialogTrigger
+        render={<Button variant={category ? "outline" : "default"} size="sm" />}
+      >
+        {category ? "Edit" : "+ Add Category"}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

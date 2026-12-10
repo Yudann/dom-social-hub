@@ -21,10 +21,10 @@ export default function ProductDialog({ product }: { product?: Product }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button variant={product ? "outline" : "default"} size="sm">
-          {product ? "Edit" : "+ Add Product"}
-        </Button>
+      <DialogTrigger
+        render={<Button variant={product ? "outline" : "default"} size="sm" />}
+      >
+        {product ? "Edit" : "+ Add Product"}
       </DialogTrigger>
 
       <DialogContent className="max-h-[90dvh] overflow-y-auto">

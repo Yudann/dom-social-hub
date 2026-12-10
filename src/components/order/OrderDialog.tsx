@@ -16,9 +16,7 @@ export default function OrderDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button>+ New Order</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button />}>+ New Order</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create Order</DialogTitle>

@@ -1,61 +1,39 @@
 # 05 Katalog, stok, meja dan laporan admin
 
-> Pembaruan 10 Desember 2026: bagian yang menjelaskan Xendit, login password/HMAC, RPC lama, atau fitur yang belum tersedia adalah pembahasan baseline historis, bukan instruksi setup aktif. Upgrade memakai Google Auth, Midtrans Snap sandbox, varian/pager dan laporan baru. Rujukan aktif: [setup](../../SETUP.md), [addendum](../../IMPLEMENTATION_ADDENDUM.md), dan [matriks](../../KESESUAIAN_DOKUMEN.md).
+Materi implementasi upgrade Dom Social Hub, 10 Desember 2026. Setup produksi mengikuti [SETUP](../../SETUP.md); bukti dan batas verifikasi mengikuti [TEST_RESULTS](../../TEST_RESULTS.md). PDF SRS/SDD tetap merupakan dokumen sumber yang belum direvisi.
 
 ## Produk dan kategori
 
-/admin/products memakai komponen ProductPage dan form produk. ProductForm.submit membaca FormData, membentuk payload name, category_id, price, stock, station dan description. Jika produk sudah ada, form memanggil updateProductService. Jika baru, createProductService digunakan. Setelah sukses router.refresh memuat kondisi server terbaru dan dialog dapat ditutup melalui onSuccess.
+`/admin/products` memakai ProductPage (server) dan ProductCatalog (client). Pencarian mencocokkan nama, deskripsi, atau kategori tanpa membedakan huruf besar/kecil. Pilihan kategori berasal dari produk aktual; pencarian dan kategori digabungkan. Reset mengembalikan seluruh daftar. Tabel menampilkan jumlah hasil dan pesan kosong.
 
-[ProductPage](../../../src/components/product/ProductPage.tsx) · [ProductForm](../../../src/components/product/ProductForm.tsx) · [Product service](../../../src/services/product.service.ts)
+ProductForm membentuk metadata name, category_id, price, station, description. Stok awal hanya dikirim saat membuat produk. Edit produk tidak mengirim stock/status; productMetadataSchema juga membuang field tersebut dari payload lama. Karena itu form yang dibuka sebelum penjualan tidak mengembalikan stok yang sudah terjual. Penyesuaian berikutnya dilakukan di halaman stok.
 
-Service mengunggah gambar jika ada, kemudian menulis products melalui Supabase. calculateStockStatus memberi out_of_stock untuk nol, low_stock untuk angka sampai 10, dan available untuk sisanya. deleteProductService melakukan soft delete dengan status inactive. getProducts mengecualikan nilai tersebut.
+Product service mengunggah gambar bila ada lalu menulis melalui sesi Supabase dan RLS admin setelah cutover. Produk dinonaktifkan dengan status inactive, bukan dihapus secara fisik. Kategori tidak dapat dihapus bila FK produk masih merujuknya.
 
-Kategori mempunyai UI dan service sendiri. CategoryForm memanggil operasi simpan kategori yang dipakai products.category_id. Karena ada relasi, penghapusan kategori perlu mempertimbangkan produk yang masih merujuknya. Ikuti hasil service/database ketika menjelaskan perilaku error.
-
-[CategoryPage](../../../src/components/category/CategoryPage.tsx) · [CategoryForm](../../../src/components/category/CategoryForm.tsx) · [Category service](../../../src/services/category.service.ts)
+VariantEditor mendukung tambah, edit nama/tambahan harga, serta aktif/nonaktif. Form menyediakan simpan, batal, pesan gagal dan busy state. Varian memakai stok bersama produk dasar. Perubahan master varian tidak mengubah snapshot nama/harga pada transaksi terdahulu; checkout baru menolak varian nonaktif dan membaca harga server terbaru.
 
 ## Gambar produk
 
-uploadProductImage mengompres file menjadi WebP dengan target ukuran melalui browser-image-compression. Nama disusun sebagai products/UUID.webp, diunggah ke bucket product-images, kemudian public URL disimpan pada products.image_url.
+uploadProductImage memvalidasi MIME/ukuran, mengompres menjadi WebP dan menyimpan public URL dari bucket product-images. Upload Storage dan penulisan produk merupakan operasi terpisah; jangan mengklaim keduanya atomik. Kredensial service-role tidak dikirim ke browser.
 
-Upload Storage dan INSERT produk berjalan sebagai operasi layanan terpisah. Jika INSERT gagal sesudah upload, jangan menyebut seluruh proses atomik tanpa pemeriksaan atau kompensasi tambahan. [Image service](../../../src/services/image.service.ts)
+## Penyesuaian stok
 
-## Monitoring dan penulisan stok
-
-/admin/stocks membaca getProducts lalu menampilkan jumlah dan label stok. Page ini belum memiliki input penyesuaian tersendiri. Stok dapat berubah melalui form produk dan transaksi checkout.
-
-addStockMovement pada stock.service hanya menyisipkan payload ke stock_movements. Fungsi itu sendiri tidak memperbarui products.stock. Keberadaan tabel histori tidak membuktikan seluruh perubahan stok otomatis tercatat. Checkout RPC yang dibaca mengurangi products.stock secara langsung.
-
-[Stok page](../../../src/app/admin/stocks/page.tsx) · [Stock service](../../../src/services/stock.service.ts) · [RPC order](../../../supabase/migrations/20261029143000_xendit_gateway.sql)
+`/admin/stocks` menyediakan input delta, alasan dan riwayat. API `/api/admin/stocks` memverifikasi admin dan menjalankan adjust_product_stock. RPC mengunci saldo, menolak saldo negatif dan menyimpan pelaku/alasan. Trigger ledger mencatat perubahan saldo; release order memakai stock_restored_at agar stok tidak dipulihkan dua kali. Saldo awal upgrade berlabel bukan rekonstruksi histori yang tidak diketahui.
 
 ## Meja dan QR
 
-RestaurantTablePage menampilkan data restaurant_tables, memvalidasi input UI, lalu memakai createRestaurantTable, updateRestaurantTable atau deleteRestaurantTable. Service langsung menjalankan query tabel sesuai izin Supabase.
+RestaurantTablePage mengelola restaurant_tables dengan RLS admin. QR berisi `/menu?table=N`; server memverifikasi meja aktif sebelum checkout. table_number merupakan snapshot teks transaksi, bukan FK table_id hasil rekonstruksi. Uji cetak/scan fisik tetap memerlukan perangkat nyata.
 
-QR Code memuat URL /menu?table=N pada origin yang sedang digunakan. Nomor meja terpisah dari ID UUID tabel. orders.table_number berupa teks, sehingga relasinya tidak berbentuk FK table_id pada migration yang diperiksa.
+## Dashboard dan laporan
 
-[UI meja](../../../src/components/table/RestaurantTablePage.tsx) · [Table service](../../../src/services/restaurant-table.service.ts)
+Dashboard, Reports dan ringkasan kasir menggunakan summarizeOrders. Revenue hanya menghitung payment_status paid; completed saja tidak cukup. Periode memakai created_at dalam WIB, tanggal akhir inklusif melalui batas awal hari berikutnya. Laporan ini cohort pesanan, bukan laporan arus kas menurut paid_at.
 
-## Dashboard
+Reports menghubungkan filter tanggal ke query; ringkasan per metode dan produk terlaris berasal dari periode yang sama. Ekspor tetap di luar cakupan SRS. Data kosong/gagal harus dibedakan dari pendapatan nol yang sah.
 
-getDashboardStats mengambil ID produk dan data order dengan Promise.all. Fungsi menghitung total produk, total order, pending order dan revenue. Kondisi revenue pada service adalah payment_status paid ATAU status completed.
+## Pengguna staf
 
-Akibatnya, order completed yang belum paid juga dapat masuk angka revenue service ini. Sebutkan rumus tersebut secara tepat. Ringkasan kasir hanya menghitung paid pada hasil terfilter, sehingga definisi kedua angka belum seragam.
+`/admin/users` menampilkan profil Google, role dan akses aktif. Admin menetapkan salah satu admin/cashier/kitchen/bar melalui API/RPC terverifikasi. Akun baru default tanpa role dan tidak aktif. Admin tidak boleh mencabut akses dirinya sendiri. Bootstrap pertama memerlukan identitas Google nyata dan SQL pemilik, sesuai SETUP.
 
-[Dashboard service](../../../src/services/dashboard.service.ts) · [Dashboard page](../../../src/app/admin/dashboard/page.tsx)
+## Verifikasi
 
-## Reports
-
-/admin/reports memanggil getOrders tanpa parameter tanggal dan menampilkan nomor order, status serta total. Input tanggal di JSX belum mengubah query. Untuk demo fitur filter tanggal yang berfungsi, periksa daftar order kasir dengan query param, dan jelaskan perbedaannya jika ditanya.
-
-[Reports page](../../../src/app/admin/reports/page.tsx)
-
-## Tanya jawab fitur
-
-**Hapus menu berarti row database hilang?** deleteProductService menandainya inactive.
-
-**Di mana mengubah ambang low stock?** calculateStockStatus pada service serta label pada halaman stok perlu dicocokkan karena keduanya memiliki aturan tampilan.
-
-**Apakah admin bisa mengelola akun lewat /admin/users?** UI tersebut belum tersedia pada repo yang diperiksa meskipun terdapat pada SDD.
-
-**Bagaimana menambahkan kolom produk baru?** Rancang migration, tipe, field form, payload service dan pembacaan pada menu/detail. Buka setiap titik untuk memastikan data tersimpan dan tampil.
+Tes PostgreSQL membuktikan RLS, validasi stok, snapshot dan pembayaran atomik pada fixture. Browser fixture menguji pencarian/filter dan interaksi varian dengan respons provider mock; ini bukan bukti login staf atau upload live. UAT Google/Storage/Midtrans/Realtime dilakukan setelah konfigurasi dan cutover siap.

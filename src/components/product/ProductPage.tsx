@@ -1,7 +1,6 @@
 import ProductHeader from "./ProductHeader";
 import ProductStats from "./ProductStats";
-import ProductFilter from "./ProductFilter";
-import ProductTable from "./ProductTable";
+import ProductCatalog from "./ProductCatalog";
 import ProductDialog from "./ProductDialog";
 
 import { Product } from "@/types/product";
@@ -21,9 +20,7 @@ export default function ProductPage({ products }: Props) {
 
       <ProductStats />
 
-      <ProductFilter />
-
-      <ProductTable products={products} />
+      <ProductCatalog products={products} />
     </div>
   );
 }

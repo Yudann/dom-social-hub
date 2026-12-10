@@ -37,6 +37,8 @@ API sensitif selalu memeriksa role; service-role tetap server-only. CRUD master 
 
 Varian opsional menambah harga produk dasar. Cart memakai kunci produk + varian dan membatasi jumlah gabungan terhadap stok dasar. Harga cart merupakan estimasi; RPC membaca produk/varian aktif dan harga database, mengunci produk secara berurutan, memvalidasi seluruh stok, lalu membuat order/item/payment dan mengurangi saldo dalam satu transaksi.
 
+Admin dapat mengubah nama/tambahan harga varian atau menonaktifkannya tanpa mengubah snapshot transaksi lama. Filter katalog admin menggabungkan pencarian nama/deskripsi/kategori dengan kategori aktual; reset dan jumlah hasil tersedia.
+
 Checkout memiliki request_key dan fingerprint payload server. Replay dengan perangkat/pelaku/payload yang sama mengembalikan order yang sama; payload berbeda ditolak. UI mempertahankan request key pada kegagalan transport. Pemulihan setelah browser ditutup di tengah hasil tidak diketahui tetap perlu memeriksa riwayat/kasir; key UI bukan antrean offline lintas sesi.
 
 Trigger ledger mencatat saldo awal berlabel dan delta berikutnya, termasuk order dan release. Penyesuaian admin menyimpan alasan serta actor_id dan ditolak bila saldo menjadi negatif. Saldo historis tidak dikarang sebagai rangkaian transaksi masa lalu. Produk nonaktif tidak otomatis aktif kembali hanya karena saldo berubah.

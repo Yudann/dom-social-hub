@@ -270,10 +270,46 @@ try {
     ]),
     /belum dibayar/,
   );
-  await db.query("select confirm_manual_payment($1,'cash',50000,$2)", [
+  for (const received of [null, 49999]) {
+    await assert.rejects(
+      db.query("select confirm_manual_payment($1,'cash',$2,$3)", [
+        order.id,
+        received,
+        cashier,
+      ]),
+      /Nominal tunai/,
+    );
+    assert.deepEqual(
+      (
+        await db.query(
+          "select payment_status,cash_received,recorded_by from payments where order_id=$1",
+          [order.id],
+        )
+      ).rows[0],
+      { payment_status: "pending", cash_received: null, recorded_by: null },
+    );
+    assert.equal(
+      (
+        await db.query("select payment_status from orders where id=$1", [
+          order.id,
+        ])
+      ).rows[0].payment_status,
+      "pending",
+    );
+  }
+  await db.query("select confirm_manual_payment($1,'cash',60000,$2)", [
     order.id,
     cashier,
   ]);
+  assert.deepEqual(
+    (
+      await db.query(
+        "select cash_received,recorded_by,amount from payments where order_id=$1",
+        [order.id],
+      )
+    ).rows[0],
+    { cash_received: 60000, recorded_by: cashier, amount: 50000 },
+  );
   await assert.rejects(
     db.query("select confirm_manual_payment($1,'cash',50000,$2)", [
       order.id,
@@ -293,7 +329,7 @@ try {
     /tahap/,
   );
   console.log(
-    "PASS: server prices, variant snapshots, stock rollback, paid-only sequential workflow, duplicate manual payment",
+    "PASS: server prices, variant snapshots, stock rollback, paid-only workflow, insufficient cash rollback, tender/actor preserved, duplicate payment rejected",
   );
   const online = await makeOrder(
     [{ product_id: product, quantity: 1 }],
@@ -446,6 +482,15 @@ try {
     cashier,
   ]);
   assert.equal(
+    (
+      await db.query(
+        "update product_variants set price_adjustment=0 where id=$1 returning id",
+        [variant],
+      )
+    ).rows.length,
+    0,
+  );
+  assert.equal(
     (await db.query("update products set price=1 returning id")).rows.length,
     0,
   );
@@ -456,6 +501,64 @@ try {
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
     admin,
   ]);
+  const oldSnapshot = (
+    await db.query(
+      "select product_name,variant_name,price,subtotal from order_items where order_id=$1",
+      [order.id],
+    )
+  ).rows[0];
+  const stockBeforeVariant = (
+    await db.query("select stock from products where id=$1", [product])
+  ).rows[0].stock;
+  assert.equal(
+    (
+      await db.query(
+        "update product_variants set name='Ukuran besar baru',price_adjustment=7000 where id=$1 returning id",
+        [variant],
+      )
+    ).rows.length,
+    1,
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "select product_name,variant_name,price,subtotal from order_items where order_id=$1",
+        [order.id],
+      )
+    ).rows[0],
+    oldSnapshot,
+  );
+  assert.equal(
+    (await db.query("select stock from products where id=$1", [product]))
+      .rows[0].stock,
+    stockBeforeVariant,
+  );
+  await assert.rejects(
+    db.query("update product_variants set price_adjustment=-1 where id=$1", [
+      variant,
+    ]),
+    /constraint/,
+  );
+  await db.query("update product_variants set active=false where id=$1", [
+    variant,
+  ]);
+  await db.exec("reset role");
+  await assert.rejects(
+    makeOrder([{ product_id: product, variant_id: variant, quantity: 1 }]),
+    /Varian/,
+  );
+  assert.equal(
+    (await db.query("select stock from products where id=$1", [product]))
+      .rows[0].stock,
+    stockBeforeVariant,
+  );
+  await db.exec("set role authenticated");
+  await db.query("update product_variants set active=true where id=$1", [
+    variant,
+  ]);
+  console.log(
+    "PASS: cashier variant edits denied; admin rename/reprice and deactivate preserve sale snapshots and stock; inactive checkout rejected",
+  );
   assert.equal(
     (
       await db.query(
