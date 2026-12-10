@@ -17,6 +17,41 @@ import {
   changeCartLine,
   cartLineKey,
 } from "../src/lib/cart-items.ts";
+import {
+  productMetadataSchema,
+  productSchema,
+} from "../src/validation/product.schema.ts";
+
+test("catalogue metadata rejects stale inventory fields and accepts partial edits", () => {
+  const patch = productMetadataSchema.parse({
+    name: "  Kopi baru  ",
+    stock: 100,
+    status: "available",
+    id: "untrusted",
+  });
+  assert.deepEqual(patch, { name: "Kopi baru" });
+  assert.deepEqual(productMetadataSchema.parse({ price: 22000 }), {
+    price: 22000,
+  });
+  assert.equal(productMetadataSchema.safeParse({ price: 1.5 }).success, false);
+});
+
+test("new product inventory is validated separately from metadata", () => {
+  const product = {
+    name: "Kopi",
+    category_id: "30000000-0000-4000-8000-000000000001",
+    price: 20000,
+    stock: 5,
+    station: "bar",
+  };
+  assert.equal(productSchema.safeParse(product).success, true);
+  for (const stock of [-1, 1.5, null])
+    assert.equal(productSchema.safeParse({ ...product, stock }).success, false);
+  assert.equal(
+    productSchema.safeParse({ ...product, station: null }).success,
+    false,
+  );
+});
 test("Midtrans notifications require exact SHA512 input, valid signature, and secret", () => {
   const body = {
     order_id: "DOM-QA",

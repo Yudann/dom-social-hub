@@ -57,6 +57,5 @@ export interface UpdateProductPayload {
 
   price?: number;
 
-  stock?: number;
   station?: ProductStation | null;
 }

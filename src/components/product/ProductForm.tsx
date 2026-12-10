@@ -13,6 +13,7 @@ import { getCategories } from "@/services/category.service";
 import { useRouter } from "next/navigation";
 import Notification from "@/components/ui/Notification";
 import Image from "next/image";
+import Link from "next/link";
 
 type Category = {
   id: string;
@@ -60,7 +61,6 @@ export default function ProductForm({
         name: String(formData.get("name")),
         category_id: String(formData.get("category_id")),
         price: Number(formData.get("price")),
-        stock: Number(formData.get("stock")),
         station: String(formData.get("station")) as "kitchen" | "bar",
         description: String(formData.get("description") || ""),
       };
@@ -68,7 +68,10 @@ export default function ProductForm({
       if (product) {
         await updateProductService(product.id, payload, file);
       } else {
-        await createProductService(payload, file);
+        await createProductService(
+          { ...payload, stock: Number(formData.get("stock")) },
+          file,
+        );
       }
 
       router.refresh();
@@ -150,15 +153,36 @@ export default function ProductForm({
           required
         />
 
-        <Input
-          name="stock"
-          type="number"
-          min={0}
-          step={1}
-          placeholder="Stock"
-          defaultValue={product?.stock}
-          required
-        />
+        {product ? (
+          <div className="rounded-xl bg-neutral-50 p-3 text-sm">
+            <p>
+              Stok saat form dibuka: <b>{product.stock}</b>
+            </p>
+            <p className="mt-1 text-neutral-600">
+              Perubahan nama, harga, dan foto tidak mengubah saldo stok.
+            </p>
+            <Link
+              href="/admin/stocks"
+              className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-red underline"
+            >
+              Sesuaikan saldo di halaman stok
+            </Link>
+          </div>
+        ) : (
+          <label className="block text-sm font-medium">
+            Stok awal
+            <Input
+              name="stock"
+              type="number"
+              min={0}
+              step={1}
+              placeholder="Jumlah stok awal"
+              defaultValue={0}
+              required
+              className="mt-2"
+            />
+          </label>
+        )}
 
         <select
           name="station"

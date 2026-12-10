@@ -8,7 +8,7 @@ Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasi
 | ----------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | npm run lint      | PASS                    | ESLint seluruh source                                                                                                      |
 | npm run typecheck | PASS                    | next typegen dan tsc; versi Next.js 16.5.1                                                                                 |
-| npm test          | PASS, 7 test            | signature, fraud/status, nominal, tanggal WIB, revenue, cart varian, ownership                                             |
+| npm test          | PASS, 9 test            | metadata produk/stok awal, signature, fraud/status, nominal, tanggal WIB, revenue, cart varian, ownership                  |
 | npm run test:db   | PASS                    | baseline dan 5 migration baru pada PostgreSQL PGlite, dengan fixture Auth/Storage                                          |
 | npm run test:http | PASS, 18 pemeriksaan    | request aktual Next.js: API tanpa sesi/legacy cookie, route guard, callback OAuth error, invalid webhook/stream, guest POS |
 | npm run build     | PASS, Next.js 16.5.1    | Build awal 16.3.6 dan build 16.5.1 lulus; perubahan sesi terakhir diperiksa ulang pada checkpoint akhir                    |
@@ -24,6 +24,8 @@ Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasi
 5. Order completed yang belum paid tidak masuk revenue; ringkasan per metode dan best sellers konsisten.
 6. Cart memisahkan varian tetapi batas stok dihitung bersama.
 7. Perangkat berbeda tidak membaca order baru; POS memerlukan staf; UUID order lama tetap kompatibel.
+8. Patch metadata mengabaikan stock/status/id dari form lama dan menerima perubahan parsial; harga pecahan ditolak.
+9. Stok awal produk harus bilangan bulat nonnegatif dan station wajib valid.
 
 ### Database tests
 
@@ -31,6 +33,9 @@ PGlite menjalankan PostgreSQL di proses uji tanpa koneksi LSP. Fixture mengganti
 
 Bukti yang dijalankan:
 
+- Upgrade atas fixture berisi akun login lama, order paid, item, meja dan pembayaran Xendit mempertahankan referensi serta nominal; akun lama tidak otomatis menjadi profil Google.
+- Snapshot nama/station di-backfill dari master existing. Label stok nol yang keliru direkonsiliasi tanpa mengubah saldo atau membuat gerakan stok fiktif.
+- Form katalog dengan saldo lama tidak mengubah stock/status, ledger atau snapshot transaksi ketika nama produk diperbarui melalui RLS admin.
 - Profil baru role null/active false, pengguna tidak bisa self-promote; admin sendiri tidak boleh kehilangan akses.
 - Pencabutan auth.sessions menutup akses RLS walau claim JWT lama masih digunakan.
 - Cutover tanpa admin Google ditolak dan di-rollback; cutover dengan identitas Google fixture berhasil.

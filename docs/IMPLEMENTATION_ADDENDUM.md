@@ -41,6 +41,8 @@ Checkout memiliki request_key dan fingerprint payload server. Replay dengan pera
 
 Trigger ledger mencatat saldo awal berlabel dan delta berikutnya, termasuk order dan release. Penyesuaian admin menyimpan alasan serta actor_id dan ditolak bila saldo menjadi negatif. Saldo historis tidak dikarang sebagai rangkaian transaksi masa lalu. Produk nonaktif tidak otomatis aktif kembali hanya karena saldo berubah.
 
+Edit katalog hanya mengirim metadata yang diizinkan; saldo/status lama dari form diabaikan. Stok awal hanya diisi saat membuat produk, sedangkan penyesuaian berikutnya melalui halaman stok dengan alasan. Migration O menyelaraskan label available/low_stock/out_of_stock terhadap saldo existing tanpa mengubah saldo atau membuat gerakan stok baru; inactive tetap dipertahankan.
+
 Release hanya melalui release_order_stock, dilindungi lock order dan stock_restored_at. Penghapusan order paid atau berreferensi gateway ditolak. Cancel manual tanpa gateway dan kegagalan final Midtrans menggunakan jalur release yang sama. Pembayaran paid tidak diturunkan oleh event berikutnya.
 
 ## Pembayaran

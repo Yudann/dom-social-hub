@@ -2,6 +2,10 @@ import { supabase } from "@/lib/supabase";
 import { uploadProductImage } from "./image.service";
 import { CreateProductPayload, UpdateProductPayload } from "@/types/product";
 import { Product } from "@/types/product";
+import {
+  productMetadataSchema,
+  productSchema,
+} from "@/validation/product.schema";
 
 function calculateStockStatus(stock: number) {
   if (stock === 0) return "out_of_stock";
@@ -84,6 +88,11 @@ export async function createProductService(
   payload: CreateProductPayload,
   file?: File,
 ) {
+  const validated = productSchema.safeParse(payload);
+  if (!validated.success)
+    throw new Error(
+      validated.error.issues[0]?.message || "Data produk tidak valid.",
+    );
   let image_url: string | null = null;
 
   if (file && file.size > 0) {
@@ -93,9 +102,9 @@ export async function createProductService(
   const { data, error } = await supabase
     .from("products")
     .insert({
-      ...payload,
+      ...validated.data,
       image_url,
-      status: calculateStockStatus(payload.stock),
+      status: calculateStockStatus(validated.data.stock),
     })
     .select()
     .single();
@@ -110,20 +119,22 @@ export async function updateProductService(
   payload: UpdateProductPayload,
   file?: File,
 ) {
-  let image_url = payload.image_url;
+  const validated = productMetadataSchema.safeParse(payload);
+  if (!validated.success)
+    throw new Error(
+      validated.error.issues[0]?.message || "Data produk tidak valid.",
+    );
+  let image_url = validated.data.image_url;
 
   if (file && file.size > 0) {
     image_url = await uploadProductImage(file);
   }
 
-  const stock = payload.stock ?? 0;
-
   const { data, error } = await supabase
     .from("products")
     .update({
-      ...payload,
+      ...validated.data,
       image_url,
-      status: calculateStockStatus(stock),
     })
     .eq("id", id)
     .select()

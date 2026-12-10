@@ -43,6 +43,12 @@ alter table public.stock_movements add column actor_id uuid references auth.user
 alter table public.products add constraint dom_product_stock_nonnegative check(stock>=0) not valid;
 alter table public.products add constraint dom_product_price_nonnegative check(price>=0) not valid;
 
+-- Reconcile derived labels without changing balances or inventing stock movements.
+update public.products
+ set status=case when stock=0 then 'out_of_stock' when stock<=10 then 'low_stock' else 'available' end
+ where status<>'inactive'
+ and status is distinct from case when stock=0 then 'out_of_stock' when stock<=10 then 'low_stock' else 'available' end;
+
 -- Establish a labelled opening balance; this does not invent historical movements.
 insert into stock_movements(product_id,type,quantity,reason)
 select id,'in',stock,'Saldo awal upgrade Dom' from products p where stock>0

@@ -30,6 +30,8 @@ Baseline lint lulus; seluruh hasil akhir dan batas pengujian pada TEST_RESULTS.m
 
 ## Langkah eksternal berikutnya
 
+Checkpoint lanjutan: edit metadata produk dipisahkan dari saldo stok agar form yang dibuka sebelum penjualan tidak menimpa saldo baru. Validasi input membuang stock/status dari patch metadata; UI mengarahkan penyesuaian ke halaman stok. Regresi domain bertambah menjadi 9 test. Uji PostgreSQL atas histori terisi membuktikan akun lama tidak mendapat role Google otomatis, referensi Xendit/meja/snapshot tetap terbaca, dan rekonsiliasi label stok tidak mengubah saldo. Migration O masih berupa berkas upgrade yang belum diterapkan live.
+
 Aktifkan Google dan bootstrap admin terverifikasi, siapkan Midtrans sandbox/environment/webhook, jalankan O/M/C dalam maintenance window dengan deployment kode baru, lalu UAT serta uji beban. Detail tepat pada SETUP.md. Goal keseluruhan belum dapat disebut selesai sebelum integrasi eksternal tersebut diverifikasi.
 
 ## Commit implementasi

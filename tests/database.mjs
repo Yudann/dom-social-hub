@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { productMetadataSchema } from "../src/validation/product.schema.ts";
 const db = new PGlite();
 await db.exec(`
 create role anon; create role authenticated; create role service_role bypassrls;
@@ -39,8 +40,25 @@ const upgrades = [
   "20261210013030_dom_order_integrity.sql",
   "20261210013035_dom_midtrans_snap.sql",
 ];
+const legacyOrderId = "40000000-0000-4000-8000-000000000001";
+const legacyProductId = "40000000-0000-4000-8000-000000000002";
 try {
   for (const name of [...baseline, ...upgrades]) {
+    if (name === upgrades[0]) {
+      // Exercise the upgrade with populated legacy tables, not only an empty schema.
+      await db.exec(`
+        insert into public.users(name,email,password,role) values('Legacy owner','legacy@example.test','retired-test-only','admin');
+        insert into categories(id,name,slug) values('40000000-0000-4000-8000-000000000003','Legacy QA','legacy-qa');
+        insert into products(id,category_id,name,price,stock,status,station)
+          values('${legacyProductId}','40000000-0000-4000-8000-000000000003','Legacy tea',20000,0,'available','bar');
+        insert into restaurant_tables(table_number) values(7);
+        insert into orders(id,order_number,customer_name,status,total_amount,source,payment_status,payment_method,table_number)
+          values('${legacyOrderId}','LEGACY-QA','Synthetic legacy customer','completed',20000,'customer','paid','xendit','7');
+        insert into order_items(order_id,product_id,quantity,price,subtotal) values('${legacyOrderId}','${legacyProductId}',1,20000,20000);
+        insert into payments(order_id,payment_method,payment_status,amount,provider,provider_order_id,provider_session_id)
+          values('${legacyOrderId}','xendit','paid',20000,'xendit','LEGACY-QA-PAY','legacy-qa-session');
+      `);
+    }
     const sql = (
       await readFile(
         new URL("../supabase/migrations/" + name, import.meta.url),
@@ -52,6 +70,66 @@ try {
     await db.exec(sql);
     console.log("Migration OK:", name);
   }
+  assert.equal(
+    (await db.query("select count(*)::int n from profiles")).rows[0].n,
+    0,
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "select payment_method,payment_status,table_number,customer_device_hash from orders where id=$1",
+        [legacyOrderId],
+      )
+    ).rows[0],
+    {
+      payment_method: "xendit",
+      payment_status: "paid",
+      table_number: "7",
+      customer_device_hash: null,
+    },
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "select provider,provider_order_id,provider_session_id from payments where order_id=$1",
+        [legacyOrderId],
+      )
+    ).rows[0],
+    {
+      provider: "xendit",
+      provider_order_id: "LEGACY-QA-PAY",
+      provider_session_id: "legacy-qa-session",
+    },
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "select product_name,station,price from order_items where order_id=$1",
+        [legacyOrderId],
+      )
+    ).rows[0],
+    { product_name: "Legacy tea", station: "bar", price: 20000 },
+  );
+  assert.deepEqual(
+    (
+      await db.query("select stock,status from products where id=$1", [
+        legacyProductId,
+      ])
+    ).rows[0],
+    { stock: 0, status: "out_of_stock" },
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from stock_movements where product_id=$1",
+        [legacyProductId],
+      )
+    ).rows[0].n,
+    0,
+  );
+  console.log(
+    "PASS: populated legacy orders, Xendit references and table context survive upgrade; labels reconcile without changing stock",
+  );
   await assert.rejects(
     db.exec(
       await readFile(
@@ -79,7 +157,10 @@ try {
     "insert into auth.identities(user_id,provider) values($1,'google'),($2,'google'),($3,'google')",
     [admin, cashier, guest],
   );
-  await db.query("insert into auth.sessions(id,user_id) values($1,$1),($2,$2),($3,$3)",[admin,cashier,guest]);
+  await db.query(
+    "insert into auth.sessions(id,user_id) values($1,$1),($2,$2),($3,$3)",
+    [admin, cashier, guest],
+  );
   assert.deepEqual(
     (await db.query("select role,active from profiles where id=$1", [guest]))
       .rows,
@@ -175,7 +256,11 @@ try {
     /Stok/,
   );
   assert.equal(
-    (await db.query("select count(*)::int n from orders")).rows[0].n,
+    (
+      await db.query("select count(*)::int n from orders where id<>$1", [
+        legacyOrderId,
+      ])
+    ).rows[0].n,
     1,
   );
   await assert.rejects(
@@ -394,6 +479,53 @@ try {
     "QA updated",
   );
   await db.query("delete from categories where id=$1", [managed]);
+  const beforeMetadata = (
+    await db.query("select * from products where id=$1", [product])
+  ).rows[0];
+  const beforeLedger = (
+    await db.query(
+      "select count(*)::int n from stock_movements where product_id=$1",
+      [product],
+    )
+  ).rows[0].n;
+  const metadata = productMetadataSchema.parse({
+    ...beforeMetadata,
+    name: "Kopi setelah edit",
+    stock: 100,
+    status: "available",
+  });
+  const fields = Object.entries(metadata);
+  await db.query(
+    `update products set ${fields.map(([key], index) => `"${key}"=$${index + 1}`).join(",")} where id=$${fields.length + 1}`,
+    [...fields.map(([, value]) => value), product],
+  );
+  const afterMetadata = (
+    await db.query("select stock,status from products where id=$1", [product])
+  ).rows[0];
+  assert.deepEqual(afterMetadata, {
+    stock: beforeMetadata.stock,
+    status: beforeMetadata.status,
+  });
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from stock_movements where product_id=$1",
+        [product],
+      )
+    ).rows[0].n,
+    beforeLedger,
+  );
+  assert.equal(
+    (
+      await db.query("select product_name from order_items where order_id=$1", [
+        order.id,
+      ])
+    ).rows[0].product_name,
+    "Kopi",
+  );
+  console.log(
+    "PASS: stale catalogue form cannot restore stock or rewrite inventory status, ledger and sale snapshots",
+  );
   await assert.rejects(
     db.query("insert into categories(name,slug) values('   ','qa-empty')"),
     /constraint/,
@@ -402,14 +534,27 @@ try {
   console.log(
     "PASS: anonymous cannot enumerate orders, mutate products or call privileged RPC; unassigned user cannot self-promote",
   );
-  await db.query("delete from auth.sessions where user_id=$1",[cashier]);
+  await db.query("delete from auth.sessions where user_id=$1", [cashier]);
   await db.exec("set role authenticated");
-  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[cashier]);
-  assert.equal((await db.query("select private.staff_role() role")).rows[0].role,null);
-  assert.equal((await db.query("select count(*)::int n from orders")).rows[0].n,0);
-  await assert.rejects(db.query("select staff_session_active($1,$1)",[cashier]),/permission denied/);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
+    cashier,
+  ]);
+  assert.equal(
+    (await db.query("select private.staff_role() role")).rows[0].role,
+    null,
+  );
+  assert.equal(
+    (await db.query("select count(*)::int n from orders")).rows[0].n,
+    0,
+  );
+  await assert.rejects(
+    db.query("select staff_session_active($1,$1)", [cashier]),
+    /permission denied/,
+  );
   await db.exec("reset role");
-  console.log("PASS: revoked staff session loses RLS access even with stale JWT claims");
+  console.log(
+    "PASS: revoked staff session loses RLS access even with stale JWT claims",
+  );
   const seed = await readFile(
     new URL("../supabase/seed/product_seed.sql", import.meta.url),
     "utf8",

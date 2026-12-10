@@ -88,6 +88,8 @@ Siapkan Google dan admin pertama sebelum jendela cutover. Terapkan order integri
 
 Backfill mengambil nama/station produk yang tersedia sekarang. Nama historis sebelum produk diganti tidak dapat dipulihkan; baris tanpa produk diberi label Menu historis. Order lama tetap menggunakan nomor/nama metode existing. Kolom created_by/recorded_by historis dibiarkan null karena pelakunya tidak dapat dibuktikan.
 
+Migration order integrity juga merekonsiliasi label ketersediaan terhadap saldo existing (0 habis, 1–10 rendah, selebihnya tersedia), dengan status inactive dipertahankan. Ini tidak mengubah saldo atau menambah gerakan stok. Saldo awal positif dicatat terpisah dengan label upgrade; setelah rollout, edit katalog tidak dapat mengirim saldo lama dari form, dan penyesuaian stok dilakukan melalui halaman stok.
+
 Rollback: sebelum cutover, fondasi profil dapat dibiarkan terpasang bersama aplikasi lama. Setelah cutover, utamakan forward fix dan hentikan trafik bila kontrak API tidak cocok. Jangan otomatis membuka kembali policy publik atau menghapus tabel baru. Pemulihan backup harus ditinjau terhadap transaksi yang dibuat setelah snapshot.
 
 ## Google OAuth dan admin pertama
