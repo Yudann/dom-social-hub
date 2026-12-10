@@ -11,7 +11,8 @@
     "test:db": "node tests/database.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:http": "node tests/http-smoke.mjs",
-    "check:payments": "node --env-file-if-exists=.env.local scripts/check-payments.mjs"
+    "check:payments": "node --env-file-if-exists=.env.local scripts/check-payments.mjs",
+    "test:maintenance": "node tests/maintenance-smoke.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

@@ -43,3 +43,7 @@ Kode dan pengujian: 6c07ae8091b4b840759303241634eac30d8e4de3. Dokumentasi dicata
 ## Persiapan Midtrans setelah penerimaan Auth
 
 Akun penguji dipertahankan; screenshot penolakan akses staf diterima. Pemeriksaan environment lokal menemukan key Midtrans belum tersedia. Template sandbox ditambahkan hanya pada .env.local yang diabaikan Git. Perintah npm run check:payments disiapkan untuk melaporkan kelengkapan tanpa menampilkan nilai secret. Migration O/M/C dan aktivasi online belum dilakukan; kredensial serta URL webhook publik harus disiapkan sebelum UAT provider.
+
+## Cutover produksi sandbox disetujui
+
+Pemilik mengonfirmasi cutover produksi dengan Midtrans tetap sandbox. Key sandbox terbukti membuat token Snap HTTP 201; browser menampilkan BCA VA, simulator resmi mencapai settlement, GET status/nominal/signature cocok. Ini probe provider sintetis Rp10.000, bukan pesanan LSP. Vercel CLI yudann dan project/repository diverifikasi; preview G84RoND8F4UhNX4yj11oTRaqvGdo READY. Snapshot baris publik dan definisi schema/policy/grant disimpan lokal di tmp/backups/lsp-before-cutover yang diabaikan Git; bukan pg_dump/PITR atau backup Auth/Storage lengkap. Mode DOM_MAINTENANCE_MODE menghentikan storefront, staf, checkout dan webhook dengan 503/Retry-After selama peralihan; health tetap dapat diperiksa. Migration baru hanya dijalankan setelah maintenance produksi terverifikasi.

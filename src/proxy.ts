@@ -2,6 +2,22 @@ import { verifiedStaffIdentity } from "@/lib/auth-session";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
+  if (process.env.DOM_MAINTENANCE_MODE === "true") {
+    return new NextResponse(
+      "Dom Social Hub sedang diperbarui. Silakan coba kembali beberapa saat lagi.",
+      {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "private, no-store",
+          "Retry-After": "60",
+        },
+      },
+    );
+  }
+  const path = request.nextUrl.pathname;
+  if (!/^\/(admin|cashier|kitchen|bar)(\/|$)/.test(path))
+    return NextResponse.next({ request });
   let response = NextResponse.next({ request });
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -49,7 +65,6 @@ export async function proxy(request: NextRequest) {
     unavailable.headers.set("Cache-Control", "private, no-store");
     return unavailable;
   }
-  const path = request.nextUrl.pathname;
   const required = path.startsWith("/admin")
     ? "admin"
     : path.startsWith("/cashier")
@@ -72,10 +87,5 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 export const config = {
-  matcher: [
-    "/admin/:path*",
-    "/cashier/:path*",
-    "/kitchen/:path*",
-    "/bar/:path*",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health$).*)"],
 };

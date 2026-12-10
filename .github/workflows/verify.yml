@@ -34,3 +34,15 @@ jobs:
             sleep 1
           done
           npm run test:http
+      - name: Maintenance cutover gate
+        env:
+          DOM_MAINTENANCE_MODE: "true"
+        run: |
+          npm start -- --port 3188 > /tmp/dom-maintenance.log 2>&1 &
+          dom_maintenance_pid=$!
+          trap 'kill "$dom_maintenance_pid"' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --output /dev/null http://localhost:3188/login; then break; fi
+            sleep 1
+          done
+          npm run test:maintenance
