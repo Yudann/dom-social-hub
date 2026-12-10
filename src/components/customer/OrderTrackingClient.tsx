@@ -43,7 +43,17 @@ export default function OrderTrackingClient({
   const [isConnected, setIsConnected] = useState(false);
   const [verificationSlow, setVerificationSlow] = useState(false);
 
+  const isFinished =
+    order.status === "completed" && order.payment_status === "paid";
+  const paymentEnded =
+    order.payment_status !== "paid" &&
+    (order.payment_status === "failed" || order.status === "cancelled");
+  const paymentNeedsReview =
+    Boolean(order.requires_review) ||
+    (order.payment_status === "paid" && order.status === "cancelled");
+
   useEffect(() => {
+    if (isFinished) return;
     const unsubscribe = subscribeCustomerOrders(
       [initialOrder.id],
       (row) => setOrder((current) => ({ ...current, ...row })),
@@ -70,7 +80,7 @@ export default function OrderTrackingClient({
       unsubscribe();
       window.clearInterval(timer);
     };
-  }, [initialOrder.id]);
+  }, [initialOrder.id, isFinished]);
 
   useEffect(() => {
     if (
@@ -109,7 +119,8 @@ export default function OrderTrackingClient({
 
   const currentRank = statusRank[order.status];
   const showPaymentState =
-    initialOrder.payment_method === "midtrans" && Boolean(returnState);
+    initialOrder.payment_method === "midtrans" &&
+    (Boolean(returnState) || paymentEnded || paymentNeedsReview);
   const statusCopy = useMemo(() => {
     if (order.status === "completed")
       return "Pesanan sudah selesai. Terima kasih sudah mampir!";
@@ -135,8 +146,7 @@ export default function OrderTrackingClient({
                 state={
                   order.payment_status === "paid"
                     ? "paid"
-                    : order.payment_status === "failed" ||
-                        returnState === "cancelled"
+                    : paymentEnded || returnState === "cancelled"
                       ? "incomplete"
                       : "verifying"
                 }
@@ -145,28 +155,33 @@ export default function OrderTrackingClient({
                 {order.payment_status === "paid" ? (
                   <>
                     <h1 className="text-xl font-bold tracking-tight text-brand-dark">
-                      Pembayaran berhasil
+                      {paymentNeedsReview
+                        ? "Pembayaran perlu diperiksa"
+                        : "Pembayaran berhasil"}
                     </h1>
                     <p className="mt-2 text-sm leading-6 text-neutral-600">
-                      Pembayaran sudah diterima. Pantau pesananmu dan cetak
-                      struk di bawah.
+                      {paymentNeedsReview
+                        ? "Pembayaran diterima untuk pesanan yang sudah dibatalkan. Hubungi kasir untuk tindak lanjut."
+                        : "Pembayaran sudah diterima. Pantau pesananmu dan cetak struk di bawah."}
                     </p>
                   </>
-                ) : order.payment_status === "failed" ||
-                  returnState === "cancelled" ? (
+                ) : paymentEnded || returnState === "cancelled" ? (
                   <>
                     <h1 className="text-xl font-bold tracking-tight text-brand-dark">
-                      Pembayaran belum selesai
+                      {paymentEnded
+                        ? "Pembayaran berakhir"
+                        : "Pembayaran belum selesai"}
                     </h1>
                     <p className="mt-2 text-sm leading-6 text-neutral-600">
-                      Pesananmu tersimpan. Periksa status pembayaran sebelum
-                      mencoba lagi.
+                      {paymentEnded
+                        ? "Pembayaran gagal atau kedaluwarsa dan pesanan dibatalkan. Pilih menu lagi untuk membuat pesanan baru."
+                        : "Pesananmu tersimpan. Periksa status pembayaran sebelum mencoba lagi."}
                     </p>
                     <Link
-                      href={`/payment/${order.id}`}
+                      href={paymentEnded ? "/menu" : `/payment/${order.id}`}
                       className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
                     >
-                      Lihat pembayaran
+                      {paymentEnded ? "Buat pesanan baru" : "Lihat pembayaran"}
                     </Link>
                   </>
                 ) : (
@@ -213,7 +228,11 @@ export default function OrderTrackingClient({
             <span
               className={`size-2 rounded-full ${isConnected ? "bg-brand-red" : "bg-brand-silver"}`}
             />
-            {isConnected ? "Pembaruan otomatis aktif" : "Menunggu pembaruan"}
+            {isFinished
+              ? "Pesanan selesai"
+              : isConnected
+                ? "Pembaruan otomatis aktif"
+                : "Menyambungkan pembaruan"}
           </div>
         </section>
 
@@ -221,7 +240,11 @@ export default function OrderTrackingClient({
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-bold">Perjalanan Pesanan</h2>
             <span className="text-xs font-medium text-neutral-500">
-              {isConnected ? "Status langsung" : "Memuat status"}
+              {isFinished
+                ? "Status akhir"
+                : isConnected
+                  ? "Status langsung"
+                  : "Status terakhir tersimpan"}
             </span>
           </div>
           <div className="space-y-5">

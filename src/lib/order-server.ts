@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
-import { canReadCustomerOrder } from "@/lib/order-access";
+import { canReadCustomerOrder, OrderNotFoundError } from "@/lib/order-access";
 import { getCurrentUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 export const DEVICE_COOKIE = "dom-order-device";
@@ -26,14 +26,14 @@ const selection =
   "*,order_items(*,product:products(name,station,category:categories(name)))";
 export async function getOrderById(id: string) {
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
-    throw new Error("Pesanan tidak ditemukan");
+    throw new OrderNotFoundError();
   const { data, error } = await getSupabaseAdmin()
     .from("orders")
     .select(selection)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Pesanan belum dapat dimuat");
-  if (!data) throw new Error("Pesanan tidak ditemukan");
+  if (!data) throw new OrderNotFoundError();
   if (
     !canReadCustomerOrder(
       data,
@@ -41,7 +41,7 @@ export async function getOrderById(id: string) {
       Boolean(await getCurrentUser()),
     )
   )
-    throw new Error("Pesanan tidak ditemukan");
+    throw new OrderNotFoundError();
   const {
     customer_device_hash: _privateHash,
     request_key: _requestKey,

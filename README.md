@@ -2,7 +2,7 @@
 
 Sistem manajemen kafe untuk menu QR, pemesanan tanpa login pelanggan, POS, antrean Kitchen/Bar, stok, staf Google, serta pembayaran Midtrans Snap sandbox.
 
-**Status 10 Desember 2026:** implementasi upgrade tersedia pada branch `codex/srs-sdd-alignment`. Fondasi profil Auth sudah diterapkan pada Supabase **LSP**. Cutover akses dan pembayaran belum diterapkan ke produksi: provider Google, admin pertama, serta kredensial sandbox Midtrans perlu disiapkan pemilik. Push branch tidak membuktikan deployment atau integrasi live berhasil.
+**Status 10 Desember 2026:** upgrade sudah di-merge ke `main` dan dirilis ke [domain produksi](https://dom-social.webuildy.id/). Google Auth/admin login-logout dikonfirmasi pemilik. Migration O/M/C diterapkan atomik ke LSP; BCA VA dan QRIS **sandbox** diuji dari checkout sampai webhook, tracking dan struk. Ini bukan aktivasi pembayaran uang nyata. Cakupan UAT dan NFR yang belum terbukti tercatat di docs/TEST_RESULTS.md.
 
 - [Setup dan urutan upgrade](docs/SETUP.md)
 - [Matriks seluruh FR/NFR dan bukti](docs/KESESUAIAN_DOKUMEN.md)
@@ -71,4 +71,4 @@ Next.js 16.5.1 App Router, React 19.2.8, TypeScript, Tailwind 4, Supabase Postgr
 | Laporan                  | `src/lib/reporting.ts`, `src/components/dashboard/ReportView.tsx`                                                 |
 | Uji                      | `tests/domain.test.mjs`, `tests/database.mjs`, `tests/http-smoke.mjs`                                             |
 
-Repository: [Yudann/dom-social-hub](https://github.com/Yudann/dom-social-hub). Domain historis: [dom-social.webuildy.id](https://dom-social.webuildy.id/). Pemilik perlu memastikan domain tujuan saat cutover.
+Repository: [Yudann/dom-social-hub](https://github.com/Yudann/dom-social-hub). Domain produksi terverifikasi: [dom-social.webuildy.id](https://dom-social.webuildy.id/). Pembayaran online tetap sandbox sampai ada persetujuan dan implementasi produksi tersendiri.

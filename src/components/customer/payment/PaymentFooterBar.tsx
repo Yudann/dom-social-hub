@@ -18,6 +18,9 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
     order.payment_status ?? "pending",
   );
   const router = useRouter();
+  const paymentEnded =
+    paymentStatus !== "paid" &&
+    (paymentStatus === "failed" || order.status === "cancelled");
 
   useEffect(() => {
     if (order.payment_method !== "midtrans") return;
@@ -25,6 +28,8 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
       router.replace(`/orders/${order.id}?payment=success`);
       return;
     }
+    if (paymentStatus === "failed" && order.payment_status !== "failed")
+      router.refresh();
     const unsubscribe = subscribeCustomerOrders([order.id], (row) => {
       if (row.payment_status) setPaymentStatus(row.payment_status);
     });
@@ -40,7 +45,13 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
       unsubscribe();
       window.clearInterval(interval);
     };
-  }, [order.id, order.payment_method, paymentStatus, router]);
+  }, [
+    order.id,
+    order.payment_method,
+    order.payment_status,
+    paymentStatus,
+    router,
+  ]);
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 backdrop-blur">
@@ -53,9 +64,22 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-2xl">
-            <Link href={`/orders/${order.id}`}>Lihat Status</Link>
+          <Button
+            variant="outline"
+            className="min-h-11 rounded-2xl"
+            render={<Link href={`/orders/${order.id}`} />}
+          >
+            Lihat Status
           </Button>
+
+          {order.payment_method === "midtrans" && paymentEnded && (
+            <Button
+              className="min-h-11 rounded-2xl"
+              render={<Link href="/menu" />}
+            >
+              Buat pesanan baru
+            </Button>
+          )}
 
           {order.payment_method === "midtrans" &&
             paymentStatus !== "paid" &&
@@ -63,11 +87,7 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
             order.status !== "cancelled" && (
               <MidtransCheckoutButton
                 orderId={order.id}
-                label={
-                  paymentStatus === "failed"
-                    ? "Coba pembayaran lagi"
-                    : "Lanjut ke pembayaran"
-                }
+                label="Lanjut ke pembayaran"
                 className="rounded-2xl px-6"
               />
             )}
@@ -86,7 +106,9 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
         >
           {paymentStatus === "paid"
             ? "Pembayaran berhasil diterima."
-            : "Status pembayaran akan diperbarui otomatis."}
+            : paymentEnded
+              ? "Pembayaran gagal atau kedaluwarsa. Pilih menu lagi untuk membuat pesanan baru."
+              : "Status pembayaran akan diperbarui otomatis."}
         </p>
       )}
     </div>

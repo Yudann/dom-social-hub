@@ -1,6 +1,23 @@
 # Hasil pemeriksaan Dom Social Hub
 
-Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasil ini memisahkan pengujian otomatis, observasi UI, pemeriksaan statis, dan layanan live. Tidak ada transaksi customer/merchant nyata dibuat untuk mengklaim kelulusan.
+Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasil ini memisahkan pengujian otomatis, observasi UI, pemeriksaan statis, dan layanan live. Tidak ada pembayaran uang nyata. Transaksi QA sandbox yang benar-benar dibuat dijelaskan pada checkpoint produksi berikut.
+
+## Penerimaan produksi dan Midtrans sandbox
+
+Cutover produksi disetujui pemilik. Main sudah dirilis di https://dom-social.webuildy.id. O/M/C diterapkan atomik sebagai `dom_production_cutover` server 20261210155523. Enam constraint histori divalidasi oleh server migration 20261210162028 setelah preflight menghasilkan nol pelanggaran; tidak ada constraint Dom yang tertunda.
+
+- Pemilik mengonfirmasi login Google admin, /admin/users, serta logout yang menutup akses pada HTTPS produksi. Screenshot akun tanpa akses juga diterima; akun penguji dipertahankan.
+- Browser Chromium produksi membuat dua pesanan customer QA, tanpa nomor telepon: BCA VA dan QRIS, masing-masing Rp10.000. Snap menampilkan kedua kanal setelah parameter QRIS diperbaiki ke other_qris. Simulator resmi menghasilkan settlement; LSP menyimpan paid dan struk menampilkan Lunas.
+- Log request Vercel membuktikan webhook publik POST /api/payments/midtrans/notification HTTP 200 untuk pending/settlement. Duplikasi settlement dikirim ulang dua kali HTTP 200; signature palsu 401; nominal salah dengan signature valid 400. Notifikasi pending lama yang masih signed diterima untuk verifikasi authoritative; pembayaran tetap paid.
+- Expiry nyata diuji melalui order customer API dengan body total/price 1 dan paid; server tetap menghasilkan pending dan total Rp10.000. Harness server memakai reservasi unik dan token Snap satu menit (durasi normal aplikasi tetap 60 menit). Provider expire diterima webhook; cancelled/failed dan stock_restored_at tersimpan. Dua replay expiry HTTP 200 tidak menambah stok lagi.
+- Satu payment per order tetap terjaga. Ledger produk QA memuat saldo awal 5, tiga pengurangan masing-masing 1, dan satu pemulihan expiry 1; saldo akhir 3, produk QA inactive. Dua order paid QA diakhiri completed melalui RPC berurutan agar tidak tertinggal pada antrean. Order ketiga berakhir cancelled/failed melalui webhook expiry.
+- Event Supabase → SSE guest benar-benar diterima pada browser; payload hanya id/status/payment_status. UI/struk berubah Processing lalu Completed tanpa reload. Ini bukti satu alur, bukan SLA latensi atau load test.
+- Dari perangkat tanpa cookie, history endpoint mengembalikan []; stream ditolak 404; tidak ada data QA yang bocor dari halaman order. Uji ini menemukan error umum halaman privat/missing; kini batas not-found ditangani secara khusus dan gangguan database tetap dibedakan. Next streaming dapat memakai HTTP 200 untuk UI not-found; endpoint Snap untuk order tidak tersedia mengembalikan 404.
+- Perbandingan snapshot membuktikan 59 order, 59 payment, 87 item, 4 users dan 2 profiles sebelum cutover tetap ada dengan nilai bidang lama yang sama. Saldo 20 produk asli tidak berubah; label stok direkonsiliasi. Sesudah QA terdapat 62 order, 62 payment, dan satu tambahan produk QA nonaktif. **Dua payment QA total Rp20.000 adalah simulasi dan ikut ringkasan paid, bukan penerimaan uang nyata.**
+- HTTP otorisasi produksi awal: 18 pemeriksaan PASS. Regresi tambahan checkout/status untuk order tidak valid: HTTP 404, sehingga rangkaian menjadi 20 pemeriksaan, lulus pada production server lokal sebelum rilis perbaikan.
+- Gate maintenance diuji aktual: halaman/staf/checkout/webhook 503, Retry-After 60/no-store, health JSON tetap terpisah. Domain publik terbukti 503 sebelum SQL dan kembali normal setelah rilis.
+
+Screenshot lokal (diabaikan Git): output/playwright/production-qris-paid-mobile.png dan production-qris-completed-mobile.png. Probe provider terpisah DOM-QA-* juga dibuat dan disimulasikan; probe itu bukan order LSP. Backup adalah snapshot tabel publik dan definisi schema/policy/grant lokal, bukan pg_dump/PITR atau backup Auth/Storage penuh. Rincian operasional di CUTOVER_20261210.md.
 
 ## Penerimaan Google Auth localhost
 
@@ -10,7 +27,7 @@ Permintaan aktual lokal tanpa cookie: `/api/auth/me` 401, `/api/admin/users` 403
 
 Login normal sempat HTTP 431 sementara tanpa cookie HTTP 200; header cookie sintetis 18 KB mereproduksi 431. Incognito berhasil menurut pemilik. Cookie browser asli tidak diukur, sehingga penyebab cookie tertentu belum dibuktikan. Log hydration dengan atribut `bis_*` mengarah ke ekstensi. Tidak ada bypass pemeriksaan sesi atau peningkatan batas header sebagai perbaikan.
 
-Penerimaan ini belum membuktikan OAuth akun kedua, perubahan role/penonaktifan live, expiry alamiah, callback deployment, atau hardening tabel legacy sebelum cutover. Lihat AUTH_ACCEPTANCE.md.
+Ini checkpoint localhost sebelum cutover; penerimaan produksi di atas menambah bukti callback dan hardening. Perubahan role/penonaktifan empat role dan expiry alamiah belum diuji lengkap. Lihat AUTH_ACCEPTANCE.md.
 
 ## Pemeriksaan otomatis
 
@@ -19,8 +36,8 @@ Penerimaan ini belum membuktikan OAuth akun kedua, perubahan role/penonaktifan l
 | npm run lint      | PASS                    | ESLint seluruh source                                                                                                      |
 | npm run typecheck | PASS                    | next typegen dan tsc; versi Next.js 16.5.1                                                                                 |
 | npm test          | PASS, 9 test            | metadata produk/stok awal, signature, fraud/status, nominal, tanggal WIB, revenue, cart varian, ownership                  |
-| npm run test:db   | PASS                    | baseline dan 5 migration baru pada PostgreSQL PGlite, dengan fixture Auth/Storage                                          |
-| npm run test:http | PASS, 18 pemeriksaan    | request aktual Next.js: API tanpa sesi/legacy cookie, route guard, callback OAuth error, invalid webhook/stream, guest POS |
+| npm run test:db   | PASS                    | baseline dan 6 migration baru pada PostgreSQL PGlite, dengan fixture Auth/Storage                                          |
+| npm run test:http | PASS, 20 pemeriksaan    | request aktual Next.js: API tanpa sesi/legacy cookie, route guard, callback OAuth error, invalid webhook/stream, guest POS |
 | npm run build     | PASS, Next.js 16.5.1    | Build awal 16.3.6 dan build 16.5.1 lulus; perubahan sesi terakhir diperiksa ulang pada checkpoint akhir                    |
 | npm audit         | PASS, 0 vulnerabilities | Setelah pembaruan Next.js 16.5.1 dan dependency kompatibel; bukan jaminan tidak ada kerentanan yang belum terdaftar        |
 | git diff --check  | PASS                    | Tidak ditemukan whitespace error; berkas perubahan dinormalisasi ke LF                                              |
@@ -80,7 +97,8 @@ Request dilakukan terhadap server lokal yang berjalan. Tidak ada cookie Auth val
 - Stream tanpa id valid → 400.
 - Semua area staf → 307 /login?error=session.
 - OAuth error callback → 307 /login?error=oauth.
-- Pembuatan order dengan source cashier oleh guest → 403. Tidak ada order live dibuat.
+- Pembuatan order dengan source cashier oleh guest → 403. Rangkaian HTTP smoke ini tidak membuat order.
+- Checkout/status Midtrans dengan id tidak valid → 404; berbeda dari kegagalan konfigurasi/gateway 503.
 
 ## Observasi browser
 
@@ -106,7 +124,7 @@ Data katalog existing pada screenshot menampilkan foto minuman untuk Crispy Chic
 
 Artefak lokal (diabaikan Git): output/playwright/login-mobile.png, login-access-desktop.png, dan menu-production-mobile.png. Pengamatan ini tidak mencakup UI admin/staf yang memerlukan akun Google aktif.
 
-## Pemeriksaan live Supabase/Vercel
+## Audit awal layanan sebelum cutover (historis)
 
 Pemilik mengonfirmasi LSP. Target URL environment Vercel cocok dengan ref ypxnafqbeoilefllmner. Nama/target variabel ditinjau tanpa menampilkan secret.
 
@@ -120,7 +138,7 @@ Pemilik mengonfirmasi LSP. Target URL environment Vercel cocok dengan ref ypxnaf
 - Data baseline: 20 produk, pembayaran manual paid 32, manual pending 21, Xendit paid 6, Xendit pending 0.
 - Tidak ada pembayaran ganda per order atau produk invalid pada preflight.
 - Advisor security memberi dua INFO rls_enabled_no_policy untuk customers/payments. Akses browser pada payments memang ditolak; customers adalah tabel legacy. [Penjelasan advisor](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
-- Policy permisif legacy dan Storage anonim masih ada di live sampai cutover. Implementasi hardening **belum boleh disebut telah aktif di production**.
+- Saat audit awal, policy permisif legacy dan Storage anonim masih ada. Kini C sudah diterapkan, sebagaimana postflight di atas.
 
 ## Pemeriksaan statis
 
@@ -132,13 +150,13 @@ Kode server-only, jalur role, constraint/grants, shared WIB/report metrics, hist
 
 | Area        | Tindakan / bukti yang belum ada                                                                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Google      | Provider/bootstrap/login/logout admin localhost dikonfirmasi; tersisa akun kedua tanpa role, perubahan/nonaktif empat role, expiry dan callback deployment                                          |
+| Google      | Login/logout admin localhost dan HTTPS produksi dikonfirmasi; tersisa perubahan/nonaktif empat role dan expiry alami                                          |
 | Admin/staf  | Uji UI tambah/ubah/nonaktif produk, kategori, varian, upload WebP Storage, stok masuk/keluar, meja/QR, role/simpan/penonaktifan                                                            |
-| Midtrans    | Sandbox keys + signature key, webhook HTTPS, token popup QRIS/BCA, pending/paid/failed/expired, callback sebelum/sesudah webhook, retry/tutup popup, bad signature dan mismatch end-to-end |
+| Midtrans    | BCA/QRIS pending/settlement, webhook, signature/mismatch/replay lulus live; expiry provider nyata lulus; tersisa cancel/deny nyata, tutup/retry popup dan variasi urutan callback/webhook |
 | Operasional | Cash POS/QR customer, uang diterima/kembalian, pager collision, station campuran order-level, suara dan notifikasi, struk                                                                  |
-| Realtime    | Event Supabase → staf/SSE guest, reconnect, cookie perangkat salah, latensi pada Vercel                                                                                                    |
+| Realtime    | SSE guest/status/struk dan cookie perangkat salah lulus live; tersisa staf Realtime/suara, reconnect berkepanjangan dan pengukuran latensi/load                                                                                                    |
 | Reporting   | Cocokkan dashboard/Reports/kasir pada rentang/source/metode sama dengan data UAT                                                                                                           |
 | NFR         | Multi-connection stock contention, 30 pengguna, SLA response/event/checkout/webhook/report, Safari/Firefox/touch, availability 95%, backup restore                                         |
-| Rollout     | Migration O/M/C dan kode baru dirilis dalam satu jendela cutover setelah admin Google siap; belum deploy produksi                                                                          |
+| Rollout     | Cutover main + O/M/C + validasi constraint selesai; backup restore dan seluruh UAT operasional belum terbukti                                                                          |
 
 Panduan field, URL dan urutan ada pada SETUP.md. PDF sumber tidak diedit. CI workflow disertakan; kelulusan CI remote harus dibuktikan terpisah dari hasil lokal.

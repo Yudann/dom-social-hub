@@ -179,6 +179,26 @@ try {
     ),
   );
   console.log("Migration OK: dom_access_cutover with a verified Google admin");
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261210161932_dom_validate_constraints.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from pg_constraint where connamespace='public'::regnamespace and conname like 'dom_%' and not convalidated",
+      )
+    ).rows[0].n,
+    0,
+  );
+  console.log(
+    "PASS: historic rows satisfy all deferred Dom constraints after access cutover; validation complete",
+  );
   await db.query("select manage_staff_access($1,$2,'cashier',true)", [
     admin,
     cashier,

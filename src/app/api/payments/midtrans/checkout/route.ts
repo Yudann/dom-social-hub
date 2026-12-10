@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOrderById } from "@/lib/order-server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createSnap, midtransConfig } from "@/lib/midtrans";
+import { OrderNotFoundError } from "@/lib/order-access";
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (typeof body?.orderId !== "string")
@@ -50,7 +51,12 @@ export async function POST(request: Request) {
       .eq("provider_order_id", payment.provider_order_id);
     if (saveError) throw saveError;
     return NextResponse.json({ token: snap.token });
-  } catch {
+  } catch (error) {
+    if (error instanceof OrderNotFoundError)
+      return NextResponse.json(
+        { message: "Pesanan tidak ditemukan." },
+        { status: 404 },
+      );
     return NextResponse.json(
       {
         message:

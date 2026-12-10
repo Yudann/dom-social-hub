@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getOrderById } from "@/lib/order-server";
+import { getOrderForPage } from "@/lib/order-page";
 import OrderTrackingClient from "@/components/customer/OrderTrackingClient";
 import { Order } from "@/types/order";
 
@@ -14,7 +14,7 @@ export default async function Page({
   const { id } = await params;
   const { payment } = await searchParams;
 
-  const order = (await getOrderById(id)) as Order;
+  const order = (await getOrderForPage(id)) as Order;
   return (
     <OrderTrackingClient
       initialOrder={order}

@@ -4,9 +4,9 @@
 
 Pemilik mengonfirmasi **LSP**, project ref `ypxnafqbeoilefllmner`, sebagai target. Project Vercel `dom-social-hub` terhubung ke repository yang dimaksud; URL Supabase pada environment Vercel cocok dengan LSP.
 
-Pemeriksaan 10 Desember 2026: 20 produk, 59 order, 59 pembayaran, 4 pengguna lama. Pembayaran: 32 manual paid, 21 manual pending, 6 Xendit paid, **0 Xendit pending**. Tidak ditemukan pembayaran ganda per order atau produk dengan stok/harga negatif/kategori atau station kosong.
+Pemeriksaan awal sebelum cutover 10 Desember 2026: 20 produk, 59 order, 59 pembayaran, 4 pengguna lama. Pembayaran: 32 manual paid, 21 manual pending, 6 Xendit paid, **0 Xendit pending**. Tidak ditemukan pembayaran ganda per order atau produk dengan stok/harga negatif/kategori atau station kosong.
 
-Google provider kini aktif dan admin pertama telah di-bootstrap. Pemilik mengonfirmasi login Google, akses `/admin/users`, logout yang menutup akses, dan login ulang pada localhost lewat Incognito. Fondasi profil Google dan validasi sesi telah diterapkan live. Migration lainnya merupakan paket rollout yang telah diuji terisolasi. Tidak ada transaksi, produk, atau akun lama yang dihapus.
+Google provider kini aktif dan admin pertama telah di-bootstrap. Pemilik mengonfirmasi login Google, akses `/admin/users`, logout yang menutup akses, dan login ulang pada localhost lewat Incognito. Fondasi profil Google dan validasi sesi telah diterapkan live. Migration order/payment/access cutover juga sudah diterapkan atomik sebagai `dom_production_cutover`, versi server `20261210155523`. Kode baru sudah berada pada main dan domain produksi. BCA VA/QRIS sandbox, webhook dan struk/tracking diuji nyata; tidak ada dana nyata dipindahkan. Tidak ada transaksi, produk, atau akun lama yang dihapus.
 
 ## Environment
 
@@ -27,7 +27,7 @@ Gunakan Node.js 24 LTS. Salin `.env.example` menjadi `.env.local`; file ini diab
 
 `AUTH_SESSION_SECRET` tidak lagi digunakan kode upgrade. Hapus dari environment setelah rollback ke kode lama tidak dibutuhkan. Google Client ID/Secret diisi pada dashboard Supabase provider Google, bukan pada aplikasi.
 
-Pada pemeriksaan Vercel, variabel Midtrans belum tersedia. Environment lokal telah dipulihkan dari project yang cocok tanpa menampilkan nilainya; jangan salin nilai itu ke dokumentasi.
+Pada audit awal, variabel Midtrans belum tersedia. Saat cutover, key sandbox sudah diverifikasi dan dipasang pada production serta preview branch khusus; jangan mengganti dengan key production. Environment lokal telah dipulihkan dari project yang cocok tanpa menampilkan nilainya; jangan salin nilai itu ke dokumentasi.
 
 ## Database baru
 
@@ -52,7 +52,8 @@ Jangan menjalankan seluruh folder migration dengan urutan alfabet. Repository me
 17. `20261210013030_dom_order_integrity.sql`.
 18. `20261210013035_dom_midtrans_snap.sql`.
 19. `20261210020241_dom_access_cutover.sql`.
-20. Opsional, `supabase/seed/product_seed.sql` untuk katalog **sintetis**. Jangan gunakan seed demo pada production berisi katalog nyata.
+20. `20261210161932_dom_validate_constraints.sql`, setelah pemeriksaan data lama.
+21. Opsional, `supabase/seed/product_seed.sql` untuk katalog **sintetis**. Jangan gunakan seed demo pada production berisi katalog nyata.
 
 `restaurant_tables.sql` adalah baseline alternatif dan tidak boleh dijalankan setelah migration 004. Tambahkan meja melalui admin; migration tidak mengarang 20 meja aktif di database berisi data.
 
@@ -70,7 +71,7 @@ Jalankan `supabase/setup/upgrade_preflight.sql`. Tinjau:
 - policy Storage tambahan di luar nama historis yang telah diaudit;
 - admin Google aktif sebelum cutover.
 
-Constraint baru tidak memperbaiki diam-diam data lama yang tidak valid. Constraint berlabel NOT VALID melindungi penulisan baru; validasi data historis dilakukan setelah rekonsiliasi. Unique payment/pager akan menolak migration jika ditemukan konflik.
+Constraint baru tidak memperbaiki diam-diam data lama yang tidak valid. Constraint berlabel NOT VALID melindungi penulisan baru; pada LSP enam constraint tersebut sudah divalidasi setelah rekonsiliasi tanpa pelanggaran, melalui `dom_validate_constraints` versi server `20261210162028` (file repo `20261210161932_dom_validate_constraints.sql`). Unique payment/pager akan menolak migration jika ditemukan konflik.
 
 ### Urutan dan status
 
@@ -78,19 +79,25 @@ Constraint baru tidak memperbaiki diam-diam data lama yang tidak valid. Constrai
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | 20261210013011_dom_auth_access.sql              | **Sudah diterapkan ke LSP**, server migration version `20261210020403`, nama `dom_auth_access`; jangan jalankan lagi |
 | 20261210021830_dom_staff_session_validation.sql | **Sudah diterapkan ke LSP**, server version `20261210022003`; validasi sesi aktif untuk API/RLS                      |
-| 20261210013030_dom_order_integrity.sql          | Belum diterapkan live; menambah varian, snapshot/backfill, pager, request key, ledger dan RPC atomik                 |
-| 20261210013035_dom_midtrans_snap.sql            | Belum diterapkan live; mengubah RPC konfirmasi tunai dan pilihan provider                                            |
-| 20261210020241_dom_access_cutover.sql           | Belum diterapkan live; menutup grant/policy lama dan memasang role RLS/Storage; menolak jika admin Google belum ada  |
+| 20261210013030_dom_order_integrity.sql | **Sudah diterapkan** sebagai bagian bundle atomik dom_production_cutover, server version 20261210155523; jangan jalankan ulang |
+| 20261210013035_dom_midtrans_snap.sql | **Sudah diterapkan** dalam bundle server 20261210155523 yang sama |
+| 20261210020241_dom_access_cutover.sql | **Sudah diterapkan** dalam bundle server 20261210155523; akses legacy users/order anonim dicabut |
 
 Versi server untuk fondasi dibuat oleh connector. Migration historis juga memiliki pemetaan versi berbeda. **Jangan memakai `supabase db push` atau repair history secara membabi buta.** Pada upgrade LSP gunakan isi SQL yang belum diterapkan, berurutan, dan catat versi server hasil penerapannya.
 
-Siapkan Google dan admin pertama sebelum jendela cutover. Terapkan order integrity, Midtrans, dan access cutover saat trafik dihentikan, lalu rilis kode upgrade dengan environment yang lengkap. Kode lama memanggil signature RPC tunai yang berbeda; jangan membiarkan dua versi kode melayani kasir bersamaan setelah peralihan.
+Cutover LSP sudah selesai; langkah berikut merupakan prosedur upgrade untuk target lain atau referensi operasi, bukan instruksi mengulang migration pada LSP. Siapkan Google dan admin pertama sebelum jendela cutover. Terapkan order integrity, Midtrans, dan access cutover saat trafik dihentikan, lalu rilis kode upgrade dengan environment yang lengkap. Kode lama memanggil signature RPC tunai yang berbeda; jangan membiarkan dua versi kode melayani kasir bersamaan setelah peralihan.
 
 Backfill mengambil nama/station produk yang tersedia sekarang. Nama historis sebelum produk diganti tidak dapat dipulihkan; baris tanpa produk diberi label Menu historis. Order lama tetap menggunakan nomor/nama metode existing. Kolom created_by/recorded_by historis dibiarkan null karena pelakunya tidak dapat dibuktikan.
 
 Migration order integrity juga merekonsiliasi label ketersediaan terhadap saldo existing (0 habis, 1–10 rendah, selebihnya tersedia), dengan status inactive dipertahankan. Ini tidak mengubah saldo atau menambah gerakan stok. Saldo awal positif dicatat terpisah dengan label upgrade; setelah rollout, edit katalog tidak dapat mengirim saldo lama dari form, dan penyesuaian stok dilakukan melalui halaman stok.
 
 Rollback: sebelum cutover, fondasi profil dapat dibiarkan terpasang bersama aplikasi lama. Setelah cutover, utamakan forward fix dan hentikan trafik bila kontrak API tidak cocok. Jangan otomatis membuka kembali policy publik atau menghapus tabel baru. Pemulihan backup harus ditinjau terhadap transaksi yang dibuat setelah snapshot.
+
+Hasil cutover, data QA yang dipertahankan, serta keterbatasan backup tercatat pada [CUTOVER_20261210.md](CUTOVER_20261210.md).
+
+Mode maintenance memakai `DOM_MAINTENANCE_MODE=true` pada deployment server: storefront, staf, checkout dan webhook merespons 503 + Retry-After 60; `/api/health` tetap dapat diperiksa. Set false dan redeploy setelah SQL/config siap. Mengubah env tanpa deployment baru tidak mengubah instance Vercel yang sudah berjalan. Jalankan `npm run test:maintenance` terhadap server yang sengaja dinyalakan dalam mode ini.
+
+Snapshot cutover tersimpan lokal pada `tmp/backups/lsp-before-cutover` (diabaikan Git): data tabel publik serta definisi fungsi/policy/grant. Ini bukan pg_dump/PITR atau backup Auth/Storage lengkap. Ambil backup platform sebelum operasi lain yang memerlukan pemulihan penuh.
 
 ## Google OAuth dan admin pertama
 

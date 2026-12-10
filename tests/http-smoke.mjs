@@ -48,3 +48,18 @@ const pos = await fetch(base + "/api/orders", {
 });
 assert.equal(pos.status, 403);
 console.log("PASS guest cannot create POS orders; no live order was created");
+for (const path of [
+  "/api/payments/midtrans/checkout",
+  "/api/payments/midtrans/status",
+]) {
+  const response = await fetch(base + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId: "not-a-uuid" }),
+  });
+  assert.equal(response.status, 404);
+  console.log(
+    "PASS invalid or unavailable order is 404, not a gateway outage",
+    path,
+  );
+}

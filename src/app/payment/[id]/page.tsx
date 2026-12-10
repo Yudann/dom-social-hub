@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getOrderById } from "@/lib/order-server";
+import { getOrderForPage } from "@/lib/order-page";
 import { notFound, redirect } from "next/navigation";
 import PaymentHeader from "@/components/customer/payment/PaymentHeader";
 import PaymentSummaryCard from "@/components/customer/payment/PaymentSummaryCard";
@@ -23,7 +23,7 @@ export default async function Page({
     notFound();
   }
 
-  const order = await getOrderById(id);
+  const order = await getOrderForPage(id);
   if (!order) {
     notFound();
   }

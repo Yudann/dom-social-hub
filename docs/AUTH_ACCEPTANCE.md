@@ -40,15 +40,14 @@ HTTP 431 berarti header terlalu besar. Pada kejadian awal, request tanpa cookie 
 
 Atribut bis_skin_checked, bis_register, dan __processed_* pada hydration log mengarah ke ekstensi yang menyisipkan DOM. Uji tanpa ekstensi; jangan menutupi hydration error global dengan suppressHydrationWarning. Jangan membagikan URL callback berisi code, token, cookie atau screenshot secret.
 
-## Batas kesiapan produksi
+## Penerimaan produksi dan batas berikutnya
 
-Auth inti localhost telah melewati penerimaan admin di atas. Ini **belum** pernyataan bahwa aplikasi produksi sudah aman atau sudah memakai Google.
+Kode baru sudah dirilis dari main ke https://dom-social.webuildy.id setelah persetujuan pemilik. Pemilik mengonfirmasi konfigurasi callback/origin dan login admin → /admin/users → logout yang menutup akses pada HTTPS produksi. Migration O/M/C sudah diterapkan atomik dalam server version 20261210155523; akses anon ke users/orders dan penulisan produk dicabut. Akun Google penguji serta seluruh akun lama tetap disimpan.
 
-- Kode upgrade belum dipromosikan ke produksi; gunakan aplikasi/branch yang benar.
-- Verifikasi domain tujuan. Tambahkan origin domain itu pada Google OAuth client dan URL tepat `https://<domain>/auth/callback` pada Supabase Redirect URLs. Callback Google tetap `https://ypxnafqbeoilefllmner.supabase.co/auth/v1/callback`.
-- Jangan mengganti Site URL yang dipakai aplikasi lain tanpa memahami dampaknya pada project LSP bersama. Pakai allowlist eksplisit untuk localhost dan deployment tujuan.
-- Grant/policy legacy, termasuk public.users, belum dicabut sebelum cutover. Audit privilege masih menunjukkan SELECT users tersedia bagi anon/authenticated; role profil baru tidak dengan sendirinya mengamankan tabel legacy. Jangan mengklaim hardening produksi selesai sebelum migration C diterapkan dan diverifikasi.
-- Cabut legacy grants bersama rollout kode baru dan migration O → M → C pada maintenance window sesuai SETUP. Login password aplikasi lama bergantung pada akses users sehingga pencabutan tersendiri dapat memutus aplikasi lama.
-- Sesudah cutover, verifikasi login/logout pada HTTPS, akun tanpa role, setiap role, API, Storage dan Realtime menggunakan akun nyata. Midtrans sandbox tetap memerlukan konfigurasi sendiri.
+HTTP produksi tanpa sesi menolak API/halaman staf. Ini menambah bukti live atas pengujian profil/RLS; tidak membuktikan seluruh aksi CRUD empat role. Alur OAuth akun kedua tanpa akses sudah ditunjukkan pada screenshot pemilik, sedangkan UAT perubahan role/penonaktifan empat role, expiry alami, dan Storage upload masih perlu bukti spesifik.
+
+Redirect aplikasi produksi: https://dom-social.webuildy.id/auth/callback. Callback Google tetap https://ypxnafqbeoilefllmner.supabase.co/auth/v1/callback. Localhost tetap diizinkan untuk pengembangan. Secret Google hanya di dashboard provider; secret Midtrans hanya di environment server.
+
+Advisor terakhir menampilkan INFO RLS tanpa policy untuk customers/payments (payments server-only) dan WARN leaked-password protection disabled. Aplikasi memakai login Google; warning password itu bukan bukti OAuth bocor dan perlu ditinjau jika password Auth akan digunakan. Jangan membuka policy public hanya untuk menghilangkan INFO.
 
 Rujukan aktif: [SETUP](SETUP.md), [hasil pemeriksaan](TEST_RESULTS.md), [matriks SRS/SDD](KESESUAIAN_DOKUMEN.md).

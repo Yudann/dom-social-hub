@@ -1,3 +1,10 @@
+export class OrderNotFoundError extends Error {
+  constructor() {
+    super("Pesanan tidak ditemukan");
+    this.name = "OrderNotFoundError";
+  }
+}
+
 export function canReadCustomerOrder(
   order: { source: string | null; customer_device_hash?: string | null },
   deviceHash: string | null,

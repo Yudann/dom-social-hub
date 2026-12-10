@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOrderById } from "@/lib/order-server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { currentMidtransStatus, applyMidtransStatus } from "@/lib/midtrans";
+import { OrderNotFoundError } from "@/lib/order-access";
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (typeof body?.orderId !== "string")
@@ -27,7 +28,12 @@ export async function POST(request: Request) {
       throw new Error("Invalid reference");
     await applyMidtransStatus(current);
     return NextResponse.json({ verified: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof OrderNotFoundError)
+      return NextResponse.json(
+        { message: "Pesanan tidak ditemukan." },
+        { status: 404 },
+      );
     return NextResponse.json(
       {
         message: "Konfirmasi belum tersedia. Status terakhir tetap tersimpan.",

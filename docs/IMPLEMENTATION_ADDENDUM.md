@@ -49,7 +49,7 @@ Release hanya melalui release_order_stock, dilindungi lock order dan stock_resto
 
 ## Pembayaran
 
-Snap dibatasi sandbox dan QRIS/BCA VA. Nominal bersumber dari order server; reservasi order/payment diserialisasi sebelum request gateway. Token yang sudah tersimpan digunakan kembali. Callback UI memanggil server status verification dan mengubah UX berdasarkan status tersimpan; callback tidak memanggil update paid.
+Snap dibatasi sandbox dan QRIS/BCA VA. QRIS memakai enabled_payments other_qris pada Snap; payment_type notifikasi tetap qris. Cutover dan bukti live tercatat pada CUTOVER_20261210.md. Nominal bersumber dari order server; reservasi order/payment diserialisasi sebelum request gateway. Token yang sudah tersimpan digunakan kembali. Callback UI memanggil server status verification dan mengubah UX berdasarkan status tersimpan; callback tidak memanggil update paid.
 
 Webhook memverifikasi signature dengan Signature Secret Key dan mengambil status authoritative melalui GET Status API. Identitas provider dan nominal dicocokkan lagi di RPC. Settlement/capture hanya dianggap sukses jika fraud status menerima atau tidak diberikan provider.
 
