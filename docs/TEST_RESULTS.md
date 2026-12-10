@@ -11,6 +11,11 @@
 - Pemilik melaporkan UAT cashier/kitchen/bar, pencabutan akses, serta tambah/edit/upload/varian berhasil di produksi. Dicatat OWNER-REPORTED. Pencocokan data sementara belum lengkap; pemilik meminta tidak melanjutkan pertanyaan/UAT interaktif saat ini. Tidak ada klaim agen mengamati semua aksi tersebut.
 - Realtime staf mendapat pemulihan berkala/fokus/online dan explicit refresh setelah aksi board. Belum menjadi bukti multi-sesi live, latency SLA atau load.
 - Fixture Snap komponen asli: kegagalan script memulihkan tombol dan retry; onSuccess/onPending/onError/onClose masing-masing meminta verifikasi server lalu tracking. Empat checkout/verifikasi sintetis diintersep, nol panggilan provider. Client mengirim hanya orderId, tanpa nominal/paid. Ini tambahan bukti UI terkontrol; cancel/deny provider nyata tetap pending.
+- Kode 7054b5b: CI branch 48668680984 dan main 48669036038 SUCCESS; deployment dpl_FezBJ22nqvWGoiWPiA88BysG2mnY READY. **21 HTTP checks produksi PASS**, health 200/database connected. Count/paid/revenue RPC LSP cocok dengan query independen.
+- WebKit 27.2 Windows/emulasi: menu/search, cart bertahan setelah refresh, QR invalid, guard privat, lebar 390/1440 tanpa overflow PASS pada production server lokal. Ini bukan Safari/iPhone asli.
+- Firefox 162.0 menjalankan rangkaian publik yang sama dan PASS, termasuk cart setelah refresh; tidak membuat order/tagihan. Bukti ini tidak mencakup login/CRUD/Snap/board seluruh browser atau perangkat sentuh nyata.
+- Console Firefox mencatat penolakan cookie __cf_bm dari host gambar Storage dan warning font preload. Alur fungsional di atas tetap lulus; hasil ini tidak disebut console bersih dan bukan bukti masalah sesi Google. Cookie value tidak dibaca/disimpan. Perlu dibedakan dari error aplikasi/hydration.
+- Probe 30 request HTTP baca bersamaan lokal: 0 error, p50 533 ms, p95 607 ms, maksimum 613 ms. Scope hanya /menu,/api/health,/login, satu burst, database kecil. Belum membuktikan 30 pengguna alur campuran, contention atau SLA lengkap.
 
 Panduan rekonsiliasi/backup dan status per tahap: OPERATIONS_RUNBOOK.md dan EXECUTION_20261211.md. Pengujian historis di bawah tetap dicatat menurut checkpoint asal.
 

@@ -2,6 +2,10 @@
 
 ## Fixture laporan dan operasional — 11 Desember 2026
 
+`public-check.cjs` dapat dijalankan pada origin aplikasi yang sedang dibuka (tanpa fixture route). Memeriksa pencarian Lemon Tea, overflow 390/1440, cart/localStorage setelah refresh bila produk tersedia, QR invalid dan guard privat. Tidak membuat order. Dijalankan pada WebKit 27.2 dan Firefox 162.0 Windows; engine WebKit tidak sama dengan bukti perangkat Safari/iPhone asli.
+
+Probe baca lokal: `node tests/read-load.mjs` pada production server port 3191, atau set LOAD_TEST_BASE_URL ke origin loopback lain. Script menolak host produksi/non-loopback, mengirim 30 GET bersamaan dan melaporkan statistik. Ini satu burst tanpa user session/checkout/write, bukan penerimaan SRS load 30 pengguna lengkap.
+
 Tambahan `payment-fixture.tsx` → route lokal `qa-payment-local`, `payment-check.cjs`: kegagalan script dan retry, serta empat callback Snap semuanya meminta verifikasi server. Seluruh request provider/API pembayaran diintersep; tidak membuat order/tagihan live. Gunakan dev port 3191, lalu hapus route fixture sebelum build.
 
 `report-fixture.tsx` menggunakan ReportContent asli dengan ringkasan sintetis >10.000 pesanan. `report-check.cjs` memeriksa scope, submit, preset, pagination dan overflow pada 390/1440 piksel. `operations-fixture.tsx` menggunakan OperationsBoard/ReceiptCard/VerifyPaymentButton asli; `operations-check.cjs` mengintersep PATCH/status menjadi 409/503 untuk memeriksa filter paid/station, pager, pemulihan tombol dan struk tunai/QA. Ini bukan bukti API role/OAuth atau suara live.
