@@ -2,6 +2,16 @@
 
 Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasil ini memisahkan pengujian otomatis, observasi UI, pemeriksaan statis, dan layanan live. Tidak ada transaksi customer/merchant nyata dibuat untuk mengklaim kelulusan.
 
+## Penerimaan Google Auth localhost
+
+Checkpoint 10 Desember 2026: pemilik mengonfirmasi login Google dan akses `/admin/users` lewat Incognito, kemudian logout menutup akses dan login ulang berhasil sesuai langkah UAT. Ini observasi pemilik, bukan browser automation agen. Connector LSP membuktikan identitas Google, admin aktif, dan sesi nyata. Endpoint Auth settings menunjukkan Google aktif.
+
+Permintaan aktual lokal tanpa cookie: `/api/auth/me` 401, `/api/admin/users` 403, `/admin/users` 307 ke `/login?error=session`. Database membuktikan RLS profiles aktif, anon tidak dapat SELECT, authenticated tidak dapat UPDATE profiles atau memanggil RPC role, dan RPC session tidak dapat dipanggil anon. RPC LSP juga menolak penurunan role admin sendiri dan role tidak valid dalam transaksi yang di-rollback, tanpa perubahan akses tersimpan. Tes PostgreSQL default deny/self-lockout/revoked session tetap lulus.
+
+Login normal sempat HTTP 431 sementara tanpa cookie HTTP 200; header cookie sintetis 18 KB mereproduksi 431. Incognito berhasil menurut pemilik. Cookie browser asli tidak diukur, sehingga penyebab cookie tertentu belum dibuktikan. Log hydration dengan atribut `bis_*` mengarah ke ekstensi. Tidak ada bypass pemeriksaan sesi atau peningkatan batas header sebagai perbaikan.
+
+Penerimaan ini belum membuktikan OAuth akun kedua, perubahan role/penonaktifan live, expiry alamiah, callback deployment, atau hardening tabel legacy sebelum cutover. Lihat AUTH_ACCEPTANCE.md.
+
 ## Pemeriksaan otomatis
 
 | Perintah          | Hasil terakhir          | Cakupan dan batas                                                                                                          |
@@ -122,7 +132,7 @@ Kode server-only, jalur role, constraint/grants, shared WIB/report metrics, hist
 
 | Area        | Tindakan / bukti yang belum ada                                                                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Google      | Aktifkan provider, isi Cloud Client ID/Secret dan redirect, login pemilik, bootstrap UUID Google, login/logout/expiry empat role, akun tanpa role                                          |
+| Google      | Provider/bootstrap/login/logout admin localhost dikonfirmasi; tersisa akun kedua tanpa role, perubahan/nonaktif empat role, expiry dan callback deployment                                          |
 | Admin/staf  | Uji UI tambah/ubah/nonaktif produk, kategori, varian, upload WebP Storage, stok masuk/keluar, meja/QR, role/simpan/penonaktifan                                                            |
 | Midtrans    | Sandbox keys + signature key, webhook HTTPS, token popup QRIS/BCA, pending/paid/failed/expired, callback sebelum/sesudah webhook, retry/tutup popup, bad signature dan mismatch end-to-end |
 | Operasional | Cash POS/QR customer, uang diterima/kembalian, pager collision, station campuran order-level, suara dan notifikasi, struk                                                                  |

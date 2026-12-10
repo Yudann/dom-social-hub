@@ -20,7 +20,7 @@ Next.js dinaikkan dari 16.3.6 ke 16.5.1 setelah audit security; React tetap 19.2
 
 ## Live dan rollout
 
-Pemilik mengonfirmasi LSP (ypxnafqbeoilefllmner). Environment Vercel cocok. Google provider masih disabled; auth.users=0; Midtrans env belum tersedia. Fondasi profiles serta validasi sesi diterapkan live (server versions 20261210020403 dan 20261210022003), dengan RLS/grants diverifikasi dan jumlah order/payment/users lama tetap 59/59/4.
+Pemilik mengonfirmasi LSP (ypxnafqbeoilefllmner). Environment Vercel cocok. Saat audit awal Google provider disabled dan auth.users=0. Checkpoint Auth berikutnya: Google provider aktif, admin pertama terverifikasi dan akses localhost/login/logout berhasil dikonfirmasi pemilik. Midtrans env belum terverifikasi tersedia. Fondasi profiles serta validasi sesi diterapkan live (server versions 20261210020403 dan 20261210022003), dengan RLS/grants diverifikasi dan jumlah order/payment/users lama tetap 59/59/4.
 
 Migration order/payment/access cutover belum diterapkan. Cutover memiliki guard admin Google. Perubahan berada di codex/srs-sdd-alignment agar main tidak memicu peralihan produksi sebelum konfigurasi siap.
 
@@ -34,7 +34,7 @@ Checkpoint berikutnya atas permintaan lanjut: edit nama/harga varian dan recover
 
 Checkpoint lanjutan: edit metadata produk dipisahkan dari saldo stok agar form yang dibuka sebelum penjualan tidak menimpa saldo baru. Validasi input membuang stock/status dari patch metadata; UI mengarahkan penyesuaian ke halaman stok. Regresi domain bertambah menjadi 9 test. Uji PostgreSQL atas histori terisi membuktikan akun lama tidak mendapat role Google otomatis, referensi Xendit/meja/snapshot tetap terbaca, dan rekonsiliasi label stok tidak mengubah saldo. Migration O masih berupa berkas upgrade yang belum diterapkan live.
 
-Aktifkan Google dan bootstrap admin terverifikasi, siapkan Midtrans sandbox/environment/webhook, jalankan O/M/C dalam maintenance window dengan deployment kode baru, lalu UAT serta uji beban. Detail tepat pada SETUP.md. Goal keseluruhan belum dapat disebut selesai sebelum integrasi eksternal tersebut diverifikasi.
+Google dan bootstrap admin pertama sudah dikonfirmasi. Lanjutkan UAT akun kedua/role/expiry dan konfigurasi callback deployment; siapkan Midtrans sandbox/environment/webhook, jalankan O/M/C dalam maintenance window dengan deployment kode baru, lalu UAT serta uji beban. Detail tepat pada SETUP.md. Goal keseluruhan belum dapat disebut selesai sebelum integrasi eksternal tersebut diverifikasi.
 
 ## Commit implementasi
 

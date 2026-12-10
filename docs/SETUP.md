@@ -6,7 +6,7 @@ Pemilik mengonfirmasi **LSP**, project ref `ypxnafqbeoilefllmner`, sebagai targe
 
 Pemeriksaan 10 Desember 2026: 20 produk, 59 order, 59 pembayaran, 4 pengguna lama. Pembayaran: 32 manual paid, 21 manual pending, 6 Xendit paid, **0 Xendit pending**. Tidak ditemukan pembayaran ganda per order atau produk dengan stok/harga negatif/kategori atau station kosong.
 
-Fondasi profil Google dan validasi sesi telah diterapkan live. Migration lainnya merupakan paket rollout yang telah diuji terisolasi. Tidak ada transaksi, produk, atau akun lama yang dihapus.
+Google provider kini aktif dan admin pertama telah di-bootstrap. Pemilik mengonfirmasi login Google, akses `/admin/users`, logout yang menutup akses, dan login ulang pada localhost lewat Incognito. Fondasi profil Google dan validasi sesi telah diterapkan live. Migration lainnya merupakan paket rollout yang telah diuji terisolasi. Tidak ada transaksi, produk, atau akun lama yang dihapus.
 
 ## Environment
 
@@ -110,6 +110,8 @@ Rujukan: [Supabase Google OAuth](https://supabase.com/docs/guides/auth/social-lo
 9. Untuk mengubah/menonaktifkan, edit pada /admin/users dan simpan dengan konfirmasi. Pengguna tidak dapat mengubah akses admin dirinya sendiri. Jalur server memverifikasi getUser/getClaims, memeriksa session_id terhadap auth.sessions, lalu membaca ulang profil. RLS memeriksa sesi dan profil aktif, bukan user_metadata.
 
 Empat akun `public.users` lama tidak dikonversi otomatis dan passwordnya tidak dipakai lagi. Pemilik mencocokkan email staf secara manual setelah identitas Google terverifikasi. Tabel lama tetap tersimpan tetapi akses browser dicabut pada cutover. Riwayat transaksi tidak bergantung pada migrasi password.
+
+Status penerimaan Auth, troubleshooting cookie, dan langkah UAT staf/deployment tersedia di [AUTH_ACCEPTANCE.md](AUTH_ACCEPTANCE.md). Bootstrap pertama sudah selesai di LSP; jangan menjalankan bootstrap ulang.
 
 ## Midtrans Snap sandbox
 
