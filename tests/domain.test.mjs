@@ -1,0 +1,181 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  midtransPaymentStatus,
+  validGatewayAmount,
+  verifyMidtransSignature,
+} from "../src/lib/midtrans-status.ts";
+import {
+  reportPeriod,
+  nextDate,
+  summarizeOrders,
+  wibDate,
+} from "../src/lib/reporting.ts";
+import {
+  addCartLine,
+  changeCartLine,
+  cartLineKey,
+} from "../src/lib/cart-items.ts";
+test("Midtrans notifications require exact SHA512 input, valid signature, and secret", () => {
+  const body = {
+    order_id: "DOM-QA",
+    status_code: "200",
+    gross_amount: "25000.00",
+    transaction_status: "settlement",
+  };
+  const key = "synthetic-test-secret";
+  body.signature_key = createHash("sha512")
+    .update(body.order_id + body.status_code + body.gross_amount + key)
+    .digest("hex");
+  assert.equal(verifyMidtransSignature(body, key), true);
+  assert.equal(
+    verifyMidtransSignature({ ...body, gross_amount: "1.00" }, key),
+    false,
+  );
+  assert.equal(
+    verifyMidtransSignature({ ...body, signature_key: "x" }, key),
+    false,
+  );
+  assert.equal(verifyMidtransSignature(body, undefined), false);
+});
+test("payment mapping guards fraud and terminal failures", () => {
+  for (const status of ["settlement", "capture"])
+    assert.equal(
+      midtransPaymentStatus({
+        transaction_status: status,
+        fraud_status: "accept",
+      }),
+      "paid",
+    );
+  assert.equal(
+    midtransPaymentStatus({
+      transaction_status: "capture",
+      fraud_status: "challenge",
+    }),
+    "pending",
+  );
+  assert.equal(
+    midtransPaymentStatus({
+      transaction_status: "settlement",
+      fraud_status: "deny",
+    }),
+    "failed",
+  );
+  for (const status of ["deny", "expire", "failure", "cancel"])
+    assert.equal(
+      midtransPaymentStatus({ transaction_status: status }),
+      "failed",
+    );
+  assert.equal(
+    midtransPaymentStatus({ transaction_status: "authorize" }),
+    "pending",
+  );
+});
+test("gateway amount must be a whole rupiah exact match", () => {
+  assert.equal(validGatewayAmount("25000.00", 25000), true);
+  for (const value of ["25000.01", "25e3", "-25000", "25000 IDR", 25000, null])
+    assert.equal(validGatewayAmount(value, 25000), false);
+});
+test("WIB date boundaries are inclusive and validate actual calendar dates", () => {
+  assert.equal(wibDate("2026-12-09T17:00:00Z"), "2026-12-10");
+  assert.equal(wibDate("2026-12-09T16:59:59Z"), "2026-12-09");
+  assert.deepEqual(reportPeriod("2026-12-10", "2026-12-10"), {
+    from: "2026-12-10",
+    to: "2026-12-10",
+    until: "2026-12-11",
+  });
+  assert.equal(nextDate("2026-12-31"), "2027-01-01");
+  for (const args of [
+    ["2026-02-30", "2026-03-01"],
+    ["2026-12-11", "2026-12-10"],
+    ["2026-13-01", "2026-13-01"],
+  ])
+    assert.throws(() => reportPeriod(...args));
+});
+test("revenue never counts completed unpaid orders; totals and best sellers reconcile", () => {
+  const rows = [
+    {
+      created_at: "2026-12-10",
+      status: "completed",
+      payment_status: "pending",
+      total_amount: 99000,
+    },
+    {
+      created_at: "2026-12-10",
+      status: "pending",
+      payment_status: "paid",
+      payment_method: "cash",
+      total_amount: 25000,
+      items: [{ product_name: "Kopi", quantity: 1, subtotal: 25000 }],
+    },
+    {
+      created_at: "2026-12-10",
+      status: "completed",
+      payment_status: "paid",
+      payment_method: "midtrans",
+      total_amount: 50000,
+      items: [{ product_name: "Kopi", quantity: 2, subtotal: 50000 }],
+    },
+  ];
+  const stats = summarizeOrders(rows);
+  assert.equal(stats.revenue, 75000);
+  assert.equal(stats.paidOrders, 2);
+  assert.equal(stats.unpaidOrders, 1);
+  assert.equal(stats.operationalOrders, 1);
+  assert.equal(
+    Object.values(stats.methods).reduce((a, b) => a + b, 0),
+    stats.revenue,
+  );
+  assert.equal(stats.bestSellers[0][1].quantity, 3);
+});
+test("cart keeps variants separate while sharing finite base stock", () => {
+  const product = { id: "p", name: "Kopi", price: 20000, stock: 3 };
+  const variant = {
+    id: "v",
+    name: "Besar",
+    price_adjustment: 5000,
+    active: true,
+  };
+  let lines = addCartLine([], product);
+  lines = addCartLine(lines, product, variant);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[1].price, 25000);
+  lines = changeCartLine(lines, cartLineKey(lines[1]), 10);
+  assert.equal(lines[1].quantity, 2);
+  assert.equal(
+    addCartLine(lines, product).reduce((sum, line) => sum + line.quantity, 0),
+    3,
+  );
+  assert.equal(addCartLine([], { ...product, stock: 0 }).length, 0);
+});
+
+test("guest order ownership requires device proof; legacy UUID links remain compatible", async () => {
+  const { canReadCustomerOrder } = await import("../src/lib/order-access.ts");
+  assert.equal(
+    canReadCustomerOrder(
+      { source: "customer", customer_device_hash: "owner" },
+      "owner",
+      false,
+    ),
+    true,
+  );
+  assert.equal(
+    canReadCustomerOrder(
+      { source: "customer", customer_device_hash: "owner" },
+      "other",
+      false,
+    ),
+    false,
+  );
+  assert.equal(canReadCustomerOrder({ source: "cashier" }, null, false), false);
+  assert.equal(
+    canReadCustomerOrder(
+      { source: "customer", customer_device_hash: null },
+      null,
+      false,
+    ),
+    true,
+  );
+  assert.equal(canReadCustomerOrder({ source: "cashier" }, null, true), true);
+});

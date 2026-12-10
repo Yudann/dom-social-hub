@@ -10,18 +10,34 @@ export default async function Page() {
   try {
     settings = await getPaymentMethodSettings();
   } catch (cause) {
-    configurationError = cause instanceof Error ? cause.message : "Pengaturan pembayaran belum tersedia.";
+    configurationError =
+      cause instanceof Error
+        ? cause.message
+        : "Pengaturan pembayaran belum tersedia.";
   }
 
   if (configurationError) {
     return (
       <main className="mx-auto max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
         <h1 className="text-xl font-bold">Pengaturan Pembayaran</h1>
-        <p className="mt-2 text-sm leading-6">Konfigurasi database belum siap. Jalankan SQL dari <code>supabase/migrations/20261019174301_payment_method_settings.sql</code> di Supabase SQL Editor, lalu muat ulang halaman ini.</p>
+        <p className="mt-2 text-sm leading-6">
+          Konfigurasi database belum siap. Ikuti panduan upgrade database pada
+          dokumentasi setup, lalu muat ulang halaman ini.
+        </p>
         <p className="mt-3 break-words text-xs">Detail: {configurationError}</p>
       </main>
     );
   }
 
-  return <PaymentSettingsClient initialSettings={settings} />;
+  return (
+    <PaymentSettingsClient
+      initialSettings={settings}
+      gatewayReady={Boolean(
+        process.env.MIDTRANS_ENVIRONMENT === "sandbox" &&
+        process.env.MIDTRANS_SERVER_KEY &&
+        process.env.MIDTRANS_SIGNATURE_SECRET_KEY &&
+        process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY,
+      )}
+    />
+  );
 }

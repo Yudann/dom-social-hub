@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import { getOrderById } from "@/services/order.service";
+import { getOrderById } from "@/lib/order-server";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import ReceiptCard from "@/components/order/ReceiptCard";
 import { OrderItem } from "@/types/order";
@@ -12,6 +13,7 @@ export default async function Page({
 }) {
   const { id } = await params;
   const order = await getOrderById(id);
+  if (order.payment_status !== "paid") redirect("/cashier/payment?order=" + id);
 
   return (
     <main className="min-h-screen bg-neutral-50 p-5">
@@ -34,7 +36,9 @@ export default async function Page({
               className="flex justify-between rounded-xl bg-neutral-50 p-3"
             >
               <span>
-                {item.product?.name} x {item.quantity}
+                {item.product_name || item.product?.name}
+                {item.variant_name ? " · " + item.variant_name : ""} x{" "}
+                {item.quantity}
               </span>
               <span>Rp{item.subtotal.toLocaleString("id-ID")}</span>
             </div>

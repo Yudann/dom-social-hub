@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, Check, ChefHat, ChevronRight, Clock3, Utensils, X } from "lucide-react";
+import {
+  Bell,
+  Check,
+  ChefHat,
+  ChevronRight,
+  Clock3,
+  Utensils,
+  X,
+} from "lucide-react";
+import { subscribeCustomerOrders } from "@/lib/customer-order-events";
 import { getCustomerOrders } from "@/services/order.service";
 import { readCustomerOrderIds } from "@/lib/customer-order-history";
-import { supabase } from "@/lib/supabase";
 import { Order, OrderStatus } from "@/types/order";
 
 const NOTIFICATIONS_KEY = "dom-customer-order-notifications-v1";
@@ -21,29 +29,55 @@ type CustomerNotification = {
   readAt: string | null;
 };
 
-const statusCopy: Record<OrderStatus, { title: string; description: string; Icon: typeof Clock3 }> = {
-  pending: { title: "Pesanan diterima", description: "Pesananmu sudah masuk dan menunggu diproses.", Icon: Clock3 },
-  processing: { title: "Pesanan sedang disiapkan", description: "Tim Dom sedang menyiapkan pesananmu.", Icon: ChefHat },
-  ready: { title: "Pesanan siap disajikan", description: "Pesananmu sudah siap. Silakan cek ke counter.", Icon: Utensils },
-  completed: { title: "Pesanan selesai", description: "Terima kasih sudah mampir ke Dom Social Hub!", Icon: Check },
-  cancelled: { title: "Pesanan dibatalkan", description: "Hubungi kasir jika kamu membutuhkan bantuan.", Icon: X },
+const statusCopy: Record<
+  OrderStatus,
+  { title: string; description: string; Icon: typeof Clock3 }
+> = {
+  pending: {
+    title: "Pesanan diterima",
+    description: "Pesananmu sudah masuk dan menunggu diproses.",
+    Icon: Clock3,
+  },
+  processing: {
+    title: "Pesanan sedang disiapkan",
+    description: "Tim Dom sedang menyiapkan pesananmu.",
+    Icon: ChefHat,
+  },
+  ready: {
+    title: "Pesanan siap disajikan",
+    description: "Pesananmu sudah siap. Silakan cek ke counter.",
+    Icon: Utensils,
+  },
+  completed: {
+    title: "Pesanan selesai",
+    description: "Terima kasih sudah mampir ke Dom Social Hub!",
+    Icon: Check,
+  },
+  cancelled: {
+    title: "Pesanan dibatalkan",
+    description: "Hubungi kasir jika kamu membutuhkan bantuan.",
+    Icon: X,
+  },
 };
 
 function readNotifications(ownedIds: Set<string>): CustomerNotification[] {
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(NOTIFICATIONS_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(
+      window.localStorage.getItem(NOTIFICATIONS_KEY) ?? "[]",
+    );
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter((item): item is CustomerNotification =>
-        Boolean(item) &&
-        typeof item === "object" &&
-        typeof item.id === "string" &&
-        typeof item.orderId === "string" &&
-        ownedIds.has(item.orderId) &&
-        typeof item.orderNumber === "string" &&
-        item.status in statusCopy &&
-        typeof item.createdAt === "string" &&
-        (item.readAt === null || typeof item.readAt === "string"),
+      .filter(
+        (item): item is CustomerNotification =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof item.id === "string" &&
+          typeof item.orderId === "string" &&
+          ownedIds.has(item.orderId) &&
+          typeof item.orderNumber === "string" &&
+          item.status in statusCopy &&
+          typeof item.createdAt === "string" &&
+          (item.readAt === null || typeof item.readAt === "string"),
       )
       .slice(0, MAX_NOTIFICATIONS);
   } catch {
@@ -53,11 +87,15 @@ function readNotifications(ownedIds: Set<string>): CustomerNotification[] {
 
 function readStatusSnapshot(): Record<string, OrderStatus> {
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(STATUSES_KEY) ?? "{}");
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const parsed: unknown = JSON.parse(
+      window.localStorage.getItem(STATUSES_KEY) ?? "{}",
+    );
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return {};
     return Object.fromEntries(
-      Object.entries(parsed).filter((entry): entry is [string, OrderStatus] =>
-        typeof entry[0] === "string" && entry[1] in statusCopy,
+      Object.entries(parsed).filter(
+        (entry): entry is [string, OrderStatus] =>
+          typeof entry[0] === "string" && entry[1] in statusCopy,
       ),
     );
   } catch {
@@ -67,7 +105,10 @@ function readStatusSnapshot(): Record<string, OrderStatus> {
 
 function persistNotifications(items: CustomerNotification[]) {
   try {
-    window.localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(items.slice(0, MAX_NOTIFICATIONS)));
+    window.localStorage.setItem(
+      NOTIFICATIONS_KEY,
+      JSON.stringify(items.slice(0, MAX_NOTIFICATIONS)),
+    );
   } catch {
     // Notifications are helpful but must never block ordering or navigation.
   }
@@ -82,16 +123,27 @@ function persistStatusSnapshot(snapshot: Record<string, OrderStatus>) {
 }
 
 function isActive(order: Order) {
-  return order.status === "pending" || order.status === "processing" || order.status === "ready";
+  return (
+    order.status === "pending" ||
+    order.status === "processing" ||
+    order.status === "ready"
+  );
 }
 
 function formatTime(value: string) {
-  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
 }
 
 export default function CustomerNotifications() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [notifications, setNotifications] = useState<CustomerNotification[]>([]);
+  const [notifications, setNotifications] = useState<CustomerNotification[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
@@ -105,71 +157,88 @@ export default function CustomerNotifications() {
     openRef.current = open;
   }, [open]);
 
-  const updateFromOrders = useCallback((nextOrders: Order[], detectChanges: boolean) => {
-    const nextStatuses = { ...statusesRef.current };
-    const changed: CustomerNotification[] = [];
+  const updateFromOrders = useCallback(
+    (nextOrders: Order[], detectChanges: boolean) => {
+      const nextStatuses = { ...statusesRef.current };
+      const changed: CustomerNotification[] = [];
 
-    for (const order of nextOrders) {
-      const previousStatus = nextStatuses[order.id];
-      if (detectChanges && previousStatus && previousStatus !== order.status) {
-        changed.push({
-          id: `${order.id}:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`,
-          orderId: order.id,
-          orderNumber: order.order_number,
-          status: order.status,
-          createdAt: new Date().toISOString(),
-          readAt: openRef.current ? new Date().toISOString() : null,
+      for (const order of nextOrders) {
+        const previousStatus = nextStatuses[order.id];
+        if (
+          detectChanges &&
+          previousStatus &&
+          previousStatus !== order.status
+        ) {
+          changed.push({
+            id: `${order.id}:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`,
+            orderId: order.id,
+            orderNumber: order.order_number,
+            status: order.status,
+            createdAt: new Date().toISOString(),
+            readAt: openRef.current ? new Date().toISOString() : null,
+          });
+        }
+        nextStatuses[order.id] = order.status;
+      }
+
+      statusesRef.current = nextStatuses;
+      ordersRef.current = nextOrders;
+      persistStatusSnapshot(nextStatuses);
+      setOrders(nextOrders);
+
+      if (changed.length) {
+        setNotifications((current) => {
+          const merged = [...changed, ...current].slice(0, MAX_NOTIFICATIONS);
+          persistNotifications(merged);
+          return merged;
         });
       }
-      nextStatuses[order.id] = order.status;
-    }
+    },
+    [],
+  );
 
-    statusesRef.current = nextStatuses;
-    ordersRef.current = nextOrders;
-    persistStatusSnapshot(nextStatuses);
-    setOrders(nextOrders);
+  const refreshOrders = useCallback(
+    async (detectChanges: boolean) => {
+      const ids = readCustomerOrderIds();
+      const ownedIds = new Set(ids);
+      let storedNotifications = readNotifications(ownedIds);
+      if (openRef.current && storedNotifications.some((item) => !item.readAt)) {
+        const readAt = new Date().toISOString();
+        storedNotifications = storedNotifications.map((item) =>
+          item.readAt ? item : { ...item, readAt },
+        );
+        persistNotifications(storedNotifications);
+      }
+      setNotifications(storedNotifications);
+      if (!initializedRef.current) statusesRef.current = readStatusSnapshot();
 
-    if (changed.length) {
-      setNotifications((current) => {
-        const merged = [...changed, ...current].slice(0, MAX_NOTIFICATIONS);
-        persistNotifications(merged);
-        return merged;
-      });
-    }
-  }, []);
+      if (!ids.length) {
+        ordersRef.current = [];
+        setOrders([]);
+        setLoading(false);
+        setError("");
+        initializedRef.current = true;
+        return;
+      }
 
-  const refreshOrders = useCallback(async (detectChanges: boolean) => {
-    const ids = readCustomerOrderIds();
-    const ownedIds = new Set(ids);
-    let storedNotifications = readNotifications(ownedIds);
-    if (openRef.current && storedNotifications.some((item) => !item.readAt)) {
-      const readAt = new Date().toISOString();
-      storedNotifications = storedNotifications.map((item) => item.readAt ? item : { ...item, readAt });
-      persistNotifications(storedNotifications);
-    }
-    setNotifications(storedNotifications);
-    if (!initializedRef.current) statusesRef.current = readStatusSnapshot();
-
-    if (!ids.length) {
-      ordersRef.current = [];
-      setOrders([]);
-      setLoading(false);
-      setError("");
-      initializedRef.current = true;
-      return;
-    }
-
-    try {
-      const nextOrders = await getCustomerOrders(ids);
-      updateFromOrders(nextOrders, detectChanges || Object.keys(statusesRef.current).length > 0);
-      setError("");
-    } catch {
-      setError("Notifikasi belum bisa dimuat. Periksa koneksi lalu coba lagi.");
-    } finally {
-      initializedRef.current = true;
-      setLoading(false);
-    }
-  }, [updateFromOrders]);
+      try {
+        const nextOrders = await getCustomerOrders(ids);
+        updateFromOrders(
+          nextOrders,
+          detectChanges || Object.keys(statusesRef.current).length > 0,
+        );
+        setError("");
+      } catch {
+        setError(
+          "Notifikasi belum bisa dimuat. Periksa koneksi lalu coba lagi.",
+        );
+      } finally {
+        initializedRef.current = true;
+        setLoading(false);
+      }
+    },
+    [updateFromOrders],
+  );
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => void refreshOrders(false), 0);
@@ -188,36 +257,34 @@ export default function CustomerNotifications() {
 
   const activeOrders = useMemo(() => orders.filter(isActive), [orders]);
   const activeOrderKey = activeOrders.map((order) => order.id).join(",");
-  const unreadCount = notifications.filter((notification) => !notification.readAt).length;
+  const unreadCount = notifications.filter(
+    (notification) => !notification.readAt,
+  ).length;
 
   useEffect(() => {
     if (!activeOrderKey) return;
 
-    const channels = activeOrderKey.split(",").map((id) =>
-      supabase
-        .channel(`customer-notification-${id}`)
-        .on(
-          "postgres_changes",
-          { event: "UPDATE", schema: "public", table: "orders", filter: `id=eq.${id}` },
-          (payload) => {
-            const updated = payload.new as Partial<Order>;
-            const current = ordersRef.current;
-            const nextOrders = current.map((order) => order.id === id ? { ...order, ...updated } : order);
-            updateFromOrders(nextOrders, true);
-          },
-        )
-        .subscribe(),
+    const unsubscribe = subscribeCustomerOrders(
+      activeOrderKey.split(","),
+      () => void refreshOrders(true),
     );
-
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refreshOrders(true);
+    }, 3000);
     return () => {
-      channels.forEach((channel) => void supabase.removeChannel(channel));
+      unsubscribe();
+      window.clearInterval(timer);
     };
-  }, [activeOrderKey, updateFromOrders]);
+  }, [activeOrderKey, refreshOrders]);
 
   useEffect(() => {
     if (!open) return;
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      )
+        setOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -234,7 +301,9 @@ export default function CustomerNotifications() {
     if (!unreadCount) return;
     const readAt = new Date().toISOString();
     setNotifications((current) => {
-      const updated = current.map((item) => item.readAt ? item : { ...item, readAt });
+      const updated = current.map((item) =>
+        item.readAt ? item : { ...item, readAt },
+      );
       persistNotifications(updated);
       return updated;
     });
@@ -249,7 +318,9 @@ export default function CustomerNotifications() {
     <div className="relative" ref={rootRef}>
       <button
         type="button"
-        aria-label={unreadCount ? `Notifikasi, ${unreadCount} belum dibaca` : "Notifikasi"}
+        aria-label={
+          unreadCount ? `Notifikasi, ${unreadCount} belum dibaca` : "Notifikasi"
+        }
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="customer-notification-panel"
@@ -258,7 +329,10 @@ export default function CustomerNotifications() {
       >
         <Bell className="size-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-brand-paper" aria-hidden="true">
+          <span
+            className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-brand-paper"
+            aria-hidden="true"
+          >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -274,20 +348,42 @@ export default function CustomerNotifications() {
         >
           <header className="flex items-start justify-between border-b border-black/5 px-4 py-4">
             <div>
-              <h2 id="customer-notification-title" className="text-base font-bold text-brand-ink">Notifikasi</h2>
-              <p className="mt-1 text-xs text-neutral-500">Update pesanan di perangkat ini</p>
+              <h2
+                id="customer-notification-title"
+                className="text-base font-bold text-brand-ink"
+              >
+                Notifikasi
+              </h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Update pesanan di perangkat ini
+              </p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Tutup notifikasi" className="flex size-8 items-center justify-center rounded-full text-neutral-500 hover:bg-brand-paper hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup notifikasi"
+              className="flex size-8 items-center justify-center rounded-full text-neutral-500 hover:bg-brand-paper hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+            >
               <X className="size-4" aria-hidden="true" />
             </button>
           </header>
 
           <div className="overflow-y-auto overscroll-contain">
             {activeOrders.length > 0 && (
-              <section className="px-4 pb-3 pt-4" aria-labelledby="active-order-notifications">
+              <section
+                className="px-4 pb-3 pt-4"
+                aria-labelledby="active-order-notifications"
+              >
                 <div className="mb-2 flex items-center justify-between">
-                  <h3 id="active-order-notifications" className="text-xs font-bold uppercase tracking-[0.08em] text-neutral-500">Pesanan aktif</h3>
-                  <span className="rounded-full bg-brand-blush px-2 py-0.5 text-[10px] font-semibold text-brand-red">{activeOrders.length}</span>
+                  <h3
+                    id="active-order-notifications"
+                    className="text-xs font-bold uppercase tracking-[0.08em] text-neutral-500"
+                  >
+                    Pesanan aktif
+                  </h3>
+                  <span className="rounded-full bg-brand-blush px-2 py-0.5 text-[10px] font-semibold text-brand-red">
+                    {activeOrders.length}
+                  </span>
                 </div>
                 <ul className="divide-y divide-black/5">
                   {activeOrders.slice(0, 5).map((order) => {
@@ -295,26 +391,56 @@ export default function CustomerNotifications() {
                     const Icon = detail.Icon;
                     return (
                       <li key={order.id}>
-                        <Link href={`/orders/${order.id}`} onClick={() => setOpen(false)} className="group flex gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red"><Icon className="size-4" aria-hidden="true" /></span>
+                        <Link
+                          href={`/orders/${order.id}`}
+                          onClick={() => setOpen(false)}
+                          className="group flex gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-blush text-brand-red">
+                            <Icon className="size-4" aria-hidden="true" />
+                          </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className="truncate text-sm font-semibold text-brand-ink">{detail.title}</span>
-                              <ChevronRight className="size-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-brand-red" aria-hidden="true" />
+                              <span className="truncate text-sm font-semibold text-brand-ink">
+                                {detail.title}
+                              </span>
+                              <ChevronRight
+                                className="size-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-brand-red"
+                                aria-hidden="true"
+                              />
                             </span>
-                            <span className="mt-0.5 block text-xs text-neutral-500">#{order.order_number} · {detail.description}</span>
+                            <span className="mt-0.5 block text-xs text-neutral-500">
+                              #{order.order_number} · {detail.description}
+                            </span>
                           </span>
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-                {activeOrders.length > 5 && <Link href="/orders" onClick={() => setOpen(false)} className="mt-1 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-red">Lihat semua pesanan <ChevronRight className="size-3.5" aria-hidden="true" /></Link>}
+                {activeOrders.length > 5 && (
+                  <Link
+                    href="/orders"
+                    onClick={() => setOpen(false)}
+                    className="mt-1 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-red"
+                  >
+                    Lihat semua pesanan{" "}
+                    <ChevronRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </section>
             )}
 
-            <section className="border-t border-black/5 px-4 pb-4 pt-4" aria-labelledby="recent-notifications">
-              <h3 id="recent-notifications" className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-neutral-500">Update terbaru</h3>
+            <section
+              className="border-t border-black/5 px-4 pb-4 pt-4"
+              aria-labelledby="recent-notifications"
+            >
+              <h3
+                id="recent-notifications"
+                className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-neutral-500"
+              >
+                Update terbaru
+              </h3>
               {loading ? (
                 <div className="space-y-3 py-2" aria-label="Memuat notifikasi">
                   <div className="h-12 animate-pulse rounded-xl bg-brand-paper motion-reduce:animate-none" />
@@ -323,7 +449,13 @@ export default function CustomerNotifications() {
               ) : error ? (
                 <div className="rounded-xl bg-brand-paper p-3" role="alert">
                   <p className="text-xs leading-5 text-neutral-600">{error}</p>
-                  <button type="button" onClick={() => void refreshOrders(true)} className="mt-2 text-xs font-bold text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">Coba lagi</button>
+                  <button
+                    type="button"
+                    onClick={() => void refreshOrders(true)}
+                    className="mt-2 text-xs font-bold text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+                  >
+                    Coba lagi
+                  </button>
                 </div>
               ) : notifications.length ? (
                 <ul className="space-y-1">
@@ -332,33 +464,62 @@ export default function CustomerNotifications() {
                     const Icon = detail.Icon;
                     return (
                       <li key={notification.id}>
-                        <Link href={`/orders/${notification.orderId}`} onClick={() => setOpen(false)} className={`flex gap-3 rounded-xl p-3 transition hover:bg-brand-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red ${notification.readAt ? "" : "bg-brand-blush/60"}`}>
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-red"><Icon className="size-4" aria-hidden="true" /></span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-brand-ink">{detail.title}</span>
-                            <span className="mt-0.5 block text-xs text-neutral-500">#{notification.orderNumber} · {formatTime(notification.createdAt)}</span>
+                        <Link
+                          href={`/orders/${notification.orderId}`}
+                          onClick={() => setOpen(false)}
+                          className={`flex gap-3 rounded-xl p-3 transition hover:bg-brand-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red ${notification.readAt ? "" : "bg-brand-blush/60"}`}
+                        >
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-brand-red">
+                            <Icon className="size-4" aria-hidden="true" />
                           </span>
-                          {!notification.readAt && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-red" aria-label="Belum dibaca" />}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold text-brand-ink">
+                              {detail.title}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-neutral-500">
+                              #{notification.orderNumber} ·{" "}
+                              {formatTime(notification.createdAt)}
+                            </span>
+                          </span>
+                          {!notification.readAt && (
+                            <span
+                              className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-red"
+                              aria-label="Belum dibaca"
+                            />
+                          )}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
               ) : activeOrders.length ? (
-                <p className="rounded-xl bg-brand-paper px-3 py-3 text-xs leading-5 text-neutral-600">Kami akan menampilkan pembaruan status baru di sini.</p>
+                <p className="rounded-xl bg-brand-paper px-3 py-3 text-xs leading-5 text-neutral-600">
+                  Kami akan menampilkan pembaruan status baru di sini.
+                </p>
               ) : (
                 <div className="rounded-xl bg-brand-paper px-4 py-5 text-center">
-                  <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-white text-neutral-500"><Bell className="size-5" aria-hidden="true" /></span>
-                  <p className="mt-3 text-sm font-semibold text-brand-ink">Belum ada notifikasi</p>
-                  <p className="mt-1 text-xs leading-5 text-neutral-500">Pembaruan pesananmu akan muncul di sini.</p>
+                  <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-white text-neutral-500">
+                    <Bell className="size-5" aria-hidden="true" />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-brand-ink">
+                    Belum ada notifikasi
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-neutral-500">
+                    Pembaruan pesananmu akan muncul di sini.
+                  </p>
                 </div>
               )}
             </section>
           </div>
 
           <footer className="border-t border-black/5 px-4 py-3">
-            <Link href="/orders" onClick={() => setOpen(false)} className="flex min-h-9 items-center justify-center gap-1 text-sm font-bold text-brand-red hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red">
-              Lihat semua pesanan <ChevronRight className="size-4" aria-hidden="true" />
+            <Link
+              href="/orders"
+              onClick={() => setOpen(false)}
+              className="flex min-h-9 items-center justify-center gap-1 text-sm font-bold text-brand-red hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+            >
+              Lihat semua pesanan{" "}
+              <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
           </footer>
         </section>

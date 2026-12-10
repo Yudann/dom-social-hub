@@ -1,6 +1,12 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import OrderForm from "./OrderForm";
 import { useState } from "react";
@@ -17,7 +23,7 @@ export default function OrderDialog() {
         <DialogHeader>
           <DialogTitle>Create Order</DialogTitle>
         </DialogHeader>
-        <OrderForm onSuccess={() => setOpen(false)} />
+        <OrderForm />
       </DialogContent>
     </Dialog>
   );

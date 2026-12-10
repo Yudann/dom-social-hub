@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 
-
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
@@ -11,12 +10,14 @@ export async function GET() {
       },
       {
         status: 401,
-      }
+      },
     );
   }
 
-
-  return NextResponse.json({
-    user,
-  });
+  return NextResponse.json(
+    {
+      user,
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

@@ -27,7 +27,8 @@ export default function PaymentItemsCard({ order }: { order: Order }) {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-medium">
-                      {item.product?.name || "Produk"}
+                      {item.product_name || item.product?.name || "Produk"}
+                      {item.variant_name ? " · " + item.variant_name : ""}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {item.quantity} x {formatCurrency(item.price)}

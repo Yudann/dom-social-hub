@@ -15,7 +15,7 @@ function getPaymentMeta(method?: string) {
         label: "QRIS",
         icon: QrCode,
       };
-    case "xendit":
+    case "midtrans":
       return {
         label: "Bayar sekarang",
         icon: CreditCard,
@@ -61,7 +61,9 @@ export default function PaymentHeader({
 
       <Badge className="flex items-center gap-2 rounded-full px-3 py-1.5 text-xs">
         <Icon className="h-3.5 w-3.5" />
-        {paymentMethod === "cash" || paymentMethod === "xendit" ? meta.label : methodLabel ?? meta.label}
+        {paymentMethod === "cash" || paymentMethod === "midtrans"
+          ? meta.label
+          : (methodLabel ?? meta.label)}
       </Badge>
     </div>
   );

@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getOrderById } from "@/services/order.service";
+import { getOrderById } from "@/lib/order-server";
 import OrderTrackingClient from "@/components/customer/OrderTrackingClient";
 import { Order } from "@/types/order";
 
@@ -15,5 +15,16 @@ export default async function Page({
   const { payment } = await searchParams;
 
   const order = (await getOrderById(id)) as Order;
-  return <OrderTrackingClient initialOrder={order} returnState={payment === "verifying" || payment === "cancelled" || payment === "success" ? payment : undefined} />;
+  return (
+    <OrderTrackingClient
+      initialOrder={order}
+      returnState={
+        payment === "verifying" ||
+        payment === "cancelled" ||
+        payment === "success"
+          ? payment
+          : undefined
+      }
+    />
+  );
 }

@@ -1,5 +1,9 @@
-import { supabase } from "@/lib/supabase";
-import { CreateOrderPayload, Order, OrderItem, OrderStatus, PaymentMethod } from "@/types/order";
+import {
+  CreateOrderPayload,
+  Order,
+  OrderStatus,
+  PaymentMethod,
+} from "@/types/order";
 
 const allowedOrderStatuses: readonly OrderStatus[] = [
   "pending",
@@ -17,79 +21,16 @@ const allowedPaymentMethods: readonly PaymentMethod[] = [
   "transfer",
 ];
 
-export async function getOrders(options: { from?: string; to?: string; source?: string; paymentMethod?: string } = {}) {
-  let query = supabase
-    .from("orders")
-    .select(`
-      *,
-      items:order_items(
-        *,
-        product:products(name, station, category:categories(name))
-      )
-    `);
-
-  // Date inputs represent the cafe's local operating day (WIB), not UTC.
-  if (options.from) query = query.gte("created_at", `${options.from}T00:00:00+07:00`);
-  if (options.to) query = query.lt("created_at", `${options.to}T00:00:00+07:00`);
-  if (options.source) query = query.eq("source", options.source);
-  if (options.paymentMethod) query = query.eq("payment_method", options.paymentMethod);
-
-  const { data, error } = await query.order("created_at", { ascending: false });
-
-  if (error) throw new Error(error.message);
-
-  return data;
-}
-
 export async function getCustomerOrders(orderIds: string[]): Promise<Order[]> {
-  const validIds = Array.from(new Set(orderIds.filter((id) =>
-    /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id),
-  ))).slice(0, 50);
-
-  if (!validIds.length) return [];
-
-  const { data, error } = await supabase
-    .from("orders")
-    .select(`
-      id,
-      order_number,
-      customer_name,
-      status,
-      source,
-      payment_method,
-      payment_status,
-      table_number,
-      total_amount,
-      created_at,
-      order_items(
-        id,
-        order_id,
-        product_id,
-        quantity,
-        price,
-        subtotal,
-        product:products(name)
-      )
-    `)
-    .in("id", validIds)
-    .order("created_at", { ascending: false });
-
-  if (error) throw new Error(error.message);
-
-  type ProductSummary = NonNullable<OrderItem["product"]>;
-  type CustomerOrderRow = Omit<Order, "order_items"> & {
-    order_items?: Array<Omit<OrderItem, "product"> & {
-      product?: ProductSummary | ProductSummary[] | null;
-    }>;
-  };
-
-  return ((data ?? []) as unknown as CustomerOrderRow[]).map(({ order_items, ...order }) => ({
-    ...order,
-    order_items: order_items?.map((item) => ({
-      ...item,
-      product: Array.isArray(item.product) ? item.product[0] : item.product ?? undefined,
-    })),
-  }));
+  const ids = Array.from(new Set(orderIds)).slice(0, 50);
+  if (!ids.length) return [];
+  const response = await fetch("/api/customer/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids }),
+  });
+  if (!response.ok) throw new Error("Riwayat pesanan belum dapat dimuat.");
+  return response.json();
 }
 
 export async function createOrder(payload: CreateOrderPayload) {
@@ -98,8 +39,20 @@ export async function createOrder(payload: CreateOrderPayload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const result = (await response.json()) as (Order & { message?: string });
-  if (!response.ok) throw new Error(result.message || "Order belum dapat dibuat.");
+  const result = (await response.json().catch(() => null)) as
+    | (Order & { message?: string })
+    | null;
+  if (!response.ok || !result?.id) {
+    const error = new Error(
+      result?.message ||
+        "Hasil checkout belum dapat dipastikan. Periksa pesanan atau coba kembali dengan data yang sama.",
+    );
+    error.name =
+      response.status >= 400 && response.status < 500
+        ? "OrderRejected"
+        : "OrderOutcomeUnknown";
+    throw error;
+  }
   return result;
 }
 
@@ -113,50 +66,26 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status }),
   });
-  const result = (await response.json()) as { success?: boolean; message?: string };
-  if (!response.ok) throw new Error(result.message || "Status order gagal diperbarui.");
+  const result = (await response.json()) as {
+    success?: boolean;
+    message?: string;
+  };
+  if (!response.ok)
+    throw new Error(result.message || "Status order gagal diperbarui.");
 }
 
 export async function deleteOrder(id: string) {
   const response = await fetch(`/api/orders/${id}`, { method: "DELETE" });
-  const result = (await response.json()) as { success?: boolean; message?: string };
+  const result = (await response.json()) as {
+    success?: boolean;
+    message?: string;
+  };
   if (!response.ok) throw new Error(result.message || "Order gagal dihapus.");
 }
-export async function getOrderById(id: string) {
-  const { data, error } = await supabase
-    .from("orders")
-    .select(`
-      *,
-      order_items(
-        id,
-        quantity,
-        price,
-        subtotal,
-        product_id,
-        product:products(name, station, category:categories(name))
-      )
-    `)
-    .eq("id", id)
-    .maybeSingle();
-
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-
-  if(!data){
-    throw new Error("Order tidak ditemukan");
-  }
-
-
-  return data;
-}
-
-
 export async function confirmPayment(
   orderId: string,
-  method: PaymentMethod
+  method: PaymentMethod,
+  cashReceived?: number,
 ) {
   if (!allowedPaymentMethods.includes(method)) {
     throw new Error("Metode pembayaran tidak valid");
@@ -165,9 +94,13 @@ export async function confirmPayment(
   const response = await fetch("/api/payments/manual-confirm", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId, method }),
+    body: JSON.stringify({ orderId, method, cashReceived }),
   });
-  const result = (await response.json()) as { success?: boolean; message?: string };
-  if (!response.ok) throw new Error(result.message || "Pembayaran gagal dikonfirmasi.");
+  const result = (await response.json()) as {
+    success?: boolean;
+    message?: string;
+  };
+  if (!response.ok)
+    throw new Error(result.message || "Pembayaran gagal dikonfirmasi.");
   return result;
 }

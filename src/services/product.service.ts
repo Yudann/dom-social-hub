@@ -1,58 +1,88 @@
 import { supabase } from "@/lib/supabase";
 import { uploadProductImage } from "./image.service";
-import {
-  CreateProductPayload,
-  UpdateProductPayload,
-} from "@/types/product";
+import { CreateProductPayload, UpdateProductPayload } from "@/types/product";
 import { Product } from "@/types/product";
 
-function calculateStockStatus(stock:number){
-  if(stock===0) return "out_of_stock";
-  if(stock<=10) return "low_stock";
+function calculateStockStatus(stock: number) {
+  if (stock === 0) return "out_of_stock";
+  if (stock <= 10) return "low_stock";
   return "available";
 }
 
 export async function getProducts() {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("products")
-    .select(`
+    .select(
+      `
       *,
+      variants:product_variants(*),
       category:categories(
         id,
         name,
         slug
       )
-    `)
+    `,
+    )
     .neq("status", "inactive")
     .order("created_at", { ascending: false });
 
+  if (
+    error?.code === "PGRST200" &&
+    error.message.includes("product_variants")
+  ) {
+    const legacy = await supabase
+      .from("products")
+      .select("*,category:categories(id,name,slug)")
+      .neq("status", "inactive")
+      .order("created_at", { ascending: false });
+    data = legacy.data;
+    error = legacy.error;
+  }
   if (error) throw new Error(error.message);
 
-  return data;
+  return data ?? [];
 }
 
 export async function getProductById(id: string) {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("products")
-    .select(`
+    .select(
+      `
       *,
+      variants:product_variants(*),
       category:categories(
         id,
         name,
         slug
       )
-    `)
+    `,
+    )
     .eq("id", id)
+    .neq("status", "inactive")
     .single();
 
+  if (
+    error?.code === "PGRST200" &&
+    error.message.includes("product_variants")
+  ) {
+    const legacy = await supabase
+      .from("products")
+      .select("*,category:categories(id,name,slug)")
+      .eq("id", id)
+      .neq("status", "inactive")
+      .single();
+    data = legacy.data;
+    error = legacy.error;
+  }
   if (error) throw new Error(error.message);
 
+  if (!data) throw new Error("Produk tidak ditemukan");
   return data;
 }
 
 export async function createProductService(
   payload: CreateProductPayload,
-  file?: File
+  file?: File,
 ) {
   let image_url: string | null = null;
 
@@ -78,7 +108,7 @@ export async function createProductService(
 export async function updateProductService(
   id: string,
   payload: UpdateProductPayload,
-  file?: File
+  file?: File,
 ) {
   let image_url = payload.image_url;
 
@@ -123,31 +153,20 @@ export async function getProductStats() {
     .select("id, stock, status")
     .neq("status", "inactive");
 
-
   if (error) {
     throw new Error(error.message);
   }
 
-
   const products = data ?? [];
-
 
   return {
     total: products.length,
 
-    available: products.filter(
-      (p) => p.status === "available"
-    ).length,
+    available: products.filter((p) => p.status === "available").length,
 
-    lowStock: products.filter(
-      (p) =>
-        p.stock > 0 &&
-        p.stock <= 10
-    ).length,
+    lowStock: products.filter((p) => p.stock > 0 && p.stock <= 10).length,
 
-    outOfStock: products.filter(
-      (p) => p.stock === 0
-    ).length,
+    outOfStock: products.filter((p) => p.stock === 0).length,
   };
 }
 
@@ -166,7 +185,7 @@ export async function getProductsGrouped() {
 
       return acc;
     },
-    {}
+    {},
   );
 
   return Object.entries(grouped).map(([category, products]) => ({

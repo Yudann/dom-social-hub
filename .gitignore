@@ -40,3 +40,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local verification runtimes and generated evidence
+/tmp/
+/output/
+/playwright-report/
+/test-results/
+/supabase/.temp/
+/.playwright-cli/

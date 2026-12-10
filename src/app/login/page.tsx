@@ -1,136 +1,74 @@
 "use client";
-export const dynamic = "force-dynamic";
-
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import BrandLogo from "@/components/brand/BrandLogo";
-
+import { supabase } from "@/lib/supabase";
+const errors: Record<string, string> = {
+  service: "Layanan login belum dapat dihubungi. Coba beberapa saat lagi.",
+  access:
+    "Akun Google ini belum memiliki akses staf aktif. Minta admin memberikan role, lalu masuk kembali.",
+  oauth: "Login Google dibatalkan atau gagal. Silakan coba kembali.",
+  session: "Sesi berakhir. Silakan masuk kembali.",
+  configuration: "Layanan login belum dikonfigurasi. Hubungi pengelola.",
+};
 export default function LoginPage() {
-  const router = useRouter();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    if (code) queueMicrotask(() => setError(errors[code] || errors.oauth));
+  }, []);
+  async function login() {
+    setLoading(true);
+    setError("");
     try {
-      setLoading(true);
-      setError("");
-
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/auth/callback",
+          queryParams: { prompt: "select_account" },
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message);
-      }
-
-      setSuccess(
-        data.user.role === "admin"
-          ? "Login berhasil. Mengarahkan ke dashboard administrator..."
-          : "Login berhasil. Mengarahkan ke halaman kasir...",
+      if (error) throw error;
+    } catch {
+      setError(
+        "Login Google belum dapat dimulai. Periksa koneksi atau hubungi pengelola.",
       );
-
-      setTimeout(() => {
-        if (data.user.role === "admin") {
-          router.push("/admin/dashboard");
-        }
-
-        if (data.user.role === "cashier") {
-          router.push("/cashier");
-        }
-
-        if (data.user.role === "kitchen") {
-          router.push("/kitchen");
-        }
-
-        if (data.user.role === "bar") {
-          router.push("/bar");
-        }
-      }, 800);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login gagal");
-    } finally {
       setLoading(false);
     }
   }
-
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm">
-        <div className="flex justify-center">
-          <BrandLogo className="w-44" priority />
-        </div>
-
-        <h1 className="sr-only">Dom Social Hub</h1>
-
-        <p className="mt-2 text-center text-sm text-muted-foreground">
-          Masuk ke sistem restoran
+    <main className="flex min-h-screen items-center justify-center bg-brand-paper px-4">
+      <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm">
+        <BrandLogo className="mx-auto w-44" priority />
+        <h1 className="mt-8 text-center text-2xl font-bold">
+          Masuk sebagai staf
+        </h1>
+        <p className="mt-3 text-center text-sm text-neutral-600">
+          Gunakan akun Google yang telah diberi akses oleh admin Dom Social Hub.
         </p>
-
-        <form onSubmit={handleLogin} className="mt-8 space-y-4">
-          <div>
-            <label className="text-sm font-medium">Email</label>
-
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email staf"
-              className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium">Password</label>
-
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              className="mt-2 h-12 w-full rounded-xl border px-4 outline-none focus:ring-2"
-              required
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p className="rounded-xl bg-neutral-100 p-3 text-sm text-neutral-900">
-              {success}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-brand-red text-white transition hover:bg-brand-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
+        {error && (
+          <p
+            role="alert"
+            className="mt-5 rounded-xl bg-brand-blush p-4 text-sm"
           >
-            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Masuk"}
-          </button>
-        </form>
-      </div>
+            {error}
+          </p>
+        )}
+        <button
+          onClick={() => void login()}
+          disabled={loading}
+          className="mt-6 min-h-12 w-full rounded-xl bg-brand-red px-4 font-semibold text-white disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
+        >
+          {loading ? "Menghubungkan…" : "Masuk dengan Google"}
+        </button>
+        <Link
+          href="/"
+          className="mt-5 block py-3 text-center text-sm underline"
+        >
+          Kembali ke menu pelanggan
+        </Link>
+      </section>
     </main>
   );
 }

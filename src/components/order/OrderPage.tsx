@@ -1,5 +1,5 @@
 import OrderTable from "./OrderTable";
-import OrderDialog from "./OrderDialog";
+import Link from "next/link";
 import { Order } from "@/types/order";
 
 export default function OrderPage({ orders }: { orders: Order[] }) {
@@ -12,7 +12,12 @@ export default function OrderPage({ orders }: { orders: Order[] }) {
             Manage restaurant orders
           </p>
         </div>
-        <OrderDialog />
+        <Link
+          href="/cashier/billing"
+          className="rounded-xl bg-brand-red px-4 py-3 text-sm font-semibold text-white"
+        >
+          Buat pesanan melalui POS
+        </Link>
       </div>
 
       <OrderTable orders={orders} />

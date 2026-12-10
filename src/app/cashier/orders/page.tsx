@@ -1,14 +1,39 @@
 export const dynamic = "force-dynamic";
 
-import { getOrders } from "@/services/order.service";
+import { getOrders } from "@/lib/order-server";
+import { reportPeriod, summarizeOrders } from "@/lib/reporting";
 import { Order } from "@/types/order";
 import OrdersList from "./OrdersList";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; source?: string; method?: string }> }) {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    from?: string;
+    to?: string;
+    source?: string;
+    method?: string;
+  }>;
+}) {
   const params = await searchParams;
-  const orders = (await getOrders({ from: params.from, to: params.to, source: params.source, paymentMethod: params.method })) as Order[];
+  let period;
+  try {
+    period = reportPeriod(params.from, params.to);
+  } catch {
+    return (
+      <main className="p-6">
+        <p role="alert">Rentang tanggal tidak valid.</p>
+      </main>
+    );
+  }
+  const orders = (await getOrders({
+    from: period.from,
+    to: period.until,
+    source: params.source,
+    paymentMethod: params.method,
+  })) as Order[];
   const paidOrders = orders.filter((order) => order.payment_status === "paid");
-  const totalRevenue = paidOrders.reduce((sum, order) => sum + order.total_amount, 0);
+  const totalRevenue = summarizeOrders(orders).revenue;
 
   return (
     <main className="min-h-screen bg-neutral-50 p-5">
@@ -18,7 +43,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
           Kelola pesanan customer dan proses transaksi.
         </p>
 
-        <OrdersList orders={orders || []} dateFrom={params.from || ""} dateTo={params.to || ""} source={params.source || ""} method={params.method || ""} totalRevenue={totalRevenue} paidCount={paidOrders.length} />
+        <OrdersList
+          orders={orders || []}
+          dateFrom={period.from}
+          dateTo={period.to}
+          source={params.source || ""}
+          method={params.method || ""}
+          totalRevenue={totalRevenue}
+          paidCount={paidOrders.length}
+        />
       </div>
     </main>
   );

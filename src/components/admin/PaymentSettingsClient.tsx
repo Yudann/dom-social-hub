@@ -1,81 +1,241 @@
 "use client";
 
 import { useState } from "react";
-import { Banknote, CreditCard, LoaderCircle, QrCode, Save, WalletCards } from "lucide-react";
+import {
+  Banknote,
+  CreditCard,
+  LoaderCircle,
+  QrCode,
+  Save,
+  WalletCards,
+} from "lucide-react";
 import type { PaymentMethodSetting } from "@/services/payment-settings.service";
 
-const icons = { cash: Banknote, transfer: CreditCard, qris: QrCode, xendit: WalletCards };
+const icons = {
+  cash: Banknote,
+  transfer: CreditCard,
+  qris: QrCode,
+  midtrans: WalletCards,
+};
 
-export default function PaymentSettingsClient({ initialSettings }: { initialSettings: PaymentMethodSetting[] }) {
+export default function PaymentSettingsClient({
+  initialSettings,
+  gatewayReady = false,
+}: {
+  initialSettings: PaymentMethodSetting[];
+  gatewayReady?: boolean;
+}) {
   const [settings, setSettings] = useState(initialSettings);
   const [saved, setSaved] = useState(initialSettings);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const dirty = settings.some((s, i) => s.enabled !== saved[i].enabled || s.customer_enabled !== saved[i].customer_enabled);
+  const dirty = settings.some(
+    (s, i) =>
+      s.enabled !== saved[i].enabled ||
+      s.customer_enabled !== saved[i].customer_enabled,
+  );
 
-  function change(code: PaymentMethodSetting["code"], field: "enabled" | "customer_enabled", value: boolean) {
-    setSettings((rows) => rows.map((s) => s.code === code ? { ...s, [field]: value,
-      ...(field === "enabled" && !value ? { customer_enabled: false } : {}),
-      ...(field === "customer_enabled" && value ? { enabled: true } : {}),
-    } : s));
+  function change(
+    code: PaymentMethodSetting["code"],
+    field: "enabled" | "customer_enabled",
+    value: boolean,
+  ) {
+    setSettings((rows) =>
+      rows.map((s) =>
+        s.code === code
+          ? {
+              ...s,
+              [field]: value,
+              ...(field === "enabled" && !value
+                ? { customer_enabled: false }
+                : {}),
+              ...(field === "customer_enabled" && value
+                ? { enabled: true }
+                : {}),
+            }
+          : s,
+      ),
+    );
     setMessage("");
   }
 
   async function save() {
-    if (!settings.some((setting) => setting.customer_enabled) || !settings.some((setting) => setting.enabled)) {
-      setMessage("Aktifkan minimal satu pilihan pelanggan dan satu metode di kasir.");
+    if (
+      !settings.some((setting) => setting.customer_enabled) ||
+      !settings.some((setting) => setting.enabled)
+    ) {
+      setMessage(
+        "Aktifkan minimal satu pilihan pelanggan dan satu metode di kasir.",
+      );
       return;
     }
     setSaving(true);
     setMessage("");
     try {
-      const response = await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings.map(({ code, enabled, customer_enabled }) => ({ code, enabled, customer_enabled }))) });
-      const result = await response.json() as { message?: string };
-      if (!response.ok) throw new Error(result.message || "Gagal menyimpan pengaturan.");
+      const response = await fetch("/api/admin/payment-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          settings.map(({ code, enabled, customer_enabled }) => ({
+            code,
+            enabled,
+            customer_enabled,
+          })),
+        ),
+      });
+      const result = (await response.json()) as { message?: string };
+      if (!response.ok)
+        throw new Error(result.message || "Gagal menyimpan pengaturan.");
       setSaved(settings);
       setMessage("Semua pengaturan pembayaran tersimpan.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Gagal menyimpan pengaturan."); }
-    finally { setSaving(false); }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Gagal menyimpan pengaturan.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function row(code: PaymentMethodSetting["code"], field: "enabled" | "customer_enabled", title: string, description: string) {
+  function row(
+    code: PaymentMethodSetting["code"],
+    field: "enabled" | "customer_enabled",
+    title: string,
+    description: string,
+  ) {
     const setting = settings.find((s) => s.code === code);
     if (!setting) return null;
     const Icon = icons[code];
     const active = setting[field];
-    return <div key={`${code}-${field}`} className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex min-w-0 items-start gap-3"><span className="rounded-xl bg-brand-blush p-2.5 text-brand-red"><Icon className="size-5" aria-hidden="true" /></span>
-        <div><h3 className="font-semibold text-brand-dark">{title}</h3><p className="mt-1 text-sm leading-5 text-neutral-600">{description}</p></div></div>
-      <button type="button" role="switch" aria-checked={active} aria-label={`${title}: ${active ? "aktif" : "nonaktif"}`}
-        onClick={() => change(code, field, !active)}
-        className={`relative h-8 w-14 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${active ? "bg-brand-red" : "bg-neutral-300"}`}>
-        <span className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${active ? "translate-x-6" : ""}`} />
-      </button>
-    </div>;
+    return (
+      <div
+        key={`${code}-${field}`}
+        className="flex items-center justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm sm:p-5"
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="rounded-xl bg-brand-blush p-2.5 text-brand-red">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h3 className="font-semibold text-brand-dark">{title}</h3>
+            <p className="mt-1 text-sm leading-5 text-neutral-600">
+              {description}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={active}
+          aria-label={`${title}: ${active ? "aktif" : "nonaktif"}`}
+          onClick={() => change(code, field, !active)}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${active ? "bg-brand-red" : "bg-neutral-300"}`}
+        >
+          <span
+            className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow-sm transition-transform ${active ? "translate-x-6" : ""}`}
+          />
+        </button>
+      </div>
+    );
   }
 
-  return <main className="mx-auto max-w-4xl space-y-7 pb-28">
-    <header><h1 className="text-2xl font-bold text-brand-dark sm:text-3xl">Pengaturan pembayaran</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">Tentukan pilihan pelanggan dan metode yang dapat dikonfirmasi kasir.</p></header>
-    <section className="space-y-3" aria-labelledby="customer-methods"><div><h2 id="customer-methods" className="text-lg font-bold">Pilihan pelanggan</h2>
-      <p className="text-sm text-neutral-600">Tampil di checkout pada ponsel pelanggan.</p></div>
-      {row("cash", "customer_enabled", "Bayar di kasir", "Buat pesanan dahulu, lalu bayar langsung di kasir.")}
-      {row("xendit", "customer_enabled", "Bayar sekarang", "Pilih transfer, QRIS, atau metode lain di halaman pembayaran online.")}
-    </section>
-    <section className="space-y-3" aria-labelledby="cashier-methods"><div><h2 id="cashier-methods" className="text-lg font-bold">Metode di kasir</h2>
-      <p className="text-sm text-neutral-600">Untuk transaksi di tempat. Pembayaran online juga dapat dibantu kasir.</p></div>
-      {row("cash", "enabled", "Tunai", "Dikonfirmasi kasir setelah uang diterima.")}
-      {row("transfer", "enabled", "Transfer manual", "Kasir memeriksa transfer sebelum konfirmasi.")}
-      {row("qris", "enabled", "QRIS manual", "Kasir memeriksa pembayaran sebelum konfirmasi.")}
-      {row("xendit", "enabled", "Pembayaran online", "Status dikonfirmasi otomatis oleh penyedia pembayaran.")}
-    </section>
-    <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-dark p-4 text-white shadow-lg">
-      <p role="status" className="text-sm">{message || (dirty ? "Ada perubahan yang belum disimpan" : "Semua pengaturan tersimpan")}</p>
-      <button type="button" onClick={() => void save()} disabled={!dirty || saving}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-red px-5 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50">
-        {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}{saving ? "Menyimpan..." : "Simpan perubahan"}
-      </button>
-    </div>
-  </main>;
+  return (
+    <main className="mx-auto max-w-4xl space-y-7 pb-28">
+      <header>
+        <h1 className="text-2xl font-bold text-brand-dark sm:text-3xl">
+          Pengaturan pembayaran
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
+          Tentukan pilihan pelanggan dan metode yang dapat dikonfirmasi kasir.
+        </p>
+      </header>
+      {!gatewayReady && (
+        <p
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm"
+        >
+          Midtrans sandbox belum siap. Pengelola perlu melengkapi konfigurasi
+          gateway pada server sebelum mengaktifkan pembayaran online.
+        </p>
+      )}
+      <section className="space-y-3" aria-labelledby="customer-methods">
+        <div>
+          <h2 id="customer-methods" className="text-lg font-bold">
+            Pilihan pelanggan
+          </h2>
+          <p className="text-sm text-neutral-600">
+            Tampil di checkout pada ponsel pelanggan.
+          </p>
+        </div>
+        {row(
+          "cash",
+          "customer_enabled",
+          "Bayar di kasir",
+          "Buat pesanan dahulu, lalu bayar langsung di kasir.",
+        )}
+        {row(
+          "midtrans",
+          "customer_enabled",
+          "Bayar sekarang",
+          "Pilih QRIS atau Virtual Account BCA melalui Midtrans Snap.",
+        )}
+      </section>
+      <section className="space-y-3" aria-labelledby="cashier-methods">
+        <div>
+          <h2 id="cashier-methods" className="text-lg font-bold">
+            Metode di kasir
+          </h2>
+          <p className="text-sm text-neutral-600">
+            Untuk transaksi di tempat. Pembayaran online juga dapat dibantu
+            kasir.
+          </p>
+        </div>
+        {row(
+          "cash",
+          "enabled",
+          "Tunai",
+          "Dikonfirmasi kasir setelah uang diterima.",
+        )}
+        {row(
+          "transfer",
+          "enabled",
+          "Transfer manual",
+          "Kasir memeriksa transfer sebelum konfirmasi.",
+        )}
+        {row(
+          "qris",
+          "enabled",
+          "QRIS manual",
+          "Kasir memeriksa pembayaran sebelum konfirmasi.",
+        )}
+        {row(
+          "midtrans",
+          "enabled",
+          "Pembayaran online",
+          "Status dikonfirmasi otomatis oleh penyedia pembayaran.",
+        )}
+      </section>
+      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand-dark p-4 text-white shadow-lg">
+        <p role="status" className="text-sm">
+          {message ||
+            (dirty
+              ? "Ada perubahan yang belum disimpan"
+              : "Semua pengaturan tersimpan")}
+        </p>
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={!dirty || saving}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-red px-5 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50"
+        >
+          {saving ? (
+            <LoaderCircle className="size-4 animate-spin" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          {saving ? "Menyimpan..." : "Simpan perubahan"}
+        </button>
+      </div>
+    </main>
+  );
 }

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Order } from "@/types/order";
-import XenditCheckoutButton from "@/components/payment/XenditCheckoutButton";
+import MidtransCheckoutButton from "@/components/payment/MidtransCheckoutButton";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { subscribeCustomerOrders } from "@/lib/customer-order-events";
+import { getCustomerOrders } from "@/services/order.service";
 import { useRouter } from "next/navigation";
 
 function formatCurrency(value: number) {
@@ -13,40 +14,32 @@ function formatCurrency(value: number) {
 }
 
 export default function PaymentFooterBar({ order }: { order: Order }) {
-  const [paymentStatus, setPaymentStatus] = useState(order.payment_status ?? "pending");
+  const [paymentStatus, setPaymentStatus] = useState(
+    order.payment_status ?? "pending",
+  );
   const router = useRouter();
 
   useEffect(() => {
-    const channel = supabase
-      .channel(`payment-status-${order.id}`)
-      .on("postgres_changes", {
-        event: "UPDATE",
-        schema: "public",
-        table: "orders",
-        filter: `id=eq.${order.id}`,
-      }, (payload) => {
-        const nextStatus = (payload.new as Partial<Order>).payment_status;
-        if (nextStatus) setPaymentStatus(nextStatus);
-      })
-      .subscribe();
-
-    return () => { void supabase.removeChannel(channel); };
-  }, [order.id]);
-
-  useEffect(() => {
-    if (order.payment_method !== "xendit") return;
+    if (order.payment_method !== "midtrans") return;
     if (paymentStatus === "paid") {
       router.replace(`/orders/${order.id}?payment=success`);
       return;
     }
+    const unsubscribe = subscribeCustomerOrders([order.id], (row) => {
+      if (row.payment_status) setPaymentStatus(row.payment_status);
+    });
     const checkStatus = async () => {
-      const { data } = await supabase.from("orders").select("payment_status")
-        .eq("id", order.id).maybeSingle();
-      if (data?.payment_status) setPaymentStatus(data.payment_status);
+      const rows = await getCustomerOrders([order.id]).catch(() => []);
+      if (rows[0]?.payment_status) setPaymentStatus(rows[0].payment_status);
     };
     void checkStatus();
-    const interval = window.setInterval(() => { void checkStatus(); }, 4000);
-    return () => window.clearInterval(interval);
+    const interval = window.setInterval(() => {
+      void checkStatus();
+    }, 3000);
+    return () => {
+      unsubscribe();
+      window.clearInterval(interval);
+    };
   }, [order.id, order.payment_method, paymentStatus, router]);
 
   return (
@@ -64,18 +57,36 @@ export default function PaymentFooterBar({ order }: { order: Order }) {
             <Link href={`/orders/${order.id}`}>Lihat Status</Link>
           </Button>
 
-          {order.payment_method === "xendit" && paymentStatus !== "paid" && (
-            <XenditCheckoutButton
-              orderId={order.id}
-              label={paymentStatus === "failed" ? "Coba pembayaran lagi" : "Lanjut ke pembayaran"}
-              className="rounded-2xl px-6"
-            />
-          )}
+          {order.payment_method === "midtrans" &&
+            paymentStatus !== "paid" &&
+            paymentStatus !== "failed" &&
+            order.status !== "cancelled" && (
+              <MidtransCheckoutButton
+                orderId={order.id}
+                label={
+                  paymentStatus === "failed"
+                    ? "Coba pembayaran lagi"
+                    : "Lanjut ke pembayaran"
+                }
+                className="rounded-2xl px-6"
+              />
+            )}
         </div>
       </div>
       {order.payment_method === "xendit" && (
-        <p className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground" aria-live="polite">
-          {paymentStatus === "paid" ? "Pembayaran berhasil diterima." : "Status pembayaran akan diperbarui otomatis."}
+        <p className="px-4 pb-3 text-sm">
+          Pembayaran Xendit historis. Hubungi kasir untuk memeriksa status
+          transaksi lama.
+        </p>
+      )}
+      {order.payment_method === "midtrans" && (
+        <p
+          className="mx-auto max-w-6xl px-4 pb-3 text-right text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          {paymentStatus === "paid"
+            ? "Pembayaran berhasil diterima."
+            : "Status pembayaran akan diperbarui otomatis."}
         </p>
       )}
     </div>

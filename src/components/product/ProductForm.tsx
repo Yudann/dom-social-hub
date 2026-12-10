@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import VariantEditor from "./VariantEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Product } from "@/types/product";
@@ -74,102 +75,116 @@ export default function ProductForm({
       onSuccess?.();
     } catch (error) {
       console.error(error);
-      setError(error instanceof Error ? error.message : "Produk gagal disimpan");
+      setError(
+        error instanceof Error ? error.message : "Produk gagal disimpan",
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      {error && <Notification type="error" message={error} />}
-      {preview ? (
-        <Image
-          src={preview}
-          alt="Preview"
-          width={128}
-          height={128}
-          unoptimized
-          className="h-32 w-32 rounded-2xl object-cover"
+    <>
+      <form onSubmit={submit} className="space-y-4">
+        {error && <Notification type="error" message={error} />}
+        {preview ? (
+          <Image
+            src={preview}
+            alt="Preview"
+            width={128}
+            height={128}
+            unoptimized
+            className="h-32 w-32 rounded-2xl object-cover"
+          />
+        ) : (
+          <div className="flex h-32 w-32 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
+            No Image
+          </div>
+        )}
+
+        <Input
+          name="image"
+          type="file"
+          accept="image/*"
+          onChange={(e) => {
+            const selected = e.target.files?.[0];
+
+            if (selected) {
+              setFile(selected);
+              setPreview(URL.createObjectURL(selected));
+            }
+          }}
         />
-      ) : (
-        <div className="flex h-32 w-32 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
-          No Image
-        </div>
-      )}
 
-      <Input
-        name="image"
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const selected = e.target.files?.[0];
+        <Input
+          name="name"
+          placeholder="Product name"
+          defaultValue={product?.name}
+          required
+        />
 
-          if (selected) {
-            setFile(selected);
-            setPreview(URL.createObjectURL(selected));
-          }
-        }}
-      />
-
-      <Input
-        name="name"
-        placeholder="Product name"
-        defaultValue={product?.name}
-        required
-      />
-
-      <select
-        name="category_id"
-        defaultValue={product?.category_id ?? ""}
-        className="h-10 w-full rounded-md border px-3 text-sm"
-        required
-      >
-        <option value="" disabled>
-          Select category
-        </option>
-
-        {categories.map((category) => (
-          <option key={category.id} value={category.id}>
-            {category.name}
+        <select
+          name="category_id"
+          defaultValue={product?.category_id ?? ""}
+          className="h-10 w-full rounded-md border px-3 text-sm"
+          required
+        >
+          <option value="" disabled>
+            Select category
           </option>
-        ))}
-      </select>
 
-      <Input
-        name="price"
-        type="number"
-        placeholder="Price"
-        defaultValue={product?.price}
-        required
-      />
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
 
-      <Input
-        name="stock"
-        type="number"
-        placeholder="Stock"
-        defaultValue={product?.stock}
-        required
-      />
+        <Input
+          name="price"
+          type="number"
+          min={0}
+          step={1}
+          placeholder="Price"
+          defaultValue={product?.price}
+          required
+        />
 
-      <select
-        name="station"
-        defaultValue={product?.station ?? "kitchen"}
-        className="h-10 w-full rounded-md border px-3 text-sm"
-        required
-      >
-        <option value="kitchen">Kitchen / makanan</option>
-        <option value="bar">Bar / minuman</option>
-      </select>
+        <Input
+          name="stock"
+          type="number"
+          min={0}
+          step={1}
+          placeholder="Stock"
+          defaultValue={product?.stock}
+          required
+        />
 
-      <Input
-        name="description"
-        placeholder="Description"
-        defaultValue={product?.description ?? ""}
-      />
-      <Button type="submit" disabled={loading} className="w-full">
-        {loading ? "Saving..." : "Save Product"}
-      </Button>
-    </form>
+        <select
+          name="station"
+          defaultValue={product?.station ?? "kitchen"}
+          className="h-10 w-full rounded-md border px-3 text-sm"
+          required
+        >
+          <option value="kitchen">Kitchen / makanan</option>
+          <option value="bar">Bar / minuman</option>
+        </select>
+
+        <Input
+          name="description"
+          placeholder="Description"
+          defaultValue={product?.description ?? ""}
+        />
+        <Button type="submit" disabled={loading} className="w-full">
+          {loading ? "Saving..." : "Save Product"}
+        </Button>
+      </form>
+      {product && (
+        <VariantEditor
+          productId={product.id}
+          initial={product.variants ?? []}
+        />
+      )}
+    </>
   );
 }

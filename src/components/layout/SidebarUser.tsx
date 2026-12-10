@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LogOut, UserCircle } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { UserCircle } from "lucide-react";
+import StaffLogout from "@/components/auth/StaffLogout";
 
 type User = {
   name: string;
@@ -11,7 +11,6 @@ type User = {
 };
 
 export default function SidebarUser() {
-  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -19,17 +18,9 @@ export default function SidebarUser() {
       .then((res) => res.json())
       .then((data) => {
         setUser(data.user);
-      });
+      })
+      .catch(() => setUser(null));
   }, []);
-
-  async function logout() {
-    await fetch("/api/auth/logout", {
-      method: "POST",
-    });
-
-    router.push("/login");
-    router.refresh();
-  }
 
   if (!user) {
     return null;
@@ -71,26 +62,7 @@ export default function SidebarUser() {
         </div>
       </div>
 
-      <button
-        onClick={logout}
-        className="
-          mt-3
-          flex
-          w-full
-          items-center
-          gap-2
-          rounded-lg
-          px-2
-          py-2
-          text-sm
-          text-red-500
-          hover:bg-red-50
-          group-data-[collapsible=icon]:hidden
-        "
-      >
-        <LogOut className="size-4" />
-        Logout
-      </button>
+      <StaffLogout />
     </div>
   );
 }

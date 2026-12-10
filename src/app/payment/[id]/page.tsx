@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getOrderById } from "@/services/order.service";
+import { getOrderById } from "@/lib/order-server";
 import { notFound, redirect } from "next/navigation";
 import PaymentHeader from "@/components/customer/payment/PaymentHeader";
 import PaymentSummaryCard from "@/components/customer/payment/PaymentSummaryCard";
@@ -27,18 +27,31 @@ export default async function Page({
   if (!order) {
     notFound();
   }
-  if (order.payment_status === "paid") redirect(`/orders/${id}?payment=success`);
+  if (order.payment_status === "paid")
+    redirect(`/orders/${id}?payment=success`);
 
   const paymentMethods = await getPaymentMethodSettings();
-  const setting = paymentMethods.find((option) => option.code === order.payment_method || (order.payment_method === "bca_va" && option.code === "transfer"));
+  const setting = paymentMethods.find(
+    (option) =>
+      option.code === order.payment_method ||
+      (order.payment_method === "bca_va" && option.code === "transfer"),
+  );
 
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-28 pt-4 sm:px-6 lg:px-8">
-        <PaymentHeader paymentMethod={order.payment_method} methodLabel={setting?.label} />
-        {checkout === "retry" && order.payment_method === "xendit" && (
-          <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-            Pesanan sudah dibuat, tetapi halaman pembayaran belum berhasil dibuka. Tekan “Lanjut ke pembayaran” untuk mencoba lagi. Jangan membuat pesanan baru.
+        <PaymentHeader
+          paymentMethod={order.payment_method}
+          methodLabel={setting?.label}
+        />
+        {checkout === "retry" && order.payment_method === "midtrans" && (
+          <p
+            role="alert"
+            className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-950"
+          >
+            Pesanan sudah dibuat, tetapi halaman pembayaran belum berhasil
+            dibuka. Tekan “Lanjut ke pembayaran” untuk mencoba lagi. Jangan
+            membuat pesanan baru.
           </p>
         )}
 

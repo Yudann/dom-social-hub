@@ -12,6 +12,7 @@ import {
   ChefHat,
   Coffee,
   Table2,
+  Users,
 } from "lucide-react";
 import {
   Sidebar,
@@ -48,6 +49,7 @@ const groups = [
     [
       ["Stock", "/admin/stocks", Boxes],
       ["Reports", "/admin/reports", FileText],
+      ["Pengguna", "/admin/users", Users],
     ],
   ],
   [
@@ -65,7 +67,9 @@ export default function AppSidebar() {
       <SidebarHeader>
         <div className="p-4">
           <BrandLogo className="w-32 group-data-[collapsible=icon]:hidden" />
-          <b className="hidden text-xl font-black text-brand-red group-data-[collapsible=icon]:block">D</b>
+          <b className="hidden text-xl font-black text-brand-red group-data-[collapsible=icon]:block">
+            D
+          </b>
         </div>
       </SidebarHeader>
       <SidebarContent>

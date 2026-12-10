@@ -1,12 +1,18 @@
 export const dynamic = "force-dynamic";
 
 import { Suspense } from "react";
+import Link from "next/link";
+import { tableContext } from "@/lib/table-context";
 import { getProducts } from "@/services/product.service";
 import Menu from "@/components/customer/Menu";
 import CustomerRouteSkeleton from "@/components/customer/CustomerRouteSkeleton";
 import { siteConfig, siteMapUrl } from "@/lib/site";
 
-export default function Home({ searchParams }: { searchParams: Promise<{ table?: string }> }) {
+export default function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ table?: string }>;
+}) {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CafeOrCoffeeShop",
@@ -49,10 +55,22 @@ export default function Home({ searchParams }: { searchParams: Promise<{ table?:
   );
 }
 
-async function HomeContent({ searchParams }: { searchParams: Promise<{ table?: string }> }) {
+async function HomeContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ table?: string }>;
+}) {
   const { table } = await searchParams;
   const products = await getProducts();
-  const tableNumber = table?.trim().slice(0, 20) || null;
+  const { tableNumber, error } = await tableContext(table);
+  if (error)
+    return (
+      <main className="mx-auto max-w-xl space-y-4 p-6">
+        <h1 className="text-xl font-bold">Periksa QR meja</h1>
+        <p role="alert">{error}</p>
+        <Link href="/menu">Buka menu tanpa meja</Link>
+      </main>
+    );
 
   return <Menu products={products} tableNumber={tableNumber} />;
 }

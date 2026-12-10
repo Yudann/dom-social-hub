@@ -16,9 +16,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import CustomerBottomNav from "@/components/customer/CustomerBottomNav";
+import { subscribeCustomerOrders } from "@/lib/customer-order-events";
 import { getCustomerOrders } from "@/services/order.service";
 import { readCustomerOrderIds } from "@/lib/customer-order-history";
-import { supabase } from "@/lib/supabase";
 import { Order, OrderStatus } from "@/types/order";
 
 const statusDetails: Record<
@@ -80,7 +80,10 @@ function OrderCard({
   const items = order.order_items ?? order.items ?? [];
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const names = items
-    .map((item) => item.product?.name)
+    .map(
+      (item) =>
+        `${item.product_name || item.product?.name || "Menu historis"}${item.variant_name ? " · " + item.variant_name : ""}`,
+    )
     .filter((name): name is string => Boolean(name));
   const itemSummary =
     names.length > 0
@@ -198,32 +201,28 @@ export default function OrdersPage() {
   useEffect(() => {
     if (!ongoingOrderKey) return;
 
-    const channels = ongoingOrderKey.split(",").map((id) =>
-      supabase
-        .channel(`customer-order-history-${id}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "orders",
-            filter: `id=eq.${id}`,
-          },
-          (payload) => {
-            setOrders((current) =>
-              current.map((order) =>
-                order.id === id
-                  ? { ...order, ...(payload.new as Partial<Order>) }
-                  : order,
-              ),
-            );
-          },
-        )
-        .subscribe(),
+    const unsubscribe = subscribeCustomerOrders(
+      ongoingOrderKey.split(","),
+      (row) =>
+        setOrders((old) =>
+          old.map((order) =>
+            order.id === row.id ? { ...order, ...row } : order,
+          ),
+        ),
     );
-
+    let stopped = false;
+    const timer = window.setInterval(() => {
+      if (!document.hidden)
+        void getCustomerOrders(readCustomerOrderIds())
+          .then((rows) => {
+            if (!stopped) setOrders(rows);
+          })
+          .catch(() => {});
+    }, 3000);
     return () => {
-      channels.forEach((channel) => void supabase.removeChannel(channel));
+      stopped = true;
+      unsubscribe();
+      window.clearInterval(timer);
     };
   }, [ongoingOrderKey]);
 
@@ -233,9 +232,7 @@ export default function OrdersPage() {
     <main className="min-h-screen bg-brand-paper px-4 pb-32 pt-7 sm:px-6 sm:pt-9">
       <div className="mx-auto max-w-2xl">
         <header>
-          <p className="text-sm font-semibold text-brand-red">
-            Dom Social Hub
-          </p>
+          <p className="text-sm font-semibold text-brand-red">Dom Social Hub</p>
           <h1 className="mt-1 text-3xl font-bold tracking-[-0.04em] text-brand-ink sm:text-4xl">
             Pesanan Saya
           </h1>

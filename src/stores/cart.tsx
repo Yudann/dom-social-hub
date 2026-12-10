@@ -1,11 +1,25 @@
-
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import {
+  addCartLine,
+  changeCartLine,
+  cartLineKey,
+  type Variant,
+} from "@/lib/cart-items";
 import { Product } from "@/types/product";
 
 export type CartItem = {
   product_id: string;
+  variant_id?: string | null;
+  variant_name?: string | null;
   name: string;
   price: number;
   image_url?: string | null;
@@ -15,7 +29,7 @@ export type CartItem = {
 
 type CartContextValue = {
   items: CartItem[];
-  add: (product: Product) => void;
+  add: (product: Product, variant?: Variant) => void;
   change: (id: string, value: number) => void;
   remove: (id: string) => void;
   clearCart: () => void;
@@ -56,54 +70,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, ready]);
 
-  const add = (product: Product) => {
-    setItems((old) => {
-      const found = old.find((x) => x.product_id === product.id);
-
-      if (found) {
-        return old.map((x) =>
-          x.product_id === product.id
-            ? { 
-                ...x, 
-                quantity: Math.min(x.quantity + 1, product.stock)
-              }
-            : x
-        );
-      }
-
-      return [
-        ...old,
-        {
-          product_id: product.id,
-          name: product.name,
-          price: product.price,
-          image_url: product.image_url,
-          stock: product.stock,
-          quantity: 1,
-        },
-      ];
-    });
-  };
-
-  const change = (id: string, value: number) => {
-    setItems((old) =>
-      old.map((x) =>
-        x.product_id === id
-          ? {
-              ...x,
-              quantity: Math.min(
-                Math.max(1, x.quantity + value),
-                x.stock
-              ),
-            }
-          : x
-      )
-    );
-  };
-
-  const remove = (id: string) => {
-    setItems((old) => old.filter((x) => x.product_id !== id));
-  };
+  const add = (product: Product, variant?: Variant) =>
+    setItems((old) => addCartLine(old, product, variant));
+  const change = (key: string, value: number) =>
+    setItems((old) => changeCartLine(old, key, value));
+  const remove = (key: string) =>
+    setItems((old) => old.filter((line) => cartLineKey(line) !== key));
 
   const clearCart = () => {
     setItems([]);
@@ -118,12 +90,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [items]
+    [items],
   );
 
   const totalItems = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
-    [items]
+    [items],
   );
 
   return (

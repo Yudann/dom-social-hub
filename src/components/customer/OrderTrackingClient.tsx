@@ -4,11 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, ChefHat, Clock3, Coffee, Utensils } from "lucide-react";
 import ReceiptCard from "@/components/order/ReceiptCard";
 import OrderStatusArtwork from "@/components/customer/OrderStatusArtwork";
-import { supabase } from "@/lib/supabase";
+import { subscribeCustomerOrders } from "@/lib/customer-order-events";
+import { getCustomerOrders } from "@/services/order.service";
 import { Order, OrderStatus } from "@/types/order";
 import Link from "next/link";
 
-const statusSteps: { status: OrderStatus; label: string; Icon: typeof CheckCircle2 }[] = [
+const statusSteps: {
+  status: OrderStatus;
+  label: string;
+  Icon: typeof CheckCircle2;
+}[] = [
   { status: "pending", label: "Pesanan diterima", Icon: CheckCircle2 },
   { status: "processing", label: "Sedang diproses", Icon: ChefHat },
   { status: "ready", label: "Siap disajikan", Icon: Utensils },
@@ -27,44 +32,63 @@ function formatCurrency(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
-export default function OrderTrackingClient({ initialOrder, returnState }: { initialOrder: Order; returnState?: "success" | "verifying" | "cancelled" }) {
+export default function OrderTrackingClient({
+  initialOrder,
+  returnState,
+}: {
+  initialOrder: Order;
+  returnState?: "success" | "verifying" | "cancelled";
+}) {
   const [order, setOrder] = useState(initialOrder);
   const [isConnected, setIsConnected] = useState(false);
   const [verificationSlow, setVerificationSlow] = useState(false);
 
   useEffect(() => {
-    const channel = supabase
-      .channel(`customer-order-${initialOrder.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `id=eq.${initialOrder.id}`,
-        },
-        (payload) => {
-          setOrder((current) => ({ ...current, ...(payload.new as Partial<Order>) }));
-        },
-      )
-      .subscribe((status) => setIsConnected(status === "SUBSCRIBED"));
-
+    const unsubscribe = subscribeCustomerOrders(
+      [initialOrder.id],
+      (row) => setOrder((current) => ({ ...current, ...row })),
+      setIsConnected,
+    );
+    let stopped = false;
+    const refresh = async () => {
+      try {
+        const rows = await getCustomerOrders([initialOrder.id]);
+        if (!stopped && rows[0]) {
+          setOrder(rows[0]);
+          setIsConnected(true);
+        }
+      } catch {
+        if (!stopped) setIsConnected(false);
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 3000);
     return () => {
-      setIsConnected(false);
-      void supabase.removeChannel(channel);
+      stopped = true;
+      unsubscribe();
+      window.clearInterval(timer);
     };
   }, [initialOrder.id]);
 
   useEffect(() => {
-    if (initialOrder.payment_method !== "xendit" || !returnState || order.payment_status !== "pending") return;
+    if (
+      initialOrder.payment_method !== "midtrans" ||
+      !returnState ||
+      order.payment_status !== "pending"
+    )
+      return;
     let cancelled = false;
     let attempts = 0;
     const checkStatus = async () => {
       if (cancelled) return;
       attempts += 1;
-      const { data } = await supabase.from("orders").select("payment_status,status")
-        .eq("id", initialOrder.id).maybeSingle();
-      if (!cancelled && data) setOrder((current) => ({ ...current, ...data }));
+      await fetch("/api/payments/midtrans/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: initialOrder.id }),
+      }).catch(() => null);
       if (!cancelled && attempts >= 15) setVerificationSlow(true);
     };
     void checkStatus();
@@ -72,16 +96,29 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
       if (attempts < 15) void checkStatus();
       else window.clearInterval(interval);
     }, 3000);
-    return () => { cancelled = true; window.clearInterval(interval); };
-  }, [initialOrder.id, initialOrder.payment_method, order.payment_status, returnState]);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [
+    initialOrder.id,
+    initialOrder.payment_method,
+    order.payment_status,
+    returnState,
+  ]);
 
   const currentRank = statusRank[order.status];
-  const showPaymentState = initialOrder.payment_method === "xendit" && Boolean(returnState);
+  const showPaymentState =
+    initialOrder.payment_method === "midtrans" && Boolean(returnState);
   const statusCopy = useMemo(() => {
-    if (order.status === "completed") return "Pesanan sudah selesai. Terima kasih sudah mampir!";
-    if (order.status === "ready") return "Pesananmu siap disajikan. Silakan ambil di counter.";
-    if (order.status === "processing") return "Barista dan kitchen sedang menyiapkan pesananmu.";
-    if (order.status === "cancelled") return "Pesanan ini dibatalkan. Hubungi kasir bila perlu bantuan.";
+    if (order.status === "completed")
+      return "Pesanan sudah selesai. Terima kasih sudah mampir!";
+    if (order.status === "ready")
+      return "Pesananmu siap disajikan. Silakan ambil di counter.";
+    if (order.status === "processing")
+      return "Barista dan kitchen sedang menyiapkan pesananmu.";
+    if (order.status === "cancelled")
+      return "Pesanan ini dibatalkan. Hubungi kasir bila perlu bantuan.";
     return "Pesanan sudah diterima dan akan segera diproses.";
   }, [order.status]);
 
@@ -89,22 +126,66 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
     <main className="min-h-screen bg-brand-paper px-4 py-6 text-brand-dark">
       <div className="mx-auto max-w-md space-y-5">
         {showPaymentState && (
-          <section aria-live="polite" className="rounded-3xl bg-white px-5 py-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] sm:px-7">
+          <section
+            aria-live="polite"
+            className="rounded-3xl bg-white px-5 py-6 shadow-[0_12px_32px_rgba(0,0,0,0.06)] sm:px-7"
+          >
             <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:gap-4 sm:text-left">
-              <OrderStatusArtwork state={order.payment_status === "paid" ? "paid" : order.payment_status === "failed" || returnState === "cancelled" ? "incomplete" : "verifying"} />
+              <OrderStatusArtwork
+                state={
+                  order.payment_status === "paid"
+                    ? "paid"
+                    : order.payment_status === "failed" ||
+                        returnState === "cancelled"
+                      ? "incomplete"
+                      : "verifying"
+                }
+              />
               <div className="min-w-0 pb-1">
-                {order.payment_status === "paid" ? <>
-                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran berhasil</h1>
-                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pembayaran sudah diterima. Pantau pesananmu dan cetak struk di bawah.</p>
-                </> : order.payment_status === "failed" || returnState === "cancelled" ? <>
-                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran belum selesai</h1>
-                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu tersimpan. Periksa status pembayaran sebelum mencoba lagi.</p>
-                  <Link href={`/payment/${order.id}`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2">Lihat pembayaran</Link>
-                </> : <>
-                  <h1 className="text-xl font-bold tracking-tight text-brand-dark">Pembayaran sedang diverifikasi</h1>
-                  <p className="mt-2 text-sm leading-6 text-neutral-600">Pesananmu sudah tercatat. Kami menunggu konfirmasi pembayaran otomatis. Jangan bayar ulang dulu.</p>
-                  {verificationSlow && <p className="mt-2 text-sm text-neutral-600">Belum ada konfirmasi. Muat ulang halaman ini nanti atau hubungi kasir dengan nomor pesanan di bawah.</p>}
-                </>}
+                {order.payment_status === "paid" ? (
+                  <>
+                    <h1 className="text-xl font-bold tracking-tight text-brand-dark">
+                      Pembayaran berhasil
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-neutral-600">
+                      Pembayaran sudah diterima. Pantau pesananmu dan cetak
+                      struk di bawah.
+                    </p>
+                  </>
+                ) : order.payment_status === "failed" ||
+                  returnState === "cancelled" ? (
+                  <>
+                    <h1 className="text-xl font-bold tracking-tight text-brand-dark">
+                      Pembayaran belum selesai
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-neutral-600">
+                      Pesananmu tersimpan. Periksa status pembayaran sebelum
+                      mencoba lagi.
+                    </p>
+                    <Link
+                      href={`/payment/${order.id}`}
+                      className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-red px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2"
+                    >
+                      Lihat pembayaran
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <h1 className="text-xl font-bold tracking-tight text-brand-dark">
+                      Pembayaran sedang diverifikasi
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-neutral-600">
+                      Pesananmu sudah tercatat. Kami menunggu konfirmasi
+                      pembayaran otomatis. Jangan bayar ulang dulu.
+                    </p>
+                    {verificationSlow && (
+                      <p className="mt-2 text-sm text-neutral-600">
+                        Belum ada konfirmasi. Muat ulang halaman ini nanti atau
+                        hubungi kasir dengan nomor pesanan di bawah.
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             </div>
           </section>
@@ -113,12 +194,25 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-blush text-brand-red">
             <Coffee className="h-7 w-7" aria-hidden="true" />
           </div>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-red/70">Dom Social Hub</p>
-          {showPaymentState ? <h2 className="mt-2 text-xl font-bold">Status Pesanan</h2> : <h1 className="mt-2 text-xl font-bold">Status Pesanan</h1>}
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-brand-red/70">
+            Dom Social Hub
+          </p>
+          {showPaymentState ? (
+            <h2 className="mt-2 text-xl font-bold">Status Pesanan</h2>
+          ) : (
+            <h1 className="mt-2 text-xl font-bold">Status Pesanan</h1>
+          )}
           <p className="mt-1 text-sm text-neutral-500">{order.order_number}</p>
-          <p className="mt-4 text-sm leading-6 text-neutral-600">{statusCopy}</p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-blush px-3 py-1.5 text-xs font-semibold text-brand-red" aria-live="polite">
-            <span className={`size-2 rounded-full ${isConnected ? "bg-brand-red" : "bg-brand-silver"}`} />
+          <p className="mt-4 text-sm leading-6 text-neutral-600">
+            {statusCopy}
+          </p>
+          <div
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-blush px-3 py-1.5 text-xs font-semibold text-brand-red"
+            aria-live="polite"
+          >
+            <span
+              className={`size-2 rounded-full ${isConnected ? "bg-brand-red" : "bg-brand-silver"}`}
+            />
             {isConnected ? "Pembaruan otomatis aktif" : "Menunggu pembaruan"}
           </div>
         </section>
@@ -126,21 +220,45 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
         <section className="rounded-3xl bg-white p-6 shadow-[0_18px_50px_rgba(0,0,0,0.08)]">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-bold">Perjalanan Pesanan</h2>
-            <span className="text-xs font-medium text-neutral-500">{isConnected ? "Status langsung" : "Memuat status"}</span>
+            <span className="text-xs font-medium text-neutral-500">
+              {isConnected ? "Status langsung" : "Memuat status"}
+            </span>
           </div>
           <div className="space-y-5">
             {statusSteps.map(({ status, label, Icon }, index) => {
               const active = statusRank[status] <= currentRank;
               const current = status === order.status;
               return (
-                <div key={status} aria-current={current ? "step" : undefined} className="relative flex min-h-[3.75rem] items-center gap-4">
-                  {index < statusSteps.length - 1 && <span data-done={statusRank[status] < currentRank} className="order-step-connector absolute left-[19px] top-10 h-10 w-[2px] bg-brand-silver/70" aria-hidden="true" />}
-                  <div className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${active ? "bg-brand-red text-white" : "bg-brand-blush text-brand-red/35"} ${current ? "ring-4 ring-brand-blush" : ""}`}>
+                <div
+                  key={status}
+                  aria-current={current ? "step" : undefined}
+                  className="relative flex min-h-[3.75rem] items-center gap-4"
+                >
+                  {index < statusSteps.length - 1 && (
+                    <span
+                      data-done={statusRank[status] < currentRank}
+                      className="order-step-connector absolute left-[19px] top-10 h-10 w-[2px] bg-brand-silver/70"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div
+                    className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${active ? "bg-brand-red text-white" : "bg-brand-blush text-brand-red/35"} ${current ? "ring-4 ring-brand-blush" : ""}`}
+                  >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className={`text-sm ${active ? "font-semibold text-brand-dark" : "text-neutral-400"}`}>{label}</p>
-                    <p className="text-xs text-neutral-400">{current ? "Status saat ini" : active ? "Selesai" : "Menunggu"}</p>
+                    <p
+                      className={`text-sm ${active ? "font-semibold text-brand-dark" : "text-neutral-400"}`}
+                    >
+                      {label}
+                    </p>
+                    <p className="text-xs text-neutral-400">
+                      {current
+                        ? "Status saat ini"
+                        : active
+                          ? "Selesai"
+                          : "Menunggu"}
+                    </p>
                   </div>
                 </div>
               );
@@ -154,9 +272,24 @@ export default function OrderTrackingClient({ initialOrder, returnState }: { ini
             <h2 className="font-bold">Ringkasan</h2>
           </div>
           <div className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between"><span className="text-neutral-500">Customer</span><span className="font-semibold">{order.customer_name || "Walk In Customer"}</span></div>
-            <div className="flex justify-between"><span className="text-neutral-500">Meja</span><span className="font-semibold">{order.table_number || "Take away"}</span></div>
-            <div className="flex justify-between border-t border-black/5 pt-3"><span className="text-neutral-500">Total</span><span className="font-bold text-brand-red">{formatCurrency(order.total_amount)}</span></div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Customer</span>
+              <span className="font-semibold">
+                {order.customer_name || "Walk In Customer"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Meja</span>
+              <span className="font-semibold">
+                {order.table_number || "Take away"}
+              </span>
+            </div>
+            <div className="flex justify-between border-t border-black/5 pt-3">
+              <span className="text-neutral-500">Total</span>
+              <span className="font-bold text-brand-red">
+                {formatCurrency(order.total_amount)}
+              </span>
+            </div>
           </div>
         </section>
 
