@@ -47,3 +47,7 @@ Akun penguji dipertahankan; screenshot penolakan akses staf diterima. Pemeriksaa
 ## Cutover produksi sandbox disetujui
 
 Pemilik mengonfirmasi cutover produksi dengan Midtrans tetap sandbox. Key sandbox terbukti membuat token Snap HTTP 201; browser menampilkan BCA VA, simulator resmi mencapai settlement, GET status/nominal/signature cocok. Ini probe provider sintetis Rp10.000, bukan pesanan LSP. Vercel CLI yudann dan project/repository diverifikasi; preview G84RoND8F4UhNX4yj11oTRaqvGdo READY. Snapshot baris publik dan definisi schema/policy/grant disimpan lokal di tmp/backups/lsp-before-cutover yang diabaikan Git; bukan pg_dump/PITR atau backup Auth/Storage lengkap. Mode DOM_MAINTENANCE_MODE menghentikan storefront, staf, checkout dan webhook dengan 503/Retry-After selama peralihan; health tetap dapat diperiksa. Migration baru hanya dijalankan setelah maintenance produksi terverifikasi.
+
+## Migration produksi diterapkan
+
+O/M/C diterapkan atomik di LSP sebagai dom_production_cutover versi 20261210155523 setelah domain produksi terbukti 503 dengan Retry-After. Postflight mempertahankan 59 order, 59 payment, 87 item, 20 produk, 4 users dan 2 profiles; 0 snapshot item kosong; 18 saldo awal ledger berlabel. Anon tidak dapat membaca users/orders atau mengubah produk; anon tidak dapat membuat order lewat RPC dan authenticated tidak dapat mengeksekusi konfirmasi pembayaran. QRIS Snap diperbaiki menjadi enabled_payments other_qris sesuai dokumentasi provider. Rilis pemulihan mode normal dilanjutkan setelah verifikasi ini.

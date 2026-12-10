@@ -57,7 +57,7 @@ export async function createSnap(
       customer_details: {
         first_name: (order.customer_name || "Pelanggan").slice(0, 50),
       },
-      enabled_payments: ["qris", "bca_va"],
+      enabled_payments: ["other_qris", "bca_va"],
       callbacks: {
         finish: new URL(
           "/payment/return?order_id=" + order.id,
