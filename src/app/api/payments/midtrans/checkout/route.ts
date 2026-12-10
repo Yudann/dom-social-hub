@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     midtransConfig(); // Fail before reserving when configuration is missing.
     const admin = getSupabaseAdmin();
     const { data: payment, error } = await admin.rpc(
-      "reserve_midtrans_payment",
+      "reserve_dom_sandbox_payment",
       { p_order_id: order.id },
     );
     if (error)

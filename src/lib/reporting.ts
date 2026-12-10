@@ -1,4 +1,5 @@
 export type ReportOrder = {
+  is_test?: boolean;
   created_at: string;
   payment_status?: string;
   status: string;
@@ -11,6 +12,21 @@ export type ReportOrder = {
     subtotal: number;
   }[];
 };
+export type ReportScope = "operational" | "test" | "all";
+export function reportScope(value?: string): ReportScope {
+  if (!value) return "operational";
+  if (!["operational", "test", "all"].includes(value)) throw new Error("Jenis data laporan tidak valid.");
+  return value as ReportScope;
+}
+export function reportPage(value?: string) {
+  if (!value) return 1;
+  if (!/^[1-9]\d{0,6}$/.test(value) || Number(value) > 1000000) throw new Error("Halaman laporan tidak valid.");
+  return Number(value);
+}
+export function validateReportFilters(source?: string, method?: string) {
+  if (source && !["customer", "cashier"].includes(source)) throw new Error("Sumber pesanan tidak valid.");
+  if (method && !["cash", "transfer", "qris", "midtrans", "xendit", "bca_va", "debit_card", "pending"].includes(method)) throw new Error("Metode pembayaran tidak valid.");
+}
 export function wibDate(value: Date | string = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",

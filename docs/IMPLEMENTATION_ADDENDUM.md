@@ -69,7 +69,7 @@ Dashboard, Reports, dan kasir memakai ringkasan yang sama. Rentang akhir inklusi
 
 Menu/cart/profil perangkat dan nomor telepon opsional dipertahankan. Nama/telepon tidak dipakai untuk mencari atau membuktikan kepemilikan pesanan. Order customer baru membutuhkan cookie acak HttpOnly yang hash-nya disimpan; order lama tanpa hash tetap memerlukan UUID tak tertebak sebagai capability untuk kompatibilitas. Berbagi link lama berarti membagikan akses baca; setelah cookie perangkat baru dihapus, kasir membantu pelanggan.
 
-Staf memakai Realtime langsung dengan RLS. Pelanggan menerima event orders dari Supabase melalui SSE server setelah pemeriksaan akses; payload hanya id/status/payment_status. Polling 3 detik menjadi pemulihan. Ini perubahan transport dari diagram browser–Realtime langsung pada SDD untuk menghilangkan SELECT publik atas semua order. Stream, reconnect, dan latensi layanan belum dinyatakan lulus tanpa uji pada deployment tujuan.
+Staf memakai Realtime langsung dengan RLS. Pelanggan menerima event orders dari Supabase melalui SSE server setelah pemeriksaan akses; payload hanya id/status/payment_status. Polling 3 detik menjadi pemulihan. Ini perubahan transport dari diagram browser–Realtime langsung pada SDD untuk menghilangkan SELECT publik atas semua order. Satu alur SSE guest processing/completed tanpa reload sudah lulus live pada cutover. Reconnect panjang, sinkronisasi staf dan SLA/latensi tetap belum dinyatakan lulus.
 
 ## Kebutuhan nonfungsional yang tetap memerlukan lingkungan nyata
 

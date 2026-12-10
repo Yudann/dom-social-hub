@@ -33,6 +33,7 @@ export default function ReceiptCard({
       </div>
 
       <div className="mt-4 space-y-1 text-sm">
+        {order.is_test && <p className="rounded-xl bg-brand-blush p-3 font-semibold">Transaksi uji / sandbox. Nominal simulasi bukan penerimaan uang nyata.</p>}
         <p>
           Order: <b>{order.order_number}</b>
         </p>

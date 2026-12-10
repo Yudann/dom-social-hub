@@ -1,5 +1,19 @@
 # Hasil pemeriksaan Dom Social Hub
 
+## Pemeriksaan lanjutan 11 Desember 2026
+
+- Lint tanpa warning, typecheck/build Next 16.5.1, domain 10 test dan seluruh PostgreSQL regression lulus pada batch lanjutan.
+- Fixture database >10.000 order membuktikan agregat lengkap, paid-only, scope QA, batas WIB, pagination, filter sumber dan penolakan EXECUTE anon/authenticated. Reservasi sandbox menandai is_test pada transaksi yang sama; browser tidak diberi kewenangan klasifikasi.
+- Dua migration diterapkan pada LSP, server `20261210224937` dan `20261210225509`. Tiga order cutover ditandai; hash seluruh bidang order lama (tanpa kolom baru) dan payment identik sebelum/sesudah. Jumlah awal batch 62/62; pembacaan kemudian 63 order karena aktivitas lain, bukan fixture database yang seluruhnya di-rollback. Tidak ada order live dibuat/dihapus oleh HTTP smoke batch ini.
+- RPC laporan langsung pada LSP memisahkan dua paid QA Rp20.000 dari operasional. Scope all = operasional + uji; detail dibatasi 50 sementara total tetap penuh. Ini verifikasi database live, bukan sesi Google admin pada browser agen.
+- Playwright Chromium fixture komponen asli: laporan 390/1440 piksel lulus scope/submit/preset/pagination/tanpa overflow halaman; Kitchen/Bar lulus paid-only, station snapshot, pager dan pemulihan setelah PATCH 409. Struk tunai menampilkan kembalian Rp3.000 dan label QA; pemeriksaan provider 503 memulihkan tombol. Respons error sengaja dimock; bukan bukti provider gagal nyata atau suara perangkat. Fixture dihapus sebelum build.
+- Production server lokal: **21 HTTP checks PASS**, termasuk guard rekonsiliasi; maintenance gate enam route dan health terpisah PASS. Hasil CI/deployment remote dicatat pada checkpoint setelah push.
+- Pemilik melaporkan UAT cashier/kitchen/bar, pencabutan akses, serta tambah/edit/upload/varian berhasil di produksi. Dicatat OWNER-REPORTED. Pencocokan data sementara belum lengkap; pemilik meminta tidak melanjutkan pertanyaan/UAT interaktif saat ini. Tidak ada klaim agen mengamati semua aksi tersebut.
+- Realtime staf mendapat pemulihan berkala/fokus/online dan explicit refresh setelah aksi board. Belum menjadi bukti multi-sesi live, latency SLA atau load.
+- Fixture Snap komponen asli: kegagalan script memulihkan tombol dan retry; onSuccess/onPending/onError/onClose masing-masing meminta verifikasi server lalu tracking. Empat checkout/verifikasi sintetis diintersep, nol panggilan provider. Client mengirim hanya orderId, tanpa nominal/paid. Ini tambahan bukti UI terkontrol; cancel/deny provider nyata tetap pending.
+
+Panduan rekonsiliasi/backup dan status per tahap: OPERATIONS_RUNBOOK.md dan EXECUTION_20261211.md. Pengujian historis di bawah tetap dicatat menurut checkpoint asal.
+
 Tanggal: 10 Desember 2026. Host Windows, Node.js 24.15.0. Baseline a227507. Hasil ini memisahkan pengujian otomatis, observasi UI, pemeriksaan statis, dan layanan live. Tidak ada pembayaran uang nyata. Transaksi QA sandbox yang benar-benar dibuat dijelaskan pada checkpoint produksi berikut.
 
 ## Penerimaan produksi dan Midtrans sandbox
@@ -14,7 +28,7 @@ Cutover produksi disetujui pemilik. Main sudah dirilis di https://dom-social.web
 - Event Supabase → SSE guest benar-benar diterima pada browser; payload hanya id/status/payment_status. UI/struk berubah Processing lalu Completed tanpa reload. Ini bukti satu alur, bukan SLA latensi atau load test.
 - Dari perangkat tanpa cookie, history endpoint mengembalikan []; stream ditolak 404; tidak ada data QA yang bocor dari halaman order. Uji ini menemukan error umum halaman privat/missing; kini batas not-found ditangani secara khusus dan gangguan database tetap dibedakan. Next streaming dapat memakai HTTP 200 untuk UI not-found; endpoint Snap untuk order tidak tersedia mengembalikan 404.
 - Perbandingan snapshot membuktikan 59 order, 59 payment, 87 item, 4 users dan 2 profiles sebelum cutover tetap ada dengan nilai bidang lama yang sama. Saldo 20 produk asli tidak berubah; label stok direkonsiliasi. Sesudah QA terdapat 62 order, 62 payment, dan satu tambahan produk QA nonaktif. **Dua payment QA total Rp20.000 adalah simulasi dan ikut ringkasan paid, bukan penerimaan uang nyata.**
-- HTTP otorisasi produksi awal: 18 pemeriksaan PASS. Regresi tambahan checkout/status untuk order tidak valid: HTTP 404, sehingga rangkaian menjadi 20 pemeriksaan, lulus pada production server lokal sebelum rilis perbaikan.
+- HTTP otorisasi produksi awal: 18 pemeriksaan PASS. Regresi tambahan checkout/status untuk order tidak valid: HTTP 404, sehingga rangkaian menjadi 20 pemeriksaan, lulus pada production server lokal dan produksi 847c06c setelah rilis perbaikan.
 - Gate maintenance diuji aktual: halaman/staf/checkout/webhook 503, Retry-After 60/no-store, health JSON tetap terpisah. Domain publik terbukti 503 sebelum SQL dan kembali normal setelah rilis.
 
 Screenshot lokal (diabaikan Git): output/playwright/production-qris-paid-mobile.png dan production-qris-completed-mobile.png. Probe provider terpisah DOM-QA-* juga dibuat dan disimulasikan; probe itu bukan order LSP. Backup adalah snapshot tabel publik dan definisi schema/policy/grant lokal, bukan pg_dump/PITR atau backup Auth/Storage penuh. Rincian operasional di CUTOVER_20261210.md.

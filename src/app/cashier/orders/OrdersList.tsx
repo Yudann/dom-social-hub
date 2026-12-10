@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import OrderActions from "./OrderActions";
 import { Order } from "@/types/order";
-import { supabase } from "@/lib/supabase";
+import { useStaffOrderRefresh } from "@/hooks/useStaffOrderRefresh";
 
 const paymentLabels: Record<string, string> = {
   cash: "Bayar di kasir · tunai",
@@ -30,6 +29,8 @@ export default function OrdersList({
   method,
   totalRevenue,
   paidCount,
+  totalCount,
+  scope,
 }: {
   orders: Order[];
   dateFrom: string;
@@ -38,40 +39,13 @@ export default function OrdersList({
   method: string;
   totalRevenue: number;
   paidCount: number;
+  totalCount: number;
+  scope: string;
 }) {
-  const router = useRouter();
-  const refreshTimer = useRef<number | null>(null);
+  const connection = useStaffOrderRefresh("cashier-orders-list");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [payment, setPayment] = useState("all");
-
-  useEffect(() => {
-    const scheduleRefresh = () => {
-      if (refreshTimer.current !== null) return;
-
-      refreshTimer.current = window.setTimeout(() => {
-        refreshTimer.current = null;
-        router.refresh();
-      }, 250);
-    };
-
-    const channel = supabase
-      .channel("cashier-orders-list")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
-        scheduleRefresh,
-      )
-      .subscribe();
-
-    return () => {
-      if (refreshTimer.current !== null) {
-        window.clearTimeout(refreshTimer.current);
-        refreshTimer.current = null;
-      }
-      void supabase.removeChannel(channel);
-    };
-  }, [router]);
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -90,6 +64,7 @@ export default function OrdersList({
 
   return (
     <>
+      {connection === "recovering" && <p role="status" className="mt-3 text-sm">Pembaruan langsung terputus. Daftar diperiksa berkala dan saat kembali ke tab ini.</p>}
       <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
         <form method="get" className="contents">
           <div className="flex flex-wrap items-center gap-2 md:col-span-3">
@@ -144,6 +119,11 @@ export default function OrdersList({
             >
               Terapkan filter
             </button>
+            <select name="scope" defaultValue={scope} aria-label="Jenis data pesanan" className="h-11 rounded-xl border px-3">
+              <option value="operational">Operasional</option>
+              <option value="test">Uji / sandbox</option>
+              <option value="all">Semua termasuk uji</option>
+            </select>
             {(dateFrom || dateTo || source || method) && (
               <a
                 href="/cashier/orders"
@@ -156,10 +136,15 @@ export default function OrdersList({
         </form>
       </div>
 
+      <p className="mt-3 text-sm text-muted-foreground">
+        {scope === "operational" ? "Data operasional; transaksi uji dikecualikan." : "Termasuk data uji/sandbox; nominal simulasi bukan penerimaan uang nyata."}
+        {totalCount > orders.length && ` Daftar menampilkan ${orders.length} dari ${totalCount} pesanan; ringkasan tetap lengkap. Persempit periode atau buka laporan admin untuk rincian berhalaman.`}
+      </p>
+
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-sm text-muted-foreground">Total order</p>
-          <p className="mt-1 text-2xl font-bold">{orders.length}</p>
+          <p className="mt-1 text-2xl font-bold">{totalCount}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-sm">
           <p className="text-sm text-muted-foreground">Order lunas</p>

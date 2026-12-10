@@ -199,6 +199,45 @@ try {
   console.log(
     "PASS: historic rows satisfy all deferred Dom constraints after access cutover; validation complete",
   );
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210224412_dom_reporting_test_orders.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261210225427_dom_sandbox_payment_classification.sql", import.meta.url), "utf8"));
+  // More than the old 10,000-order cap, tied timestamps, cross-WIB-day boundary,
+  // explicit QA marker and completed-but-unpaid. Entire fixture rolls back.
+  await db.exec("begin");
+  await db.exec(`insert into orders(order_number,created_at,status,payment_status,total_amount,source,payment_method)
+    select 'REPORT-QA-'||n, '2030-01-01T17:00:00Z'::timestamptz,'completed','paid',10,'customer','cash'
+    from generate_series(1,10005) n;
+    insert into orders(order_number,created_at,status,payment_status,total_amount,source,payment_method,is_test) values
+    ('REPORT-TEST','2030-01-01T17:00:00Z','completed','paid',10000,'customer','midtrans',true),
+    ('REPORT-UNPAID','2030-01-01T17:00:00Z','completed','pending',999,'cashier','cash',false),
+    ('REPORT-BEFORE','2030-01-01T16:59:59Z','completed','paid',99999,'customer','cash',false),
+    ('REPORT-AFTER','2030-01-02T17:00:00Z','completed','paid',99999,'customer','cash',false);`);
+  const report = async (scope, page = 1, actor = admin, source = null) => (await db.query(
+    "select dom_sales_report($1,'2030-01-02T00:00:00+07','2030-01-03T00:00:00+07',$2,$3,null,$4) result", [actor, scope, source, page],
+  )).rows[0].result;
+  const op = await report("operational");
+  assert.equal(op.totalOrders, 10006);
+  assert.equal(op.paidOrders, 10005);
+  assert.equal(op.revenue, 100050);
+  assert.equal(op.orders.length, 50);
+  const last = await report("operational", 201);
+  assert.equal(last.orders.length, 6);
+  assert.equal(last.revenue, op.revenue);
+  assert.equal((await report("test")).revenue, 10000);
+  assert.equal((await report("all")).revenue, 110050);
+  assert.equal((await report("operational", 1, admin, "cashier")).revenue, 0);
+  await db.exec("savepoint denied_actor");
+  await assert.rejects(report("all", 1, guest), /Akses laporan/);
+  await db.exec("rollback to savepoint denied_actor");
+  await assert.rejects(report("invalid"), /Filter laporan/);
+  await db.exec("rollback to savepoint denied_actor");
+  await db.exec("set local role anon");
+  await assert.rejects(report("all"), /permission denied/);
+  await db.exec("rollback");
+  await db.exec("begin; set local role authenticated");
+  await assert.rejects(report("all"), /permission denied/);
+  await db.exec("rollback");
+  console.log("PASS: report >10,000 orders, full aggregates, stable pages, WIB, QA exclusion, role and RPC grants");
   await db.query("select manage_staff_access($1,$2,'cashier',true)", [
     admin,
     cashier,
@@ -356,9 +395,11 @@ try {
     "midtrans",
   );
   const reserve = (
-    await db.query("select reserve_midtrans_payment($1) value", [online.id])
+    await db.query("select reserve_dom_sandbox_payment($1) value", [online.id])
   ).rows[0].value;
   assert.equal(reserve.reserved, true);
+  assert.equal((await db.query("select is_test from orders where id=$1", [online.id])).rows[0].is_test, true);
+  for (const role of ["anon", "authenticated"]) assert.equal((await db.query("select has_function_privilege($1,'public.reserve_dom_sandbox_payment(uuid)','EXECUTE') allowed", [role])).rows[0].allowed, false);
   assert.equal(
     (await db.query("select reserve_midtrans_payment($1) value", [online.id]))
       .rows[0].value.reserved,

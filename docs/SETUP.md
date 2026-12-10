@@ -1,5 +1,9 @@
 # Setup dan upgrade Dom Social Hub
 
+## Upgrade tambahan 11 Desember 2026
+
+Setelah baseline, A/S, O/M/C dan validasi constraint: jalankan `20261210224412_dom_reporting_test_orders.sql`, lalu `20261210225427_dom_sandbox_payment_classification.sql`. **Keduanya sudah diterapkan pada LSP** sebagai server versions `20261210224937` dan `20261210225509`; jangan jalankan ulang. Tidak ada environment baru. Untuk LSP existing, jangan menjalankan baseline/O/M/C atau db push buta. Penandaan tiga QA historis adalah DML terverifikasi terpisah, bukan backfill berdasarkan nama. Lihat [panduan operasional](OPERATIONS_RUNBOOK.md) untuk scope laporan, rekonsiliasi dan prosedur restore yang belum diuji.
+
 ## Target dan keadaan aktual
 
 Pemilik mengonfirmasi **LSP**, project ref `ypxnafqbeoilefllmner`, sebagai target. Project Vercel `dom-social-hub` terhubung ke repository yang dimaksud; URL Supabase pada environment Vercel cocok dengan LSP.

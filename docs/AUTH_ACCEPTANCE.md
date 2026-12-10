@@ -1,5 +1,9 @@
 # Penerimaan Google Auth dan akses admin
 
+## Tambahan 11 Desember 2026
+
+Pemilik mengonfirmasi pada domain produksi: role cashier membuka kasir dan menolak admin; kitchen/bar membuka area masing-masing dan menolak area lain; penonaktifan menutup akses halaman dan identitas staf. Ini **OWNER-REPORTED**, bukan browser automation agen. Setelah pemeriksaan LSP belum dapat mencocokkan seluruh perubahan sementara/nama produk QA, pemilik menegaskan lingkungan produksi dan meminta UAT interaktif dihentikan sementara agar pekerjaan lain dilanjutkan. Konfirmasi dicatat, tidak diulang sebagai syarat mengerjakan bagian independen. Expiry alami dan subscription Realtime yang sudah hidup tetap belum dibuktikan oleh tes tersebut.
+
 Checkpoint: 10 Desember 2026. Target Supabase LSP (`ypxnafqbeoilefllmner`), aplikasi upgrade branch `codex/srs-sdd-alignment`, localhost. Kredensial Google hanya pada dashboard provider; tidak dicatat dalam dokumen.
 
 ## Bukti yang sudah tersedia

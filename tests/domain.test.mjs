@@ -11,7 +11,22 @@ import {
   nextDate,
   summarizeOrders,
   wibDate,
+  reportScope,
+  reportPage,
+  validateReportFilters,
 } from "../src/lib/reporting.ts";
+test("report scope defaults to operational and pagination rejects malformed input", () => {
+  assert.equal(reportScope(), "operational");
+  assert.equal(reportScope("test"), "test");
+  assert.equal(reportScope("all"), "all");
+  assert.throws(() => reportScope("guess-by-name"));
+  assert.equal(reportPage(), 1);
+  assert.equal(reportPage("201"), 201);
+  for (const value of ["0", "-1", "1.2", "1e2", "1000001", "01"]) assert.throws(() => reportPage(value));
+  assert.doesNotThrow(() => validateReportFilters("customer", "midtrans"));
+  assert.throws(() => validateReportFilters("browser-admin", "cash"));
+  assert.throws(() => validateReportFilters("customer", "fake"));
+});
 import {
   addCartLine,
   changeCartLine,

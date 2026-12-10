@@ -26,7 +26,7 @@ RestaurantTablePage mengelola restaurant_tables dengan RLS admin. QR berisi `/me
 
 ## Dashboard dan laporan
 
-Dashboard, Reports dan ringkasan kasir menggunakan summarizeOrders. Revenue hanya menghitung payment_status paid; completed saja tidak cukup. Periode memakai created_at dalam WIB, tanggal akhir inklusif melalui batas awal hari berikutnya. Laporan ini cohort pesanan, bukan laporan arus kas menurut paid_at.
+Dashboard, Reports dan ringkasan kasir menggunakan agregasi database dom_sales_report sejak 11 Desember 2026. summarizeOrders tetap dipakai untuk pengujian domain/rujukan invariant. Revenue hanya menghitung payment_status paid; completed saja tidak cukup. Periode memakai created_at dalam WIB, tanggal akhir inklusif melalui batas awal hari berikutnya. Laporan ini cohort pesanan, bukan laporan arus kas menurut paid_at.
 
 Reports menghubungkan filter tanggal ke query; ringkasan per metode dan produk terlaris berasal dari periode yang sama. Ekspor tetap di luar cakupan SRS. Data kosong/gagal harus dibedakan dari pendapatan nol yang sah.
 

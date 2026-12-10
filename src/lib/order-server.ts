@@ -74,6 +74,8 @@ export async function getOrders(
     to?: string;
     source?: string;
     paymentMethod?: string;
+    scope?: "operational" | "test" | "all";
+    activePaid?: boolean;
   } = {},
 ) {
   if (!(await getCurrentUser())) throw new Error("Akses staf diperlukan");
@@ -89,6 +91,8 @@ export async function getOrders(
   if (options.source) query = query.eq("source", options.source);
   if (options.paymentMethod)
     query = query.eq("payment_method", options.paymentMethod);
+  if (options.scope && options.scope !== "all") query = query.eq("is_test", options.scope === "test");
+  if (options.activePaid) query = query.eq("payment_status", "paid").in("status", ["pending", "processing", "ready"]);
   const firstPage = await query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })

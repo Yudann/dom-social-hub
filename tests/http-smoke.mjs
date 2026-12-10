@@ -14,6 +14,7 @@ const cases = [
   ["POST", "/api/payments/midtrans/notification", 401],
   ["GET", "/api/customer/order-events", 400],
   ["GET", "/admin/dashboard", 307],
+  ["GET", "/admin/reconciliation", 307],
   ["GET", "/cashier/orders", 307],
   ["GET", "/kitchen", 307],
   ["GET", "/bar", 307],

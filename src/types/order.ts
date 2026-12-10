@@ -35,6 +35,7 @@ export interface OrderItem {
 }
 
 export interface Order {
+  is_test?: boolean;
   id: string;
   order_number: string;
   customer_name: string | null;

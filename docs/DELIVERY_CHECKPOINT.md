@@ -1,5 +1,11 @@
 # Checkpoint implementasi Dom Social Hub
 
+## Keadaan terkini — 11 Desember 2026
+
+Bagian bertanggal 10 Desember di bawah adalah histori checkpoint, bukan instruksi untuk mengulang cutover. Main produksi 847c06c menjadi baseline batch `codex/operational-acceptance`. Upgrade laporan/QA diterapkan di LSP, ringkasan penuh + detail paginasi, reservasi Snap sandbox bertanda uji atomik, halaman rekonsiliasi, pemulihan pembaruan staf dan label QA struk disiapkan. Domain 10, DB >10.000, lint/type/build, HTTP 21, maintenance dan fixture UI laporan/board lulus lokal. Hash bidang order lama/payments sebelum/sesudah klasifikasi identik. Status commit/push/deploy batch dicatat setelah pemeriksaan selesai pada EXECUTION_20261211.md.
+
+Pemilik mengonfirmasi UAT role dan katalog di produksi, kemudian meminta pertanyaan interaktif dihentikan sambil melanjutkan bagian independen. Bukti diberi label OWNER-REPORTED; tidak mengganti bukti agen. Load multi-koneksi, SLA, browser lain, backup restore, suara, cancel/deny dan seluruh variasi retry tetap tidak diklaim lulus. Rincian langkah/risiko/versi: OPERATIONS_RUNBOOK.md.
+
 Tanggal: 10 Desember 2026. Baseline a227507; workspace aktif C:\YUDAN\KULIAH\Semester 7\dom-social-hub. Branch awal main; working tree awal bersih. Remote fetch/push https://github.com/Yudann/dom-social-hub.
 
 ## Audit dan rencana

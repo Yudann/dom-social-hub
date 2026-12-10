@@ -1,5 +1,7 @@
 # Dom Social Hub
 
+Pembaruan 11 Desember 2026: laporan memakai agregasi database lengkap dengan rincian berhalaman, filter operasional/uji, dan penandaan Snap sandbox server-side. Halaman admin `/admin/reconciliation` tersedia untuk pemeriksaan status provider tanpa membuat transaksi baru. Lihat [panduan operasional](docs/OPERATIONS_RUNBOOK.md) dan [checkpoint lanjutan](docs/EXECUTION_20261211.md). Seluruh pembayaran tetap sandbox; histori dipertahankan.
+
 Sistem manajemen kafe untuk menu QR, pemesanan tanpa login pelanggan, POS, antrean Kitchen/Bar, stok, staf Google, serta pembayaran Midtrans Snap sandbox.
 
 **Status 10 Desember 2026:** upgrade sudah di-merge ke `main` dan dirilis ke [domain produksi](https://dom-social.webuildy.id/). Google Auth/admin login-logout dikonfirmasi pemilik. Migration O/M/C diterapkan atomik ke LSP; BCA VA dan QRIS **sandbox** diuji dari checkout sampai webhook, tracking dan struk. Ini bukan aktivasi pembayaran uang nyata. Cakupan UAT dan NFR yang belum terbukti tercatat di docs/TEST_RESULTS.md.

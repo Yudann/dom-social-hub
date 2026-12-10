@@ -92,7 +92,7 @@ export default function CashierOrderNotifications() {
 
   function openOrder(id: string) {
     dismiss(id);
-    router.push(`/cashier/orders?order=${encodeURIComponent(id)}`);
+    router.push(`/orders/${encodeURIComponent(id)}`);
   }
 
   const visibleNotifications = notifications.slice(0, MAX_VISIBLE_NOTIFICATIONS);

@@ -2,7 +2,6 @@
 
 import {
   startTransition,
-  useEffect,
   useMemo,
   useOptimistic,
   useState,
@@ -17,7 +16,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { useStaffOrderRefresh } from "@/hooks/useStaffOrderRefresh";
 import { Order, OrderItem, OrderStatus } from "@/types/order";
 import { updateOrderStatus } from "@/services/order.service";
 import StaffLogout from "@/components/auth/StaffLogout";
@@ -93,21 +92,7 @@ export default function OperationsBoard({
   );
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`${station}-orders-board`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "orders" },
-        () => router.refresh(),
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [router, station]);
+  const connection = useStaffOrderRefresh(`${station}-orders-board`);
 
   const visibleOrders = useMemo(
     () =>
@@ -130,6 +115,7 @@ export default function OperationsBoard({
     try {
       await updateOrderStatus(order.id, status);
       startTransition(() => setOrders({ id: order.id, status }));
+      router.refresh();
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Status gagal diperbarui.",
@@ -170,6 +156,7 @@ export default function OperationsBoard({
             <RefreshCw className="size-4" aria-hidden="true" /> Refresh antrean
           </button>
         </header>
+        {connection === "recovering" && <p role="status" className="mt-4 text-sm">Pembaruan langsung terputus. Antrean diperiksa berkala; kamu juga dapat memakai Refresh antrean.</p>}
 
         {error && (
           <p role="alert" className="mt-5 rounded-xl bg-brand-blush p-4">

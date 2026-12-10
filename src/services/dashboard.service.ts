@@ -1,10 +1,8 @@
 import "server-only";
-import { getOrders } from "@/lib/order-server";
-import { summarizeOrders } from "@/lib/reporting";
+import { getSalesReport } from "@/lib/report-server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 export async function getDashboardStats() {
-  const orders = await getOrders();
-  const stats = summarizeOrders(orders);
+  const { stats } = await getSalesReport();
   const { count, error } = await getSupabaseAdmin()
     .from("products")
     .select("id", { head: true, count: "exact" })

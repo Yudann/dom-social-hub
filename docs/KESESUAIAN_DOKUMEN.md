@@ -1,5 +1,20 @@
 # Matriks pelacakan SRS/SDD Dom Social Hub
 
+## Tambahan bukti 11 Desember 2026
+
+| Kebutuhan | Perubahan/bukti lanjutan | Status yang dapat diklaim |
+| --- | --- | --- |
+| FR-01/02 | Pemilik mengonfirmasi cashier/kitchen/bar dan pencabutan akses di produksi | OWNER-REPORTED; expiry alami dan subscription aktif belum dibuktikan |
+| FR-03 | Pemilik mengonfirmasi tambah/edit/upload/varian; nama/hasil data sementara belum seluruhnya dicocokkan | OWNER-REPORTED; tidak mengklaim observasi agen |
+| FR-08 | Halaman rekonsiliasi admin, pemeriksaan status tanpa membuat sesi, SOP unknown/late paid; Snap baru ditandai uji server-side atomik | IMPLEMENTED + DB/fixture PASS; cancel/deny nyata tetap pending |
+| FR-09/11 | Fixture UI asli: paid-only/station/pager/konflik dan struk tunai; explicit refresh setelah aksi | FIXTURE OBSERVED; tidak menggantikan operasi staf live |
+| FR-12 | Struk yang ditandai QA memberi penjelasan simulasi | FIXTURE OBSERVED; tracking live cutover tetap PASS |
+| FR-13 | dom_sales_report service-only, total seluruh cohort, 50 detail/halaman, scope operasional/uji/all dan ringkasan kasir sama | DB LOCAL >10.000 PASS + RPC LSP PASS + UI fixture PASS; sesi admin live agen belum tersedia |
+| FR-14 | Reconnect/fokus/online dan pemeriksaan berkala staf | IMPLEMENTED; multi-sesi/suara/SLA pending |
+| NFR | 21 HTTP checks dan maintenance gate lulus lokal; build/lint/type/domain/database lulus | PASS sesuai cakupan; load/restore/browser lain/availability pending |
+
+Migration tambahan: `20261210224412_dom_reporting_test_orders.sql` (LSP `20261210224937`) dan `20261210225427_dom_sandbox_payment_classification.sql` (LSP `20261210225509`). Matriks baseline di bawah mempertahankan histori audit; tambahan ini memperbarui area yang disebutkan. Rincian: EXECUTION_20261211.md dan OPERATIONS_RUNBOOK.md. PDF sumber tetap belum diedit.
+
 Audit awal pada baseline a227507, 10 Desember 2026. Semua FR-01–FR-14 dan kelompok NFR 4.1–4.4 diperiksa. Nomor bagian di bawah mengikuti isi PDF; halaman PDF dapat berbeda dari nomor cetak. Sumber PDF tidak diubah.
 
 **Audit awal:** READY = fondasi berjalan; MODIFY = ada tetapi perlu diselaraskan; BUILD = belum tersedia.
@@ -35,7 +50,7 @@ Bukti: D=`npm test`, DB=`npm run test:db`, H=`npm run test:http`, UI=observasi P
 | 4.1.5–4.1.6: atomik dan webhook 5 detik                                     | transaksi/locks; signature + status API + RPC                                         | DB rollback/idempotensi; D signature         | Atomik LOCAL PASS; konkurensi multi-koneksi dan SLA webhook PENDING |
 | 4.1.7–4.1.9: WebP, report 5 detik, jam operasi                              | kompres WebP dan MIME/limit, query periode/pagination                                 | inspeksi kode; DB RLS; build                 | Upload nyata, performa report dan operasi PENDING                   |
 | 4.2.1–4.2.5: Google/RBAC/customer/RLS/payment server-only                   | profil tanpa privilege default, API role, RLS cutover, device proof                   | D/DB/H; profil LSP RLS/grants diverifikasi   | AUTH + RLS CUTOVER LIVE/PASS pada pemeriksaan tercatat; UAT role lengkap PENDING                  |
-| 4.2.6–4.2.10: key server, signature, HTTPS, tidak simpan kartu, validasi    | server-only helper, sandbox only, safe errors, constraint/RLS                         | D/H/DB, secret review, HTTPS provider        | HTTPS + sandbox signature/webhook LIVE/PASS; failure/expiry provider PENDING                   |
+| 4.2.6–4.2.10: key server, signature, HTTPS, tidak simpan kartu, validasi    | server-only helper, sandbox only, safe errors, constraint/RLS                         | D/H/DB, secret review, HTTPS provider        | HTTPS + sandbox signature/webhook/expiry LIVE/PASS; cancel/deny provider PENDING                   |
 | 4.3.1: availability 95%                                                     | health endpoint tersedia                                                              | HTTP/read-only database                      | PENDING OPERATING MEASUREMENT                                       |
 | 4.3.2–4.3.7: persistensi/atomik/idempotensi/error/cart/data                 | transaksi, replay key, paid terminal, release once, localStorage lama                 | DB/D/UI cart refresh                         | LOCAL PASS; alur lengkap live PENDING                               |
 | 4.3.8–4.3.10: health/backup/recovery                                        | health endpoint, preflight dan rencana rollout/pemulihan                              | route/API + dokumentasi                      | Backup restore/insiden nyata PENDING OWNER                          |
