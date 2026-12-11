@@ -14,7 +14,7 @@ Baseline `847c06c`, repository Yudann/dom-social-hub, Supabase LSP `ypxnafqbeoil
 | 5 | Realtime/suara/reconnect | Multi-sesi, pencabutan akses, reconnect dan event duplikat | Guest subset PASS sebelumnya; staf pending |
 | 6 | Snap failure dan rekonsiliasi | Cancel/deny/retry/unknown dan urutan callback dibuktikan | BCA/QRIS/expiry/replay live + empat callback/script retry fixture PASS; cancel/deny nyata pending |
 | 7 | Laporan lengkap dan scope QA | >10.000 order, agregat penuh, detail paginasi, periode WIB | DB >10.000 + RPC LIVE + UI fixture PASS; UI Google agen belum diamati |
-| 8 | NFR | Pengukuran multi-koneksi/load/browser | WebKit/Firefox publik + burst lokal baca PASS; mixed-flow/contention/SLA penuh pending |
+| 8 | NFR | Pengukuran multi-koneksi/load/browser | Native multi-backend 15 case + mixed HTTP 30 user/300 alur PASS; hosted/provider SLA, soak dan browser penuh pending |
 | 9 | Restore | Pemulihan diuji pada target terisolasi | PENDING akses/target backup |
 | 10 | Regresi/dokumentasi/Git | Checks lulus, bukti tercatat, commit/push terverifikasi | KODE 7054b5b MAIN/CI/DEPLOY PASS; pembaruan bukti akhir dicommit terpisah |
 
@@ -63,5 +63,7 @@ Console Firefox memberi catatan cookie Cloudflare __cf_bm dari gambar Storage di
 Probe lokal 30 request baca bersamaan ke /menu, /api/health dan /login: 0 error, p50 533 ms, p95 607 ms, maksimum 613 ms. Tidak ada penulisan/order/tagihan. Ini satu burst HTTP lokal dengan database LSP dan data kecil; **bukan** penerimaan SRS 30 pengguna lengkap, throughput berkelanjutan, browser rendering, checkout/webhook/report SLA atau contention PostgreSQL. Script tests/read-load.mjs menolak host non-loopback.
 
 ## Kebutuhan eksternal
+
+Pembaruan setelah permintaan pengujian terisolasi: runtime PostgreSQL/PostgREST portabel kini disiapkan di tmp tanpa installer/Docker. Konkurensi native dan mixed HTTP sudah dijalankan mandiri, tidak lagi terhalang ketiadaan psql/docker pada PATH. Lihat ISOLATED_LOAD_20261211.md untuk hasil dan batas fixture. Tidak ada perubahan/penulisan/deployment produksi pada batch pengujian ini.
 
 Login penguji telah dinyatakan siap; lingkungan UAT sedang dicocokkan. Host belum menyediakan docker/psql pada PATH ketika diperiksa, sehingga contention dan restore nyata tidak dinyatakan lulus. Tidak membuat project/branch layanan berbayar tanpa otorisasi biaya. Availability memerlukan periode observasi, bukan hasil satu kali health check.

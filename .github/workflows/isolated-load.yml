@@ -1,0 +1,45 @@
+name: Isolated native concurrency and mixed load
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "codex/**"]
+    paths:
+      - "tests/isolated/**"
+      - "supabase/migrations/**"
+      - "src/app/api/**"
+      - "src/lib/order-server.ts"
+      - "src/lib/midtrans*.ts"
+      - ".github/workflows/isolated-load.yml"
+permissions:
+  contents: read
+jobs:
+  native-isolated:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python -m pip install -r tests/isolated/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: tmp/isolated-tools
+          key: windows-pg-17.12-pgrst-16.8-v1
+      - name: Prepare checksum-pinned portable runtimes
+        run: python -X utf8 tests/isolated/prepare_tools.py
+      - name: Native locks and 30 mixed HTTP users
+        run: python -X utf8 tests/isolated/run.py --pg-bin tmp/isolated-tools/postgresql/pgsql/bin --postgrest tmp/isolated-tools/postgrest/postgrest.exe --users 30 --rounds 3
+      - name: Upload sanitized summaries only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-load-summary
+          path: output/isolated/**/summary.json
+          if-no-files-found: warn
+          retention-days: 7

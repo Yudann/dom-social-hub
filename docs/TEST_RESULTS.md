@@ -1,5 +1,15 @@
 # Hasil pemeriksaan Dom Social Hub
 
+## Konkurensi native dan mixed load terisolasi — 11 Desember 2026
+
+PASS: PostgreSQL 17.12 native + PostgREST 16.8 + build Next.js terpisah dengan fixture Auth/gateway loopback. **15 case/410 koneksi worker**, PID berbeda dan 30 lock waiters teramati pada delapan case. Bukan PGlite dan tidak menyentuh LSP.
+
+Mixed HTTP **30 user × 10 putaran, 300 alur, 3.000 request terukur + 8 warm-up**, 32,973 detik, sekitar 90,98 request/detik, nol error tak terduga. Hasil sesuai skenario: 180 completed/paid, 120 cancelled. Saldo/ledger, total item/order/payment dan one-payment-per-order konsisten. Seluruh saldo nonnegatif. Dua probe jaringan keluar ditolak; aplikasi tidak mencoba tujuan eksternal.
+
+P95 lokal: checkout customer 1.023,22 ms; POS 1.493,02 ms; webhook fixture 298,99 ms; laporan 1.072,01 ms. Auth/OAuth, gateway latency, Realtime, browser rendering, cloud capacity dan soak test panjang tetap belum dibuktikan oleh angka tersebut. Semua database/run gagal maupun sukses dipertahankan dan server uji dihentikan. Tidak ada perubahan source aplikasi atau migration produksi yang diperlukan oleh temuan pengujian ini.
+
+Rincian, koreksi plumbing harness awal, metode, versi, hash dan batas bukti: [laporan terisolasi](ISOLATED_LOAD_20261211.md), [summary JSON](testing/isolated-load-20261211.json), [reproduksi](../tests/isolated/README.md).
+
 ## Pemeriksaan lanjutan 11 Desember 2026
 
 - Lint tanpa warning, typecheck/build Next 16.5.1, domain 10 test dan seluruh PostgreSQL regression lulus pada batch lanjutan.

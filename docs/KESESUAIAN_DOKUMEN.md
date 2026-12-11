@@ -1,5 +1,11 @@
 # Matriks pelacakan SRS/SDD Dom Social Hub
 
+## Bukti native concurrency dan mixed load terisolasi
+
+11 Desember 2026: FR-04/07/08/09/11/13 mendapat bukti tambahan melalui PostgreSQL native multi-backend dan route HTTP Next asli. 15 case/410 koneksi worker, stok terbatas/varian/replay/pager/payment race/negative adjustment **PASS**; 30 virtual users/300 alur campuran dan 3.000 request terukur **PASS** tanpa pelanggaran integritas. Delapan case mencatat 30 lock waiters, bukan sekadar pemanggilan berurutan.
+
+NFR atomik/konkurensi kini **NATIVE LOCAL PASS** sesuai kasus yang tercatat. Load 30 user menjadi **ISOLATED MIXED HTTP PASS**, bukan PENDING seluruhnya. Target response lokal tercatat; SLA hosted/provider, event Realtime, browser rendering, soak/availability dan restore tetap pending. Auth dan gateway memakai fixture; tidak menaikkan status OAuth/provider live dari bukti ini. Lihat ISOLATED_LOAD_20261211.md dan testing/isolated-load-20261211.json. Baris baseline di bawah bersifat historis dan diperbarui oleh tambahan ini.
+
 ## Tambahan bukti 11 Desember 2026
 
 | Kebutuhan | Perubahan/bukti lanjutan | Status yang dapat diklaim |

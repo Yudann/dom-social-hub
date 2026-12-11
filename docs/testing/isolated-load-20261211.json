@@ -1,0 +1,454 @@
+{
+  "run_id": "f4ac2be9-0689-4d8b-910d-e68af9763794",
+  "kind": "synthetic-local-only",
+  "postgres": "postgres (PostgreSQL) 17.12",
+  "postgrest": "PostgREST 16.8",
+  "source_commit": "91402a55de7861d2f7695955e1563475eb8db058",
+  "source_dirty": true,
+  "application_changes": [],
+  "migration_sha256": {
+    "001_product_module.sql": "f3d997b675bae2482c0f7e86934f3bd9d13a153f6e4ad67d28319e5627b0b40b",
+    "order-migration.sql": "ac95e0b6228ac8553a1e6ac10113ff59780f95071e19a49363a3374587febd7c",
+    "002_payment_integrity.sql": "b501349e626190d58eab6f0ee94573cde27e0755e3646686edebe6efe23bb1e6",
+    "004_hardy_operational_integrity.sql": "bb37668d9855f736a4826aec592ca589c83451d8214604ac3583eb2b830b0058",
+    "005_hardy_foreign_key_indexes.sql": "2c9ee34a961a44958d64d93565b3bb91f044d4988231cf78711f9b753453e437",
+    "006_hardy_policy_cleanup.sql": "735348a019d3451e2eeb5fff403f45f13ac55dc813405262c735626f6ce5ea4c",
+    "007_hardy_assign_product_stations.sql": "f750ab949979b2f9b95565a01de854faa0260bc2c8879b1fcd5e68e3b973c1f1",
+    "008_hardy_manage_restaurant_tables.sql": "db0665cf2b0e8f859e3059ed48b5a7347be30ebb777cc5b12c2c6f59200e1bee",
+    "20261019174301_payment_method_settings.sql": "b458c431f9bac92a3bc2b36e95f5339b9475a196fb1ebd212d74178296199180",
+    "20261029143000_xendit_gateway.sql": "03ccb645896bba8b2ee61e08b3bd4d456231be1956aba7cc237b7f9e9e41842d",
+    "20261029180000_payment_choice_cleanup.sql": "25c1cb35532515f2529de9e23fa656b707cb318e697862abefd333ba261c78a3",
+    "20261210013011_dom_auth_access.sql": "0434338c8dc185cb17667280233d3e740a2245b2adb96cd658373921d52b283f",
+    "20261210021830_dom_staff_session_validation.sql": "ca7982e0e2eca019d37e4bce8b267239285e983c86d6ac4a1c8263df3bb2edf2",
+    "20261210013030_dom_order_integrity.sql": "986af5153e44e61852a3fcde7b50ab8717631903a7fd56f9496fd664e1bfbac0",
+    "20261210013035_dom_midtrans_snap.sql": "77d875ea449c7a933788fccc4075535d9eaa4e7c549f0ae8502c91964396c409",
+    "20261210020241_dom_access_cutover.sql": "011409f67ed585823f684ac2a87c3d92a8821e353ff910f416f7b63232e7344d",
+    "20261210161932_dom_validate_constraints.sql": "5621c1085714f40a42922f328164c6423c24bd09dabfe5718ba39ce27c807fe7",
+    "20261210224412_dom_reporting_test_orders.sql": "a8342f8c4f503cc2299fc7d9d130b372d988eb41ce120a5222feb96e0027ea6c",
+    "20261210225427_dom_sandbox_payment_classification.sql": "37bff90dabebf40a706919092c70cd5ab38eadda2e6a90c379c5887275438324"
+  },
+  "harness_sha256": {
+    "bootstrap.sql": "334861fd91ba4b2263fd998ab71d59192ff84e2d9a89d4717fe92252537fe93a",
+    "concurrency.py": "834c849748f4b609f2162f19556ce41ea85ba6859dec2a03baec64850466cd6b",
+    "mixed.py": "b2f6d98c2bde9288b2c3faf5614645d82f0793ba241aff0a5b512d8a7c0d402c",
+    "network-guard.cjs": "74cf64e1f680d2f1049a1be524a9b5658719c87ae0b8e0bc4e33309ca73d6fc9",
+    "prepare_tools.py": "198670f2e2d0557851fddb0f15b2fc3a8747a89a8a13d76cd55fa06ce1e25fdb",
+    "run.py": "074bc6f71fb335eccb091057523dc7663ce32ce8986591bd6bf2c329882c7704",
+    "sidecar.py": "3109c75a6c75c20f8bd308cbbb99c73ece4ba91417dc6dcda48b6946b67986b6"
+  },
+  "started_at": "2026-12-10T23:55:57.233438+00:00",
+  "finished_at": "2026-12-10T23:58:01.694316+00:00",
+  "production_access": false,
+  "provider_access": false,
+  "success": true,
+  "concurrency": [
+    {
+      "case": "scarce-0",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "scarce-1",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "scarce-2",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "shared-variant-stock",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "same-request",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "same-key-different-payload",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 15,
+      "errors": 15
+    },
+    {
+      "case": "inverse-product-order",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "multi-item-rollback",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 0,
+      "errors": 20
+    },
+    {
+      "case": "same-active-pager",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 1,
+      "errors": 19
+    },
+    {
+      "case": "single-gateway-reservation",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "paid-expiry-replay",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "cancelled",
+        "restored": true,
+        "requires_review": true,
+        "stock": 1
+      }
+    },
+    {
+      "case": "replay-after-paid",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "pending",
+        "requires_review": false,
+        "stock": 0
+      }
+    },
+    {
+      "case": "replay-after-failed",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "cancelled",
+        "requires_review": true,
+        "stock": 1
+      }
+    },
+    {
+      "case": "manual-confirm-once",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 1,
+      "errors": 19
+    },
+    {
+      "case": "adjust-nonnegative",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 5,
+      "errors": 15
+    }
+  ],
+  "mixed_http": {
+    "virtual_users": 30,
+    "rounds_each": 10,
+    "flows": 300,
+    "completed_users": 30,
+    "flow_duration_ms": {
+      "p50": 2689.87,
+      "p95": 5226.37,
+      "max": 6747.5
+    },
+    "elapsed_seconds": 32.973,
+    "requests": 3008,
+    "warmup_requests": 8,
+    "measured_requests": 3000,
+    "requests_per_second": 90.98,
+    "modes": {
+      "4": 60,
+      "0": 60,
+      "2": 60,
+      "3": 60,
+      "1": 60
+    },
+    "database_final": {
+      "total": 300,
+      "completed": 180,
+      "cancelled": 120,
+      "unmarked_sandbox": 0
+    },
+    "integrity": {
+      "negative": 0,
+      "duplicate_payments": 0,
+      "partial_orders": 0,
+      "ledger_mismatch": 0,
+      "payment_mismatch": 0,
+      "total_mismatch": 0
+    },
+    "operations": {
+      "cancel-cash": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 338.66,
+        "p95_ms": 447.29,
+        "max_ms": 597.5
+      },
+      "cashier-list-html": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 835.82,
+        "p95_ms": 1005.35,
+        "max_ms": 1014.39
+      },
+      "checkout-customer": {
+        "requests": 240,
+        "unexpected_errors": 0,
+        "p50_ms": 177.34,
+        "p95_ms": 1023.22,
+        "max_ms": 1599.66
+      },
+      "checkout-pos": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 322.39,
+        "p95_ms": 1493.02,
+        "max_ms": 1656.01
+      },
+      "checkout-replay": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 172.93,
+        "p95_ms": 226.29,
+        "max_ms": 276.04
+      },
+      "confirm-cancelled-denied": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 476.72,
+        "p95_ms": 628.56,
+        "max_ms": 710.36
+      },
+      "device-isolation": {
+        "requests": 240,
+        "unexpected_errors": 0,
+        "p50_ms": 127.72,
+        "p95_ms": 170.85,
+        "max_ms": 342.31
+      },
+      "guest-identity-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 7.04,
+        "p95_ms": 7.04,
+        "max_ms": 7.04
+      },
+      "guest-manual-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 14.66,
+        "p95_ms": 14.66,
+        "max_ms": 14.66
+      },
+      "identity-admin": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 83.25,
+        "p95_ms": 83.25,
+        "max_ms": 83.25
+      },
+      "identity-bar": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 34.13,
+        "p95_ms": 34.13,
+        "max_ms": 34.13
+      },
+      "identity-cashier": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 35.08,
+        "p95_ms": 35.08,
+        "max_ms": 35.08
+      },
+      "identity-kitchen": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 33.98,
+        "p95_ms": 33.98,
+        "max_ms": 33.98
+      },
+      "invalid-signature": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 20.63,
+        "p95_ms": 20.63,
+        "max_ms": 20.63
+      },
+      "manual-duplicate-denied": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 303.01,
+        "p95_ms": 436.37,
+        "max_ms": 638.46
+      },
+      "manual-payment": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 472.63,
+        "p95_ms": 655.04,
+        "max_ms": 857.24
+      },
+      "menu-read": {
+        "requests": 300,
+        "unexpected_errors": 0,
+        "p50_ms": 249.86,
+        "p95_ms": 334.99,
+        "max_ms": 449.52
+      },
+      "menu-warmup": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 272.15,
+        "p95_ms": 272.15,
+        "max_ms": 272.15
+      },
+      "provider-pending": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 388.2,
+        "p95_ms": 540.99,
+        "max_ms": 572.26
+      },
+      "report-html": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 782.48,
+        "p95_ms": 1072.01,
+        "max_ms": 1337.48
+      },
+      "snap-token": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 342.97,
+        "p95_ms": 441.49,
+        "max_ms": 522.98
+      },
+      "snap-token-reuse": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 232.93,
+        "p95_ms": 304.34,
+        "max_ms": 400.78
+      },
+      "station-completed": {
+        "requests": 180,
+        "unexpected_errors": 0,
+        "p50_ms": 308.46,
+        "p95_ms": 451.65,
+        "max_ms": 641.09
+      },
+      "station-processing": {
+        "requests": 180,
+        "unexpected_errors": 0,
+        "p50_ms": 297.3,
+        "p95_ms": 473.96,
+        "max_ms": 524.96
+      },
+      "station-ready": {
+        "requests": 180,
+        "unexpected_errors": 0,
+        "p50_ms": 308.32,
+        "p95_ms": 426.13,
+        "max_ms": 615.25
+      },
+      "tracking-read": {
+        "requests": 300,
+        "unexpected_errors": 0,
+        "p50_ms": 189.94,
+        "p95_ms": 450.52,
+        "max_ms": 565.5
+      },
+      "verify-after-webhook": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 356.67,
+        "p95_ms": 583.67,
+        "max_ms": 769.98
+      },
+      "verify-before-webhook": {
+        "requests": 60,
+        "unexpected_errors": 0,
+        "p50_ms": 384.33,
+        "p95_ms": 472.14,
+        "max_ms": 575.98
+      },
+      "webhook": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 219.16,
+        "p95_ms": 298.99,
+        "max_ms": 482.65
+      },
+      "webhook-replay": {
+        "requests": 120,
+        "unexpected_errors": 0,
+        "p50_ms": 212.16,
+        "p95_ms": 297.63,
+        "max_ms": 481.83
+      }
+    },
+    "fixture_service_counts": {
+      "snap_creates": 120,
+      "status_reads": 540,
+      "auth_reads": 2408,
+      "rest_requests": 8830,
+      "client_disconnects": 0,
+      "fixture_errors": 0
+    },
+    "limitations": [
+      "Synthetic local Auth, no Google OAuth",
+      "Gateway fixture, no Midtrans service/network latency",
+      "No Supabase Realtime/Storage service",
+      "HTTP clients, not browser rendering",
+      "Local machine is not Vercel capacity/SLA"
+    ]
+  },
+  "network": {
+    "fixture_gateway_requests": 660,
+    "blocked_external_requests": 0,
+    "self_probes_denied": 2
+  }
+}
