@@ -1,5 +1,13 @@
 # Checkpoint implementasi Dom Social Hub
 
+## Checkpoint dokumentasi — 12 Desember 2026
+
+Branch aktif `codex/isolated-concurrency-load`, commit pengujian `764c020443e2265e5374ab0ad77d13701996094f` sudah di-push ke repository Yudann/dom-social-hub. Working tree diperiksa bersih sebelum pembaruan dokumen ini. Kode aplikasi pada main tetap `91402a5`; batch pengujian tidak mengubah source aplikasi, migration/dependency atau deployment produksi.
+
+Konkurensi native PostgreSQL lulus 15 case/410 koneksi worker. Load terisolasi 30 virtual user/300 alur/3.000 request terukur lulus dengan nol pelanggaran integritas. [CI native/load Windows](https://github.com/Yudann/dom-social-hub/actions/runs/48678162707) dan [CI Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48678162555) sama-sama SUCCESS untuk commit tersebut, diperiksa ulang pada checkpoint ini.
+
+Rincian dan batas fixture ada pada [laporan terisolasi](ISOLATED_LOAD_20261211.md). Status di bagian historis berikut mengikuti tanggal pemeriksaannya; keterangan multi-koneksi/load yang masih pending telah diperbarui oleh bukti native terisolasi tersebut. SLA hosted/provider, soak test panjang, Realtime, suara/perangkat fisik dan restore backup belum dinyatakan lulus. Pembayaran tetap sandbox dan seluruh histori dipertahankan.
+
 ## Keadaan terkini — 11 Desember 2026
 
 Bagian bertanggal 10 Desember di bawah adalah histori checkpoint, bukan instruksi untuk mengulang cutover. Main produksi 847c06c menjadi baseline batch `codex/operational-acceptance`. Upgrade laporan/QA diterapkan di LSP, ringkasan penuh + detail paginasi, reservasi Snap sandbox bertanda uji atomik, halaman rekonsiliasi, pemulihan pembaruan staf dan label QA struk disiapkan. Domain 10, DB >10.000, lint/type/build, HTTP 21, maintenance dan fixture UI laporan/board lulus lokal. Hash bidang order lama/payments sebelum/sesudah klasifikasi identik. Status commit/push/deploy batch dicatat setelah pemeriksaan selesai pada EXECUTION_20261211.md.

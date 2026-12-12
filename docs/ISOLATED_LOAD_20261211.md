@@ -2,6 +2,12 @@
 
 Target adalah PostgreSQL native lokal dan salinan aplikasi, **bukan LSP atau domain produksi**. Tidak ada migration/pembayaran/order yang dikirim ke produksi. Seluruh data fixture sintetis dan cluster tiap percobaan dipertahankan setelah stop; tidak ada penghapusan database/histori.
 
+## Checkpoint repository dan CI — 12 Desember 2026
+
+Harness, workflow dan bukti lokal sudah di-commit sebagai `764c020443e2265e5374ab0ad77d13701996094f`, di-push ke `origin/codex/isolated-concurrency-load`. [Native concurrency/mixed load Windows](https://github.com/Yudann/dom-social-hub/actions/runs/48678162707) dan [Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48678162555) berstatus **SUCCESS** untuk commit yang sama. Workflow Windows menggunakan konfigurasi 30 user × 3 putaran; hasil lokal 30 user × 10 putaran di bawah merupakan run terpisah. Artifact CI bernama `isolated-load-summary` hanya berisi summary tersanitasi, dengan retensi tujuh hari.
+
+Pembaruan checkpoint ini hanya dokumentasi; tidak mengulang load, menerapkan migration, menggabungkan branch ke main atau merilis aplikasi produksi.
+
 ## Hasil akhir lokal
 
 Run `20261210T235557Z-f4ac2be9` (ID memakai UTC, pelaksanaan 11 Desember WIB) **PASS**. Kode aplikasi `91402a55de7861d2f7695955e1563475eb8db058`, tanpa perubahan source aplikasi/migration/dependency; harness baru masih working tree saat diuji, hash berkas dicatat. [Summary tersanitasi](testing/isolated-load-20261211.json) menyimpan hasil dan hash source/harness/migration.

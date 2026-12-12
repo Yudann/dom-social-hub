@@ -1,5 +1,9 @@
 # Hasil pemeriksaan Dom Social Hub
 
+## Verifikasi CI — 12 Desember 2026
+
+Commit `764c020443e2265e5374ab0ad77d13701996094f` pada branch `codex/isolated-concurrency-load`: [Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48678162555) **SUCCESS**, [native concurrency/mixed load Windows](https://github.com/Yudann/dom-social-hub/actions/runs/48678162707) **SUCCESS**. CI Windows memakai 30 user × 3 putaran; hasil lokal 300 alur di bawah memakai 30 × 10. Kedua sumber bukti dipisahkan dan tidak digunakan untuk menyatakan SLA hosted/provider lulus. Checkpoint dokumentasi ini tidak menjalankan ulang pengujian atau mengubah produksi.
+
 ## Konkurensi native dan mixed load terisolasi — 11 Desember 2026
 
 PASS: PostgreSQL 17.12 native + PostgREST 16.8 + build Next.js terpisah dengan fixture Auth/gateway loopback. **15 case/410 koneksi worker**, PID berbeda dan 30 lock waiters teramati pada delapan case. Bukan PGlite dan tidak menyentuh LSP.

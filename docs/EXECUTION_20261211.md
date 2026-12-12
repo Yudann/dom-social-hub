@@ -1,5 +1,9 @@
 # Pelaksanaan lanjutan — 11 Desember 2026 WIB
 
+## Pembaruan checkpoint — 12 Desember 2026
+
+Pengujian native/mixed load selesai pada branch `codex/isolated-concurrency-load`, commit `764c020` sudah di-push. CI [native Windows](https://github.com/Yudann/dom-social-hub/actions/runs/48678162707) dan [Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48678162555) SUCCESS. Hasil lokal 15 case/410 koneksi dan 300 alur tersedia pada [laporan terisolasi](ISOLATED_LOAD_20261211.md). Tidak ada perubahan aplikasi/migration/dependency produksi pada batch ini. Tahap 8 lulus dalam cakupan lokal terisolasi; kebutuhan hosted SLA/soak/Realtime dan tahap 9 restore tetap terbuka. Keterangan baseline/branch di bawah merupakan histori pelaksanaan 11 Desember, bukan branch aktif saat ini.
+
 Baseline `847c06c`, repository Yudann/dom-social-hub, Supabase LSP `ypxnafqbeoilefllmner`. Branch kerja `codex/operational-acceptance`. Sandbox tetap wajib, akun serta histori dipertahankan. Dokumen ini adalah checkpoint berjalan; status tidak mengklaim seluruh SRS selesai.
 
 ## Tahapan dan kriteria keluar
