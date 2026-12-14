@@ -2,6 +2,8 @@
 
 ## Pembacaan status terkini — 14 Desember 2026
 
+Daftar tindakan beserta prioritas, dependency dan kriteria penerimaan kini dipusatkan di [REMAINING_WORK.md](REMAINING_WORK.md). Item opsional, temuan statis yang perlu reproduksi dan VERIFY ONLY tidak diperlakukan sebagai kebutuhan SRS yang belum diimplementasikan.
+
 Seluruh batch implementasi/pengujian yang tercatat sudah masuk main pada baseline `3afcc1c`, dengan CI main SUCCESS. Bukti native 15 case/410 koneksi dan mixed HTTP 30 user/300 alur menggantikan status pending untuk cakupan uji lokal terisolasi. Status pengujian hosted/provider/Realtime/restore tetap mengikuti batas bukti masing-masing.
 
 Daftar gap **fitur**, terpisah dari kasus yang hanya belum diuji, berada di [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md). Reaktivasi produk, form informasi pembayaran manual, dan navigasi privasi adalah keterbatasan konkret; penutupan review rekonsiliasi adalah pengembangan lanjutan. Tidak semuanya dinyatakan sebagai kebutuhan wajib SRS yang belum dipenuhi. Bagian bertanggal di bawah mempertahankan histori audit, bukan satu tabel status tanpa konteks waktu.

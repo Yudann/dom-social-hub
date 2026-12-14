@@ -2,6 +2,8 @@
 
 ## Status terkini — 14 Desember 2026
 
+Pemetaan tindak lanjut diperluas pada [REMAINING_WORK.md](REMAINING_WORK.md): 5 item fitur (termasuk opsi), 4 robustness/temuan statis, 4 batas skala, 4 dokumentasi/operasional dan 6 cakupan verifikasi. Ini pemetaan saja; tidak menjalankan implementasi/migration/UAT tambahan. Pengujian native/mixed load yang sudah lulus tetap dicatat selesai sesuai cakupannya.
+
 Branch aktif **main**. Pengujian `764c020` dan checkpoint `3afcc1c` sudah digabung fast-forward dan di-push ke origin/main. Pemeriksaan baseline `3afcc1c`: lokal/remote sama dan bersih, [Verify main](https://github.com/Yudann/dom-social-hub/actions/runs/48996662348) serta [native/load main](https://github.com/Yudann/dom-social-hub/actions/runs/48996662240) SUCCESS, deployment produksi dari SHA yang sama READY. Perubahan pengujian/dokumentasi tidak mengubah source aplikasi atau migration.
 
 Gap implementasi kini dipisahkan dari sisa pengujian pada [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md): lifecycle produk nonaktif, form informasi pembayaran manual, navigasi privasi pelanggan, serta pengembangan lanjutan penutupan review rekonsiliasi. Sandbox tetap target. Bagian berikut merupakan histori bertanggal; penyebutan branch/pending pada checkpoint lama tidak menggantikan status terbaru ini.

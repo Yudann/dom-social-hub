@@ -1,5 +1,7 @@
 # Kelengkapan fitur — 14 Desember 2026
 
+Peta lengkap prioritas, dependensi, acceptance criteria, batas skala dan pemisahan sisa pengujian tersedia di [REMAINING_WORK.md](REMAINING_WORK.md). Dokumen ini mempertahankan ringkasan empat gap fitur utama yang dibahas terlebih dahulu.
+
 Pemeriksaan statis pada baseline main `3afcc1c`. Dokumen ini membedakan gap implementasi yang terlihat di kode dari pengujian yang belum dijalankan. Tidak menyatakan setiap pengembangan di bawah sebagai kewajiban baru SRS. Belum ada implementasi fitur tambahan pada checkpoint dokumentasi ini.
 
 ## Gap fitur yang dapat ditindaklanjuti

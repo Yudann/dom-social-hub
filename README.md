@@ -1,5 +1,7 @@
 # Dom Social Hub
 
+[Peta pekerjaan tersisa dan urutan eksekusi](docs/REMAINING_WORK.md) menjadi daftar tindak lanjut utama; fitur, robustness, skala, dokumentasi dan bukti operasional dipisahkan.
+
 [Kelengkapan fitur dan backlog aktual](docs/FEATURE_BACKLOG.md) membedakan keterbatasan implementasi dari sisa pengujian. Batch pengujian/dokumentasi sudah masuk main; histori checkpoint tetap diberi konteks tanggal.
 
 Pengujian terisolasi: PostgreSQL native multi-backend dan 30 virtual user alur campuran sudah dijalankan tanpa menulis ke produksi. Lihat [hasil dan batas bukti](docs/ISOLATED_LOAD_20261211.md) serta [cara reproduksi](tests/isolated/README.md). Gateway/Auth memakai fixture lokal; hasil bukan klaim SLA layanan hosted.
