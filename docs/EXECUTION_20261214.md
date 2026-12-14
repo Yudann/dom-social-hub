@@ -69,3 +69,16 @@ Tidak ada secret/env baru yang diminta. Konfigurasi Google/Supabase/Midtrans exi
 ## Commit, push dan rilis
 
 Implementasi: `66db2ef06b8cd1b6f9fc83456c331b1d89fe30d2` pada **main**. Commit dokumentasi menyertakan matriks/addendum/bukti tersanitasi. Hasil push, CI dan deployment dicatat terpisah setelah pengiriman; push tidak otomatis membuktikan deployment. Remote tujuan `https://github.com/Yudann/dom-social-hub`; tanpa force push.
+
+
+### Verifikasi rilis selesai
+
+Implementasi `66db2ef` dan dokumentasi `4799a5b` berhasil dipush ke **origin/main**. Remote ref cocok `4799a5b4dadd656a0154e03e81b90cb159e812ac` saat verifikasi; working tree bersih setelah dua commit tersebut.
+
+- [GitHub Verify](https://github.com/Yudann/dom-social-hub/actions/runs/49259705968): **SUCCESS** pada source `4799a5b`.
+- [GitHub native concurrency/mixed load Windows](https://github.com/Yudann/dom-social-hub/actions/runs/49259705996): **SUCCESS** pada source yang sama; test lokal dan CI tetap dibedakan.
+- Vercel deployment `dpl_BgtgV1R21c9yxfqcuteNbYEPa6Ws`: **READY / production**, source commit penuh cocok `4799a5b4dadd656a0154e03e81b90cb159e812ac`; alias mencakup **https://dom-social.webuildy.id**.
+- **23 HTTP authorization/input smoke checks produksi PASS** termasuk API keputusan/reaktivasi tanpa sesi ditolak; tidak membuat order. GET `/api/health`, `/menu`, `/account/privacy` semuanya **200**.
+- Tidak menggunakan sesi admin pemilik pada verifikasi batch ini, sehingga tidak mengklaim Google OAuth/admin UI live diobservasi ulang oleh agen. Bukti browser baru memakai target terisolasi yang dijelaskan di atas.
+
+Commit catatan rilis sesudah `4799a5b` hanya memperbarui dokumentasi/bukti; kode, migration dan pengujian identik dengan implementasi yang diverifikasi. Hasil rilis ini bukan aktivasi pembayaran uang nyata. Bukti ringkas ada di [release-20261214.json](testing/release-20261214.json).

@@ -1,0 +1,66 @@
+{
+  "observed_at_wib": "2026-12-14T17:00:27.335742+07:00",
+  "repository": "https://github.com/Yudann/dom-social-hub",
+  "branch": "main",
+  "code_commit": "66db2ef06b8cd1b6f9fc83456c331b1d89fe30d2",
+  "verified_release_commit": "4799a5b4dadd656a0154e03e81b90cb159e812ac",
+  "push": "success",
+  "ci": [
+    {
+      "name": "Verify",
+      "conclusion": "success",
+      "url": "https://github.com/Yudann/dom-social-hub/actions/runs/49259705968"
+    },
+    {
+      "name": "Isolated native concurrency and mixed load",
+      "conclusion": "success",
+      "url": "https://github.com/Yudann/dom-social-hub/actions/runs/49259705996"
+    }
+  ],
+  "deployment": {
+    "id": "dpl_BgtgV1R21c9yxfqcuteNbYEPa6Ws",
+    "state": "READY",
+    "target": "production",
+    "source_commit": "4799a5b4dadd656a0154e03e81b90cb159e812ac",
+    "domain": "https://dom-social.webuildy.id"
+  },
+  "production_smoke": {
+    "authorization_input_checks": 23,
+    "success": true,
+    "created_orders": 0,
+    "public_get": {
+      "/api/health": 200,
+      "/menu": 200,
+      "/account/privacy": 200
+    }
+  },
+  "supabase": {
+    "name": "LSP",
+    "ref": "ypxnafqbeoilefllmner",
+    "migrations": [
+      {
+        "file": "20261214091236_dom_admin_workflows.sql",
+        "server": "20261214094407"
+      },
+      {
+        "file": "20261214095000_dom_case_decisions.sql",
+        "server": "20261214094409"
+      }
+    ],
+    "pre_post_data_identical": true,
+    "counts": {
+      "orders": 63,
+      "payments": 63,
+      "products": 21,
+      "stock_movements": 24
+    }
+  },
+  "payment_environment": "sandbox",
+  "new_environment_variables": [],
+  "limitations": [
+    "No owner Google session used in this batch",
+    "Browser/Auth/gateway tests isolated with synthetic identities",
+    "Hosted backup Auth/Storage bytes, SLA, physical devices and content approval remain external"
+  ],
+  "subsequent_release_note_commit": "Documentation/evidence only; application/migrations/tests unchanged"
+}
