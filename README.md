@@ -1,5 +1,7 @@
 # Dom Social Hub
 
+[Kelengkapan fitur dan backlog aktual](docs/FEATURE_BACKLOG.md) membedakan keterbatasan implementasi dari sisa pengujian. Batch pengujian/dokumentasi sudah masuk main; histori checkpoint tetap diberi konteks tanggal.
+
 Pengujian terisolasi: PostgreSQL native multi-backend dan 30 virtual user alur campuran sudah dijalankan tanpa menulis ke produksi. Lihat [hasil dan batas bukti](docs/ISOLATED_LOAD_20261211.md) serta [cara reproduksi](tests/isolated/README.md). Gateway/Auth memakai fixture lokal; hasil bukan klaim SLA layanan hosted.
 
 Pembaruan 11 Desember 2026: laporan memakai agregasi database lengkap dengan rincian berhalaman, filter operasional/uji, dan penandaan Snap sandbox server-side. Halaman admin `/admin/reconciliation` tersedia untuk pemeriksaan status provider tanpa membuat transaksi baru. Lihat [panduan operasional](docs/OPERATIONS_RUNBOOK.md) dan [checkpoint lanjutan](docs/EXECUTION_20261211.md). Seluruh pembayaran tetap sandbox; histori dipertahankan.

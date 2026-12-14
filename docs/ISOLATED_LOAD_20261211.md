@@ -1,5 +1,7 @@
 # Pengujian konkurensi dan load terisolasi — 11 Desember 2026 WIB
 
+Pembaruan repository 14 Desember 2026: commit pengujian dan checkpoint sudah masuk **main** pada `3afcc1c`. CI main [native/load](https://github.com/Yudann/dom-social-hub/actions/runs/48996662240) dan [Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48996662348) SUCCESS. Keterangan belum menggabungkan branch pada bagian checkpoint 12 Desember adalah histori sebelum instruksi merge pemilik; metode dan hasil pengujian tetap sama.
+
 Target adalah PostgreSQL native lokal dan salinan aplikasi, **bukan LSP atau domain produksi**. Tidak ada migration/pembayaran/order yang dikirim ke produksi. Seluruh data fixture sintetis dan cluster tiap percobaan dipertahankan setelah stop; tidak ada penghapusan database/histori.
 
 ## Checkpoint repository dan CI — 12 Desember 2026

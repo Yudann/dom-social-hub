@@ -1,5 +1,11 @@
 # Matriks pelacakan SRS/SDD Dom Social Hub
 
+## Pembacaan status terkini — 14 Desember 2026
+
+Seluruh batch implementasi/pengujian yang tercatat sudah masuk main pada baseline `3afcc1c`, dengan CI main SUCCESS. Bukti native 15 case/410 koneksi dan mixed HTTP 30 user/300 alur menggantikan status pending untuk cakupan uji lokal terisolasi. Status pengujian hosted/provider/Realtime/restore tetap mengikuti batas bukti masing-masing.
+
+Daftar gap **fitur**, terpisah dari kasus yang hanya belum diuji, berada di [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md). Reaktivasi produk, form informasi pembayaran manual, dan navigasi privasi adalah keterbatasan konkret; penutupan review rekonsiliasi adalah pengembangan lanjutan. Tidak semuanya dinyatakan sebagai kebutuhan wajib SRS yang belum dipenuhi. Bagian bertanggal di bawah mempertahankan histori audit, bukan satu tabel status tanpa konteks waktu.
+
 ## Bukti native concurrency dan mixed load terisolasi
 
 11 Desember 2026: FR-04/07/08/09/11/13 mendapat bukti tambahan melalui PostgreSQL native multi-backend dan route HTTP Next asli. 15 case/410 koneksi worker, stok terbatas/varian/replay/pager/payment race/negative adjustment **PASS**; 30 virtual users/300 alur campuran dan 3.000 request terukur **PASS** tanpa pelanggaran integritas. Delapan case mencatat 30 lock waiters, bukan sekadar pemanggilan berurutan.

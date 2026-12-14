@@ -1,5 +1,11 @@
 # Checkpoint implementasi Dom Social Hub
 
+## Status terkini — 14 Desember 2026
+
+Branch aktif **main**. Pengujian `764c020` dan checkpoint `3afcc1c` sudah digabung fast-forward dan di-push ke origin/main. Pemeriksaan baseline `3afcc1c`: lokal/remote sama dan bersih, [Verify main](https://github.com/Yudann/dom-social-hub/actions/runs/48996662348) serta [native/load main](https://github.com/Yudann/dom-social-hub/actions/runs/48996662240) SUCCESS, deployment produksi dari SHA yang sama READY. Perubahan pengujian/dokumentasi tidak mengubah source aplikasi atau migration.
+
+Gap implementasi kini dipisahkan dari sisa pengujian pada [FEATURE_BACKLOG.md](FEATURE_BACKLOG.md): lifecycle produk nonaktif, form informasi pembayaran manual, navigasi privasi pelanggan, serta pengembangan lanjutan penutupan review rekonsiliasi. Sandbox tetap target. Bagian berikut merupakan histori bertanggal; penyebutan branch/pending pada checkpoint lama tidak menggantikan status terbaru ini.
+
 ## Checkpoint dokumentasi — 12 Desember 2026
 
 Branch aktif `codex/isolated-concurrency-load`, commit pengujian `764c020443e2265e5374ab0ad77d13701996094f` sudah di-push ke repository Yudann/dom-social-hub. Working tree diperiksa bersih sebelum pembaruan dokumen ini. Kode aplikasi pada main tetap `91402a5`; batch pengujian tidak mengubah source aplikasi, migration/dependency atau deployment produksi.
