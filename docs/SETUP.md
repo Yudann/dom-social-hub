@@ -165,3 +165,18 @@ QR meja diverifikasi di menu dan kembali di RPC. Pager 1–999 harus unik pada o
 Jalankan checklist integrasi pada TEST_RESULTS.md. Bandingkan dashboard dan kasir dengan from/to sama serta filter sumber/metode yang sama. Revenue adalah total order **paid yang dibuat pada periode**, bukan laporan arus kas berdasarkan paid_at.
 
 Pastikan /api/health membaca data, login/logout keempat role berhasil, akses role salah ditolak, CRUD dan upload bekerja, cash/Snap masuk antrean, tracking/struk diperbarui, serta tidak ada pending gateway lama yang terabaikan. Jangan menandai layanan live lulus hanya karena build atau unit test lulus.
+
+
+## Upgrade kelengkapan admin — 14 Desember 2026
+
+Target existing: **Supabase LSP / ypxnafqbeoilefllmner**. Cocokkan project sebelum DDL. Setelah migration laporan dan sandbox classification yang sudah diterapkan, jalankan hanya tambahan ini, berurutan:
+
+1. `20261214091236_dom_admin_workflows.sql`: menambah RPC transisi status produk dan simpan informasi pembayaran. Tidak menulis ulang saldo, rekening atau toggle existing saat migration.
+2. `20261214095000_dom_case_decisions.sql`: menambah tabel keputusan kosong + index/RLS/grants dan RPC pencatatan admin. Tidak mengubah flag review atau klasifikasi order existing saat migration.
+3. Deploy source yang menggunakan dua RPC tersebut, cek health/menu/guard API dan hasil smoke. Cocokkan versi server aktual dengan EXECUTION_20261214.md.
+
+Database baru mengikuti urutan baseline/upgrade di atas terlebih dahulu; kedua file ini berada paling akhir. Jangan menjalankan ulang baseline pada LSP. Tidak ada backfill atau rename fisik, tidak ada env baru, dan tidak perlu bootstrap ulang admin.
+
+Risiko: DDL memerlukan lock schema singkat dan UI baru bergantung pada RPC/tabel baru; deploy sebelum migration akan menghasilkan error aman. Dua migration transaksional/kompatibel dengan aplikasi sebelumnya. Jika salah satu gagal, transaksi file itu rollback; jangan hapus tabel/data atau mencampur SQL setengah jalan. Aplikasi lama tetap dapat berjalan; pertahankan tambahan schema bila rollback kode dan lakukan forward fix. Proses keputusan tidak mengeksekusi refund atau pelepasan stok.
+
+Bukti: runner database upgrade memakai histori legacy terisi; HTTP native serta browser sintetis berada pada tests/isolated. Browser runner hanya memulai ulang cluster ber-marker terisolasi dan tidak membaca .env.local. Restore memakai target database baru dan tidak menimpa LSP.

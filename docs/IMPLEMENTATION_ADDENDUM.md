@@ -1,5 +1,7 @@
 # Addendum implementasi SRS/SDD v1.0
 
+Versi lanjutan: [PDF addendum v1.1](IMPLEMENTATION_ADDENDUM_v1.1.pdf), 14 Desember 2026. [CURRENT_STATUS.md](CURRENT_STATUS.md) adalah matriks yang berlaku. Teks berikut menyimpan keputusan detail dan histori implementasi.
+
 Tanggal: 10 Desember 2026. Addendum ini menjelaskan implementasi upgrade; PDF sumber tidak diedit. Matriks pelacakan dan hasil uji merupakan bagian terpisah. Keputusan produk mengikuti Dom Social Hub, termasuk warna merah/charcoal/putih pada DESIGN.md, menggantikan palet hijau pada lampiran SDD.
 
 ## Pemetaan model tanpa rename fisik
@@ -83,3 +85,16 @@ Batas 30 pengguna, response 3 detik, checkout/webhook 5 detik, availability 95%,
 - [Midtrans notification](https://docs.midtrans.com/docs/https-notification-webhooks)
 - [Midtrans access keys](https://docs.midtrans.com/docs/access-keys)
 - Panduan Next.js versi terpasang di node_modules/next/dist/docs; diperiksa kembali setelah upgrade 16.5.1.
+
+
+## Perluasan v1.1 — 14 Desember 2026
+
+Reaktivasi menggunakan `set_dom_product_active` dengan row lock dan status dari saldo terkini. Simpan rekening/instruksi menggunakan `save_dom_payment_settings`, yang membungkus kontrak toggle lama dalam satu transaksi. Dua fungsi memverifikasi admin aktif dan hanya service_role boleh execute.
+
+`dom_order_decisions` adalah histori khusus rekonsiliasi/klasifikasi, bukan audit trail umum. `record_dom_order_decision` mengambil lock order lalu payment, menyimpan snapshot penanda dan actor_name, serta menolak replay key dengan payload berbeda. UPDATE/DELETE tabel keputusan tidak diberikan kepada service_role, anon, authenticated atau public. RLS aktif tanpa policy browser. resolve memerlukan paid + requires_review + referensi; reopen hanya paid. Tidak ada update nominal, status paid, stok, Snap token atau referensi gateway. Semua Midtrans rilis ini sandbox sehingga classify_operational ditolak.
+
+Daftar staf, order admin/kasir, stock ledger dan rekonsiliasi memakai query server + range 50, urutan timestamp/id. Halaman di luar batas ditangani sebagai kosong dengan total filtered yang benar; error lain tetap ditampilkan. Board paid aktif memakai keyset traversal 500/batch tanpa ceiling lama 10.000. Ini bukan konsistensi snapshot lintas halaman saat data berubah.
+
+Unggahan sukses diingat per File selama form hidup; kegagalan upload boleh diulang, kegagalan DB tidak menghapus file yang mungkin sudah direferensikan. Create mempertahankan UUID pada form dan membaca baris ID yang sama saat hasil insert tidak pasti. Metadata/stock existing tidak ditulis ulang pada recovery. Setelah reload, staf harus memeriksa katalog. Ini pengelolaan hasil parsial, bukan transaksi atomik Storage/DB atau garbage collector.
+
+Kebijakan privasi perangkat tersedia di /account/privacy. Rincian SOP order campuran, unknown creating, keputusan dan klasifikasi pada OPERATIONS_RUNBOOK.md. Target uji restore mencakup SQL sintetis termasuk fixture Auth/Storage metadata, bukan backup layanan hosted lengkap.

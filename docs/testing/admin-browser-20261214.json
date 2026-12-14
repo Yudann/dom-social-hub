@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "page_errors": [],
+  "checks": [
+    "product deactivate/find inactive/reactivate",
+    "manual payment detail universal save/reload",
+    "table async save/reset; clipboard denial; QR preview",
+    "privacy navigation",
+    "paginated staff/stock/orders/reconciliation pages render",
+    "decision classify/reopen/resolve/restore and persisted history",
+    "upload success plus DB failure/retry: one upload, same create UUID",
+    "390px/1440px payment, stock, table, decisions and privacy layout"
+  ],
+  "source": "retained isolated production build",
+  "production_access": false,
+  "natural_clock_expiry_fixture": true,
+  "integrity_before": {
+    "negative": 0,
+    "duplicate_payments": 0,
+    "partial_orders": 0,
+    "ledger_mismatch": 0,
+    "payment_mismatch": 0,
+    "total_mismatch": 0
+  },
+  "limitations": [
+    "Synthetic local Auth identity; not Google OAuth",
+    "Real local SQL/RLS, browser Storage service intercepted",
+    "No physical device/audio/print verification"
+  ]
+}

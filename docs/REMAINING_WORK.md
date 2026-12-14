@@ -1,5 +1,38 @@
 # Peta pekerjaan tersisa Dom Social Hub
 
+## Hasil eksekusi — 14 Desember 2026
+
+Status yang berlaku: [CURRENT_STATUS.md](CURRENT_STATUS.md). Bukti rilis: [EXECUTION_20261214.md](EXECUTION_20261214.md). Pemetaan awal di bawah tabel ini dipertahankan sebagai baseline historis.
+
+| ID | Status setelah eksekusi | Batas / bukti |
+| --- | --- | --- |
+| F01 | IMPLEMENTED | Filter aktif/nonaktif/semua, RPC admin locked, reaktivasi tanpa perubahan saldo/ledger; DB/HTTP/browser sintetis |
+| F02 | IMPLEMENTED | Detail rekening/instruksi + toggle satu simpan atomik; payload lama kompatibel; DB/HTTP/browser |
+| F03 | IMPLEMENTED | Link dan halaman privasi perangkat; browser |
+| F04 | IMPLEMENTED · pencatatan keputusan | Note/resolve/reopen, alasan/referensi, actor/snapshot, append-only/replay; bukan refund otomatis |
+| F05 | IMPLEMENTED | Klasifikasi cash/POS dengan alasan dan histori; sandbox tidak menjadi operasional |
+| R01 | FIXED | Referensi form sebelum await; submit/reset browser |
+| R02 | FIXED | Feedback clipboard ditolak dan QR gagal, pemulihan QR; browser sintetis |
+| R03 | IMPLEMENTED WITH BOUNDARY | Cache unggahan per File dan UUID create tetap selama form hidup; setelah reload periksa katalog. Tidak menghapus aset yang hasil commit-nya belum pasti |
+| R04 | IMPLEMENTED · guided recovery | Panduan creating/404/timeout + catatan bukti; tidak reset reservasi atau membuat charge baru |
+| S01 | IMPLEMENTED | Saldo termasuk nonaktif, ledger 50/halaman, filter produk/tanggal WIB, nama/fallback pelaku |
+| S02 | IMPLEMENTED | Nama/email dicari server, 50/halaman, hasil di luar batas kosong dengan total benar |
+| S03 | IMPLEMENTED | Order admin/kasir 50/halaman + pencarian/filter server; board paid aktif keyset tanpa ceiling 10.000 |
+| S04 | IMPLEMENTED | Rekonsiliasi berhalaman, filter kasus/tanggal/referensi/UUID, seluruh catatan keputusan dapat dicari |
+| D01 | VERSIONED ADDENDUM | PDF addendum v1.1 5 halaman dibuat/render diperiksa; PDF sumber v1.0 tetap histori |
+| D02 | EXTERNAL · kurasi pemilik | Inventaris 21 menu pada MENU_ASSET_REVIEW.csv siap; tidak mengganti foto dengan tebakan |
+| D03 | DOCUMENTED | SOP order campuran, ready/completed, creating dan penanganan review pada runbook |
+| D04 | CONSOLIDATED | CURRENT_STATUS menjadi matriks tunggal; matriks lama diarsipkan dan materi terkait menunjuk status terkini |
+| V01 | LOCAL RESTORE PASS / HOSTED EXTERNAL | pg_dump/restore baru, 19 tabel/970 baris, schema/data/izin cocok; hosted Auth/Storage byte files tidak tercakup |
+| V02 | EXTERNAL / PARTIAL | Fallback/reconnect software tersedia; delivery/suara perangkat/multi-sesi hosted tidak diklaim dari fixture |
+| V03 | EXTERNAL / PARTIAL | BCA/QRIS/expiry live terdahulu, callback/race/replay fixture tersedia; deny/cancel kanal nyata belum penuh |
+| V04 | LOCAL PASS / HOSTED EXTERNAL | 15 kasus native/410 worker dan 30 user/90 alur baru; SLA, soak/availability hosted tidak disimpulkan |
+| V05 | BROWSER SUBSET / PHYSICAL EXTERNAL | UI browser sintetis dan subset lintas engine terdahulu; cetak/scan/Safari perangkat asli perlu perangkat |
+| V06 | FIXTURE PASS / OAUTH CYCLE EXTERNAL | Sesi not_after terlewati ditolak; siklus refresh Google alami jangka panjang tidak diklaim |
+
+## Baseline pemetaan sebelum implementasi
+
+
 Tanggal: **14 Desember 2026 WIB**. Baseline `main/3b792bb`. Dokumen ini adalah daftar pelaksanaan berikutnya berdasarkan kode, matriks dan bukti yang tersedia. Cakupannya pemetaan; belum mengimplementasikan gap di bawah. Tidak ada pengujian baru, penulisan database atau perubahan konfigurasi layanan pada checkpoint ini.
 
 Status **IMPLEMENTATION GAP** berarti kontrol/alur belum tersedia; **LIMITED** berarti fitur bekerja dengan batas yang disebutkan; **STATIC FINDING** perlu reproduksi sebelum dinyatakan bug; **OPTIONAL** memerlukan kebutuhan operasional; **VERIFY ONLY** berarti implementasi/bukti parsial sudah ada dan tidak dihitung sebagai fitur yang belum dibangun.

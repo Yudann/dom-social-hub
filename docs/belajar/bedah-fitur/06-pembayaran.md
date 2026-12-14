@@ -29,3 +29,8 @@
 - Histori Xendit: record/helper/webhook lama dipertahankan; checkout baru 410.
 
 URL dashboard/provider dan konfigurasi persis ada pada [SETUP](../../SETUP.md). Bukti lokal bukan transaksi sandbox nyata; lihat [TEST_RESULTS](../../TEST_RESULTS.md).
+
+
+## Pembaruan implementasi 14 Desember 2026
+
+Status yang berlaku ada pada [CURRENT_STATUS.md](../../CURRENT_STATUS.md). Reaktivasi produk, informasi rekening satu simpan, halaman privasi, histori stok/pengguna/order/rekonsiliasi berhalaman dan keputusan admin kini mempunyai jalur software. Catatan keputusan tidak memindahkan dana atau mengubah stok; Midtrans tetap sandbox. Panduan operasional dan batas bukti ada pada [OPERATIONS_RUNBOOK.md](../../OPERATIONS_RUNBOOK.md) dan [EXECUTION_20261214.md](../../EXECUTION_20261214.md). Jangan membaca status pending historis sebagai hasil terkini.

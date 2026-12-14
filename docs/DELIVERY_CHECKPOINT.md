@@ -1,3 +1,5 @@
+> **Checkpoint terkini:** [EXECUTION_20261214.md](EXECUTION_20261214.md) dan [CURRENT_STATUS.md](CURRENT_STATUS.md). Bagian bertanggal di bawah adalah histori; status sebelum cutover tidak berlaku sebagai status produksi sekarang.
+
 # Checkpoint implementasi Dom Social Hub
 
 ## Status terkini — 14 Desember 2026

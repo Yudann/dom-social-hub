@@ -41,3 +41,8 @@ Contoh SQL latihan memakai schema latihan_dom dan data dummy. Potongan berlabel 
 - [SDD versi 1.0](../SDD_DomSocialHub_v1.0.pdf)
 
 Untuk persiapan singkat, prioritaskan bab 01, 04 dan 06. Lanjutkan bab 07 dan 08 untuk pertanyaan autentikasi serta pembayaran.
+
+
+## Pembaruan implementasi 14 Desember 2026
+
+Status yang berlaku ada pada [CURRENT_STATUS.md](../CURRENT_STATUS.md). Reaktivasi produk, informasi rekening satu simpan, halaman privasi, histori stok/pengguna/order/rekonsiliasi berhalaman dan keputusan admin kini mempunyai jalur software. Catatan keputusan tidak memindahkan dana atau mengubah stok; Midtrans tetap sandbox. Panduan operasional dan batas bukti ada pada [OPERATIONS_RUNBOOK.md](../OPERATIONS_RUNBOOK.md) dan [EXECUTION_20261214.md](../EXECUTION_20261214.md). Jangan membaca status pending historis sebagai hasil terkini.

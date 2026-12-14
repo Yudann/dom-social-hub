@@ -1,5 +1,10 @@
 # Hasil pemeriksaan Dom Social Hub
 
+## Batch kelengkapan admin — 14 Desember 2026
+
+Hasil terbaru dan batas bukti: [EXECUTION_20261214.md](EXECUTION_20261214.md), [native/HTTP/restore JSON](testing/admin-workflows-20261214.json), [browser JSON](testing/admin-browser-20261214.json). Bagian bertanggal di bawah mempertahankan histori. Restore SQL sintetis kini telah diuji; ini tidak menggantikan pemulihan hosted Auth/Storage.
+
+
 ## Verifikasi CI — 12 Desember 2026
 
 Commit `764c020443e2265e5374ab0ad77d13701996094f` pada branch `codex/isolated-concurrency-load`: [Verify](https://github.com/Yudann/dom-social-hub/actions/runs/48678162555) **SUCCESS**, [native concurrency/mixed load Windows](https://github.com/Yudann/dom-social-hub/actions/runs/48678162707) **SUCCESS**. CI Windows memakai 30 user × 3 putaran; hasil lokal 300 alur di bawah memakai 30 × 10. Kedua sumber bukti dipisahkan dan tidak digunakan untuk menyatakan SLA hosted/provider lulus. Checkpoint dokumentasi ini tidak menjalankan ulang pengujian atau mengubah produksi.

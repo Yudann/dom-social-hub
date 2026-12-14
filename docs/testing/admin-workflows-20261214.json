@@ -1,0 +1,619 @@
+{
+  "run_id": "fefe1016-b642-43b1-a579-12f61784f5cf",
+  "kind": "synthetic-local-only",
+  "postgres": "postgres (PostgreSQL) 17.12",
+  "postgrest": "PostgREST 16.8",
+  "source_commit": "8b0b964f09f31cef21097974b34d43ab6c5d6724",
+  "source_dirty": true,
+  "application_changes": [
+    "src/app/account/privacy/page.tsx",
+    "src/app/account/settings/page.tsx",
+    "src/app/admin/order-decisions/page.tsx",
+    "src/app/admin/orders/page.tsx",
+    "src/app/admin/products/page.tsx",
+    "src/app/admin/reconciliation/page.tsx",
+    "src/app/admin/stocks/page.tsx",
+    "src/app/admin/users/page.tsx",
+    "src/app/api/admin/order-decisions/route.ts",
+    "src/app/api/admin/payment-settings/route.ts",
+    "src/app/api/admin/products/[id]/active/route.ts",
+    "src/app/api/admin/users/route.ts",
+    "src/app/cashier/orders/OrdersList.tsx",
+    "src/app/cashier/orders/page.tsx",
+    "src/components/admin/ListPagination.tsx",
+    "src/components/admin/OrderDecisionForm.tsx",
+    "src/components/admin/PaymentSettingsClient.tsx",
+    "src/components/layout/AppSidebar.tsx",
+    "src/components/order/OrderListFilters.tsx",
+    "src/components/product/ProductCatalog.tsx",
+    "src/components/product/ProductDeleteDialog.tsx",
+    "src/components/product/ProductForm.tsx",
+    "src/components/product/ProductRow.tsx",
+    "src/components/table/RestaurantTablePage.tsx",
+    "src/lib/catalog-server.ts",
+    "src/lib/list-navigation.ts",
+    "src/lib/order-server.ts",
+    "src/lib/read-list-page.ts",
+    "src/lib/upload-recovery.ts",
+    "src/services/image.service.ts",
+    "src/services/product.service.ts",
+    "src/types/product.ts",
+    "src/validation/payment-settings.schema.ts",
+    "supabase/migrations/20261214091236_dom_admin_workflows.sql",
+    "supabase/migrations/20261214095000_dom_case_decisions.sql"
+  ],
+  "migration_sha256": {
+    "001_product_module.sql": "f3d997b675bae2482c0f7e86934f3bd9d13a153f6e4ad67d28319e5627b0b40b",
+    "order-migration.sql": "ac95e0b6228ac8553a1e6ac10113ff59780f95071e19a49363a3374587febd7c",
+    "002_payment_integrity.sql": "b501349e626190d58eab6f0ee94573cde27e0755e3646686edebe6efe23bb1e6",
+    "004_hardy_operational_integrity.sql": "bb37668d9855f736a4826aec592ca589c83451d8214604ac3583eb2b830b0058",
+    "005_hardy_foreign_key_indexes.sql": "2c9ee34a961a44958d64d93565b3bb91f044d4988231cf78711f9b753453e437",
+    "006_hardy_policy_cleanup.sql": "735348a019d3451e2eeb5fff403f45f13ac55dc813405262c735626f6ce5ea4c",
+    "007_hardy_assign_product_stations.sql": "f750ab949979b2f9b95565a01de854faa0260bc2c8879b1fcd5e68e3b973c1f1",
+    "008_hardy_manage_restaurant_tables.sql": "db0665cf2b0e8f859e3059ed48b5a7347be30ebb777cc5b12c2c6f59200e1bee",
+    "20261019174301_payment_method_settings.sql": "b458c431f9bac92a3bc2b36e95f5339b9475a196fb1ebd212d74178296199180",
+    "20261029143000_xendit_gateway.sql": "03ccb645896bba8b2ee61e08b3bd4d456231be1956aba7cc237b7f9e9e41842d",
+    "20261029180000_payment_choice_cleanup.sql": "25c1cb35532515f2529de9e23fa656b707cb318e697862abefd333ba261c78a3",
+    "20261210013011_dom_auth_access.sql": "0434338c8dc185cb17667280233d3e740a2245b2adb96cd658373921d52b283f",
+    "20261210021830_dom_staff_session_validation.sql": "ca7982e0e2eca019d37e4bce8b267239285e983c86d6ac4a1c8263df3bb2edf2",
+    "20261210013030_dom_order_integrity.sql": "986af5153e44e61852a3fcde7b50ab8717631903a7fd56f9496fd664e1bfbac0",
+    "20261210013035_dom_midtrans_snap.sql": "77d875ea449c7a933788fccc4075535d9eaa4e7c549f0ae8502c91964396c409",
+    "20261210020241_dom_access_cutover.sql": "011409f67ed585823f684ac2a87c3d92a8821e353ff910f416f7b63232e7344d",
+    "20261210161932_dom_validate_constraints.sql": "5621c1085714f40a42922f328164c6423c24bd09dabfe5718ba39ce27c807fe7",
+    "20261210224412_dom_reporting_test_orders.sql": "a8342f8c4f503cc2299fc7d9d130b372d988eb41ce120a5222feb96e0027ea6c",
+    "20261210225427_dom_sandbox_payment_classification.sql": "37bff90dabebf40a706919092c70cd5ab38eadda2e6a90c379c5887275438324",
+    "20261214091236_dom_admin_workflows.sql": "378f6908877e28808c6de02efcc12afa1147d3f57876edf136aa88c0d15d3d6c",
+    "20261214095000_dom_case_decisions.sql": "af372c895d28688c23997fc9b82b94e5167bf1185fbc5212bcf0e5e906364ff3"
+  },
+  "harness_sha256": {
+    "bootstrap.sql": "334861fd91ba4b2263fd998ab71d59192ff84e2d9a89d4717fe92252537fe93a",
+    "browser.py": "3b607eeb2214e55cf11f94adf07cf06fe2fd5bdccf806acf8e6a26c9b47f382f",
+    "concurrency.py": "834c849748f4b609f2162f19556ce41ea85ba6859dec2a03baec64850466cd6b",
+    "mixed.py": "9facf53caf38b68d651f2e5bf626dd75ee09ad366c2ceb26db2092464036bbb7",
+    "network-guard.cjs": "74cf64e1f680d2f1049a1be524a9b5658719c87ae0b8e0bc4e33309ca73d6fc9",
+    "prepare_tools.py": "198670f2e2d0557851fddb0f15b2fc3a8747a89a8a13d76cd55fa06ce1e25fdb",
+    "restore.py": "b6cfc9754766938c9a287d16498f606d521b4565f272e55dc6d22256dda8881c",
+    "run.py": "4e27dc67685897c1c0e9fb179f7d0cc490e8686c68773cfac2deaf4a1a4b78c5",
+    "sidecar.py": "3109c75a6c75c20f8bd308cbbb99c73ece4ba91417dc6dcda48b6946b67986b6"
+  },
+  "started_at": "2026-12-14T09:38:29.222773+00:00",
+  "finished_at": "2026-12-14T09:40:30.011497+00:00",
+  "production_access": false,
+  "provider_access": false,
+  "success": true,
+  "concurrency": [
+    {
+      "case": "scarce-0",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "scarce-1",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "scarce-2",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "shared-variant-stock",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 5,
+      "errors": 25
+    },
+    {
+      "case": "same-request",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "same-key-different-payload",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 15,
+      "errors": 15
+    },
+    {
+      "case": "inverse-product-order",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "multi-item-rollback",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 0,
+      "errors": 20
+    },
+    {
+      "case": "same-active-pager",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 1,
+      "errors": 19
+    },
+    {
+      "case": "single-gateway-reservation",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0
+    },
+    {
+      "case": "paid-expiry-replay",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 30,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "pending",
+        "restored": false,
+        "requires_review": false,
+        "stock": 0
+      }
+    },
+    {
+      "case": "replay-after-paid",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "pending",
+        "requires_review": false,
+        "stock": 0
+      }
+    },
+    {
+      "case": "replay-after-failed",
+      "clients": 30,
+      "distinct_backends": 30,
+      "observed_lock_waiters": 0,
+      "successes": 30,
+      "errors": 0,
+      "final_state": {
+        "payment_status": "paid",
+        "status": "cancelled",
+        "requires_review": true,
+        "stock": 1
+      }
+    },
+    {
+      "case": "manual-confirm-once",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 1,
+      "errors": 19
+    },
+    {
+      "case": "adjust-nonnegative",
+      "clients": 20,
+      "distinct_backends": 20,
+      "observed_lock_waiters": 0,
+      "successes": 5,
+      "errors": 15
+    }
+  ],
+  "mixed_http": {
+    "virtual_users": 30,
+    "rounds_each": 3,
+    "flows": 90,
+    "completed_users": 30,
+    "flow_duration_ms": {
+      "p50": 2771.3,
+      "p95": 5403.5,
+      "max": 5939.41
+    },
+    "elapsed_seconds": 10.516,
+    "requests": 927,
+    "warmup_requests": 24,
+    "measured_requests": 903,
+    "requests_per_second": 85.87,
+    "modes": {
+      "3": 18,
+      "0": 18,
+      "4": 18,
+      "2": 18,
+      "1": 18
+    },
+    "database_final": {
+      "total": 90,
+      "completed": 54,
+      "cancelled": 36,
+      "unmarked_sandbox": 0
+    },
+    "integrity": {
+      "negative": 0,
+      "duplicate_payments": 0,
+      "partial_orders": 0,
+      "ledger_mismatch": 0,
+      "payment_mismatch": 0,
+      "total_mismatch": 0
+    },
+    "operations": {
+      "admin-inactive-catalogue": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 264.21,
+        "p95_ms": 264.21,
+        "max_ms": 264.21
+      },
+      "cancel-cash": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 329.12,
+        "p95_ms": 832.42,
+        "max_ms": 832.42
+      },
+      "cashier-decision-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 414.12,
+        "p95_ms": 414.12,
+        "max_ms": 414.12
+      },
+      "cashier-list-html": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 566.86,
+        "p95_ms": 860.07,
+        "max_ms": 860.07
+      },
+      "checkout-customer": {
+        "requests": 72,
+        "unexpected_errors": 0,
+        "p50_ms": 199.92,
+        "p95_ms": 1195.42,
+        "max_ms": 1341.05
+      },
+      "checkout-pos": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 305.45,
+        "p95_ms": 1307.72,
+        "max_ms": 1307.72
+      },
+      "checkout-replay": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 159.58,
+        "p95_ms": 258.44,
+        "max_ms": 258.44
+      },
+      "confirm-cancelled-denied": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 476.27,
+        "p95_ms": 820.63,
+        "max_ms": 820.63
+      },
+      "decision-replay": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 34.51,
+        "p95_ms": 34.51,
+        "max_ms": 34.51
+      },
+      "decision-restore-classification": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 27.34,
+        "p95_ms": 27.34,
+        "max_ms": 27.34
+      },
+      "decision-save": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 49.73,
+        "p95_ms": 49.73,
+        "max_ms": 49.73
+      },
+      "device-isolation": {
+        "requests": 72,
+        "unexpected_errors": 0,
+        "p50_ms": 110.86,
+        "p95_ms": 165.93,
+        "max_ms": 190.95
+      },
+      "expired-session-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 32.89,
+        "p95_ms": 32.89,
+        "max_ms": 32.89
+      },
+      "guest-active-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 20.03,
+        "p95_ms": 20.03,
+        "max_ms": 20.03
+      },
+      "guest-decision-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 25.48,
+        "p95_ms": 25.48,
+        "max_ms": 25.48
+      },
+      "guest-identity-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 19.18,
+        "p95_ms": 19.18,
+        "max_ms": 19.18
+      },
+      "guest-manual-denied": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 15.17,
+        "p95_ms": 15.17,
+        "max_ms": 15.17
+      },
+      "identity-admin": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 96.94,
+        "p95_ms": 96.94,
+        "max_ms": 96.94
+      },
+      "identity-bar": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 31.44,
+        "p95_ms": 31.44,
+        "max_ms": 31.44
+      },
+      "identity-cashier": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 57.26,
+        "p95_ms": 57.26,
+        "max_ms": 57.26
+      },
+      "identity-kitchen": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 56.79,
+        "p95_ms": 56.79,
+        "max_ms": 56.79
+      },
+      "invalid-signature": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 14.7,
+        "p95_ms": 14.7,
+        "max_ms": 14.7
+      },
+      "manual-duplicate-denied": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 317.85,
+        "p95_ms": 650.24,
+        "max_ms": 658.06
+      },
+      "manual-payment": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 479.31,
+        "p95_ms": 852.41,
+        "max_ms": 853.29
+      },
+      "manual-settings-save": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 87.06,
+        "p95_ms": 87.06,
+        "max_ms": 87.06
+      },
+      "menu-read": {
+        "requests": 90,
+        "unexpected_errors": 0,
+        "p50_ms": 229.51,
+        "p95_ms": 329.2,
+        "max_ms": 339.55
+      },
+      "menu-warmup": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 360.21,
+        "p95_ms": 360.21,
+        "max_ms": 360.21
+      },
+      "new-page-render": {
+        "requests": 5,
+        "unexpected_errors": 0,
+        "p50_ms": 130.04,
+        "p95_ms": 167.26,
+        "max_ms": 167.26
+      },
+      "product-deactivate": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 32.28,
+        "p95_ms": 32.28,
+        "max_ms": 32.28
+      },
+      "product-reactivate": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 64.49,
+        "p95_ms": 64.49,
+        "max_ms": 64.49
+      },
+      "provider-pending": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 368.54,
+        "p95_ms": 648.18,
+        "max_ms": 721.11
+      },
+      "report-html": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 667.75,
+        "p95_ms": 1081.4,
+        "max_ms": 1081.4
+      },
+      "restored-fixture-session": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 62.62,
+        "p95_ms": 62.62,
+        "max_ms": 62.62
+      },
+      "snap-token": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 318.88,
+        "p95_ms": 612.69,
+        "max_ms": 647.07
+      },
+      "snap-token-reuse": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 212.01,
+        "p95_ms": 488.69,
+        "max_ms": 488.99
+      },
+      "station-completed": {
+        "requests": 54,
+        "unexpected_errors": 0,
+        "p50_ms": 289.68,
+        "p95_ms": 462.08,
+        "max_ms": 502.77
+      },
+      "station-processing": {
+        "requests": 54,
+        "unexpected_errors": 0,
+        "p50_ms": 331.94,
+        "p95_ms": 542.07,
+        "max_ms": 620.69
+      },
+      "station-ready": {
+        "requests": 54,
+        "unexpected_errors": 0,
+        "p50_ms": 324.58,
+        "p95_ms": 428.7,
+        "max_ms": 653.53
+      },
+      "tracking-read": {
+        "requests": 90,
+        "unexpected_errors": 0,
+        "p50_ms": 180.2,
+        "p95_ms": 482.04,
+        "max_ms": 522.87
+      },
+      "users-beyond-end": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 62.88,
+        "p95_ms": 62.88,
+        "max_ms": 62.88
+      },
+      "users-page": {
+        "requests": 1,
+        "unexpected_errors": 0,
+        "p50_ms": 86.26,
+        "p95_ms": 86.26,
+        "max_ms": 86.26
+      },
+      "verify-after-webhook": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 353.85,
+        "p95_ms": 593.58,
+        "max_ms": 665.05
+      },
+      "verify-before-webhook": {
+        "requests": 18,
+        "unexpected_errors": 0,
+        "p50_ms": 365.77,
+        "p95_ms": 726.77,
+        "max_ms": 726.77
+      },
+      "webhook": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 228.76,
+        "p95_ms": 483.09,
+        "max_ms": 483.82
+      },
+      "webhook-replay": {
+        "requests": 36,
+        "unexpected_errors": 0,
+        "p50_ms": 214.49,
+        "p95_ms": 406.32,
+        "max_ms": 479.0
+      }
+    },
+    "fixture_service_counts": {
+      "snap_creates": 36,
+      "status_reads": 162,
+      "auth_reads": 765,
+      "rest_requests": 2715,
+      "client_disconnects": 0,
+      "fixture_errors": 0
+    },
+    "limitations": [
+      "Synthetic local Auth, no Google OAuth",
+      "Gateway fixture, no Midtrans service/network latency",
+      "No Supabase Realtime/Storage service",
+      "HTTP clients, not browser rendering",
+      "Local machine is not Vercel capacity/SLA"
+    ]
+  },
+  "network": {
+    "fixture_gateway_requests": 198,
+    "blocked_external_requests": 0,
+    "self_probes_denied": 2
+  },
+  "restore": {
+    "success": true,
+    "tables": 19,
+    "rows": 970,
+    "comparisons": [
+      "all SQL rows/digests",
+      "indexes",
+      "constraints (normalized boolean grouping)",
+      "policies",
+      "routine bodies/grants",
+      "table grants/RLS"
+    ],
+    "retained": true,
+    "production_access": false,
+    "limitations": [
+      "Synthetic Auth/Storage SQL contracts only",
+      "No hosted Auth users/credentials or Storage object bytes",
+      "Not a production disaster-recovery signoff"
+    ]
+  }
+}

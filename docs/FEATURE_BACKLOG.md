@@ -1,3 +1,5 @@
+> **Pemetaan historis sebelum eksekusi 14 Desember.** Status terkini: [CURRENT_STATUS.md](CURRENT_STATUS.md) dan [hasil batch](EXECUTION_20261214.md). Daftar gap di bawah tidak otomatis masih terbuka.
+
 # Kelengkapan fitur — 14 Desember 2026
 
 Peta lengkap prioritas, dependensi, acceptance criteria, batas skala dan pemisahan sisa pengujian tersedia di [REMAINING_WORK.md](REMAINING_WORK.md). Dokumen ini mempertahankan ringkasan empat gap fitur utama yang dibahas terlebih dahulu.

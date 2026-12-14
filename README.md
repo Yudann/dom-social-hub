@@ -1,5 +1,7 @@
 # Dom Social Hub
 
+**Status terkini:** [matriks FR/NFR](docs/CURRENT_STATUS.md), [hasil eksekusi 14 Desember](docs/EXECUTION_20261214.md), dan [addendum PDF v1.1](docs/IMPLEMENTATION_ADDENDUM_v1.1.pdf). Catatan bertanggal di bawah mempertahankan histori rilis.
+
 [Peta pekerjaan tersisa dan urutan eksekusi](docs/REMAINING_WORK.md) menjadi daftar tindak lanjut utama; fitur, robustness, skala, dokumentasi dan bukti operasional dipisahkan.
 
 [Kelengkapan fitur dan backlog aktual](docs/FEATURE_BACKLOG.md) membedakan keterbatasan implementasi dari sisa pengujian. Batch pengujian/dokumentasi sudah masuk main; histori checkpoint tetap diberi konteks tanggal.
@@ -18,7 +20,7 @@ Sistem manajemen kafe untuk menu QR, pemesanan tanpa login pelanggan, POS, antre
 - [Hasil pemeriksaan](docs/TEST_RESULTS.md)
 - [Checkpoint delivery](docs/DELIVERY_CHECKPOINT.md)
 - [Materi belajar](docs/belajar/README.md)
-- [SRS sumber](docs/SRS_DomSocialHub_v1.0.pdf) dan [SDD sumber](docs/SDD_DomSocialHub_v1.0.pdf). PDF belum direvisi.
+- [SRS sumber](docs/SRS_DomSocialHub_v1.0.pdf) dan [SDD sumber](docs/SDD_DomSocialHub_v1.0.pdf). PDF v1.0 dipertahankan sebagai histori; addendum implementasi v1.1 menyediakan revisi yang diberi versi.
 
 ## Menjalankan
 
