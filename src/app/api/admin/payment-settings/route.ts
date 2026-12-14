@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-
-const codes = ["cash", "transfer", "qris", "midtrans"] as const;
+import { paymentChoicesSchema } from "@/validation/payment-settings.schema";
 
 export async function PUT(request: Request) {
   const user = await getCurrentUser();
@@ -18,28 +17,17 @@ export async function PUT(request: Request) {
   } catch {
     /* invalid JSON */
   }
-  if (
-    !Array.isArray(choices) ||
-    choices.length !== codes.length ||
-    codes.some((code) => !choices.some((choice) => choice?.code === code)) ||
-    choices.some(
-      (choice) =>
-        !codes.includes(choice?.code) ||
-        typeof choice.enabled !== "boolean" ||
-        typeof choice.customer_enabled !== "boolean" ||
-        (choice.customer_enabled &&
-          (!choice.enabled || !["cash", "midtrans"].includes(choice.code))),
-    ) ||
-    !choices.some((choice) => choice.customer_enabled) ||
-    !choices.some((choice) => choice.enabled)
-  ) {
+  const parsed = paymentChoicesSchema.safeParse(choices);
+  if (!parsed.success) {
     return NextResponse.json(
       { message: "Pilihan pembayaran tidak valid." },
       { status: 400 },
     );
   }
   if (
-    choices.some((choice) => choice.code === "midtrans" && choice.enabled) &&
+    parsed.data.some(
+      (choice) => choice.code === "midtrans" && choice.enabled,
+    ) &&
     !(
       process.env.MIDTRANS_ENVIRONMENT === "sandbox" &&
       process.env.MIDTRANS_SERVER_KEY &&
@@ -55,14 +43,22 @@ export async function PUT(request: Request) {
       { status: 409 },
     );
   try {
-    const { error } = await getSupabaseAdmin().rpc("save_payment_choices", {
-      p_choices: choices.map(({ code, enabled, customer_enabled }) => ({
-        code,
-        enabled,
-        customer_enabled,
-      })),
-    });
-    if (error) throw error;
+    const { error } = await getSupabaseAdmin().rpc(
+      "save_dom_payment_settings",
+      {
+        p_choices: parsed.data,
+        p_actor: user.id,
+      },
+    );
+    if (error)
+      return NextResponse.json(
+        {
+          message: /Lengkapi rekening|panjang|tidak valid/i.test(error.message)
+            ? error.message
+            : "Pengaturan belum tersimpan. Periksa konfigurasi dan coba lagi.",
+        },
+        { status: 409 },
+      );
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error(

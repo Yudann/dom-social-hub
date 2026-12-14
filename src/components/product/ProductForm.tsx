@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import VariantEditor from "./VariantEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ export default function ProductForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
+  const creationId = useRef<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
@@ -51,6 +52,7 @@ export default function ProductForm({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
 
     const formData = new FormData(e.currentTarget);
     try {
@@ -68,9 +70,11 @@ export default function ProductForm({
       if (product) {
         await updateProductService(product.id, payload, file);
       } else {
+        creationId.current ??= crypto.randomUUID();
         await createProductService(
           { ...payload, stock: Number(formData.get("stock")) },
           file,
+          creationId.current,
         );
       }
 
@@ -89,7 +93,17 @@ export default function ProductForm({
   return (
     <>
       <form onSubmit={submit} className="space-y-4">
-        {error && <Notification type="error" message={error} />}
+        {error && (
+          <>
+            <Notification type="error" message={error} />
+            <p className="text-sm text-neutral-600">
+              Jangan tutup form jika hasil simpan belum pasti. Coba kembali di
+              sini untuk memakai identitas produk dan unggahan yang sama.
+              Setelah muat ulang, periksa katalog sebelum membuat produk baru.
+              Gambar lama tidak dihapus.
+            </p>
+          </>
+        )}
         {preview ? (
           <Image
             src={preview}

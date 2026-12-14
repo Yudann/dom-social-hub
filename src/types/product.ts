@@ -1,7 +1,11 @@
 import type { Variant } from "@/lib/cart-items";
 import { Category } from "./category";
 
-export type ProductStatus = "available" | "low_stock" | "out_of_stock";
+export type ProductStatus =
+  | "available"
+  | "low_stock"
+  | "out_of_stock"
+  | "inactive";
 
 export type ProductStation = "kitchen" | "bar";
 

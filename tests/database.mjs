@@ -199,8 +199,42 @@ try {
   console.log(
     "PASS: historic rows satisfy all deferred Dom constraints after access cutover; validation complete",
   );
-  await db.exec(await readFile(new URL("../supabase/migrations/20261210224412_dom_reporting_test_orders.sql", import.meta.url), "utf8"));
-  await db.exec(await readFile(new URL("../supabase/migrations/20261210225427_dom_sandbox_payment_classification.sql", import.meta.url), "utf8"));
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261210224412_dom_reporting_test_orders.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261210225427_dom_sandbox_payment_classification.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261214091236_dom_admin_workflows.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      new URL(
+        "../supabase/migrations/20261214095000_dom_case_decisions.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   // More than the old 10,000-order cap, tied timestamps, cross-WIB-day boundary,
   // explicit QA marker and completed-but-unpaid. Entire fixture rolls back.
   await db.exec("begin");
@@ -212,9 +246,13 @@ try {
     ('REPORT-UNPAID','2030-01-01T17:00:00Z','completed','pending',999,'cashier','cash',false),
     ('REPORT-BEFORE','2030-01-01T16:59:59Z','completed','paid',99999,'customer','cash',false),
     ('REPORT-AFTER','2030-01-02T17:00:00Z','completed','paid',99999,'customer','cash',false);`);
-  const report = async (scope, page = 1, actor = admin, source = null) => (await db.query(
-    "select dom_sales_report($1,'2030-01-02T00:00:00+07','2030-01-03T00:00:00+07',$2,$3,null,$4) result", [actor, scope, source, page],
-  )).rows[0].result;
+  const report = async (scope, page = 1, actor = admin, source = null) =>
+    (
+      await db.query(
+        "select dom_sales_report($1,'2030-01-02T00:00:00+07','2030-01-03T00:00:00+07',$2,$3,null,$4) result",
+        [actor, scope, source, page],
+      )
+    ).rows[0].result;
   const op = await report("operational");
   assert.equal(op.totalOrders, 10006);
   assert.equal(op.paidOrders, 10005);
@@ -237,7 +275,9 @@ try {
   await db.exec("begin; set local role authenticated");
   await assert.rejects(report("all"), /permission denied/);
   await db.exec("rollback");
-  console.log("PASS: report >10,000 orders, full aggregates, stable pages, WIB, QA exclusion, role and RPC grants");
+  console.log(
+    "PASS: report >10,000 orders, full aggregates, stable pages, WIB, QA exclusion, role and RPC grants",
+  );
   await db.query("select manage_staff_access($1,$2,'cashier',true)", [
     admin,
     cashier,
@@ -272,6 +312,103 @@ try {
   ).rows[0].id;
   await db.exec(
     "update payment_method_settings set enabled=true,customer_enabled=true where code in ('cash','midtrans')",
+  );
+  await db.exec("begin");
+  const ledgerBeforeLifecycle = (
+    await db.query(
+      "select count(*)::int n from stock_movements where product_id=$1",
+      [product],
+    )
+  ).rows[0].n;
+  await db.query("select set_dom_product_active($1,false,$2)", [
+    product,
+    admin,
+  ]);
+  assert.equal(
+    (await db.query("select status from products where id=$1", [product]))
+      .rows[0].status,
+    "inactive",
+  );
+  await db.query("select set_dom_product_active($1,true,$2)", [product, admin]);
+  assert.deepEqual(
+    (await db.query("select stock,status from products where id=$1", [product]))
+      .rows[0],
+    { stock: 4, status: "low_stock" },
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select count(*)::int n from stock_movements where product_id=$1",
+        [product],
+      )
+    ).rows[0].n,
+    ledgerBeforeLifecycle,
+  );
+  await db.exec("savepoint rejected_admin");
+  await assert.rejects(
+    db.query("select set_dom_product_active($1,true,$2)", [product, cashier]),
+    /admin/,
+  );
+  await db.exec("rollback to savepoint rejected_admin");
+  const settings = ["cash", "transfer", "qris", "midtrans"].map((code) => ({
+    code,
+    enabled: code !== "qris",
+    customer_enabled: code === "cash",
+    bank_name: "QA Bank",
+    account_name: "QA Holder",
+    account_number: "000123",
+    instructions: "Instruksi sintetis",
+  }));
+  await db.query("select save_dom_payment_settings($1,$2)", [
+    JSON.stringify(settings),
+    admin,
+  ]);
+  assert.equal(
+    (
+      await db.query(
+        "select account_number from payment_method_settings where code='transfer'",
+      )
+    ).rows[0].account_number,
+    "000123",
+  );
+  await db.query("select save_dom_payment_settings($1,$2)", [
+    JSON.stringify(
+      settings.map(({ code, enabled, customer_enabled }) => ({
+        code,
+        enabled,
+        customer_enabled,
+      })),
+    ),
+    admin,
+  ]);
+  assert.equal(
+    (
+      await db.query(
+        "select account_number from payment_method_settings where code='transfer'",
+      )
+    ).rows[0].account_number,
+    "000123",
+  );
+  await db.exec("savepoint bad_bank");
+  await assert.rejects(
+    db.query("select save_dom_payment_settings($1,$2)", [
+      JSON.stringify(settings.map((row) => ({ ...row, account_number: "" }))),
+      admin,
+    ]),
+    /rekening/,
+  );
+  await db.exec("rollback to savepoint bad_bank");
+  assert.equal(
+    (
+      await db.query(
+        "select account_number from payment_method_settings where code='transfer'",
+      )
+    ).rows[0].account_number,
+    "000123",
+  );
+  await db.exec("rollback");
+  console.log(
+    "PASS: product lifecycle preserves stock/ledger; manual settings atomic, legacy payload compatible and admin-only",
   );
   const makeOrder = async (
     items,
@@ -398,8 +535,21 @@ try {
     await db.query("select reserve_dom_sandbox_payment($1) value", [online.id])
   ).rows[0].value;
   assert.equal(reserve.reserved, true);
-  assert.equal((await db.query("select is_test from orders where id=$1", [online.id])).rows[0].is_test, true);
-  for (const role of ["anon", "authenticated"]) assert.equal((await db.query("select has_function_privilege($1,'public.reserve_dom_sandbox_payment(uuid)','EXECUTE') allowed", [role])).rows[0].allowed, false);
+  assert.equal(
+    (await db.query("select is_test from orders where id=$1", [online.id]))
+      .rows[0].is_test,
+    true,
+  );
+  for (const role of ["anon", "authenticated"])
+    assert.equal(
+      (
+        await db.query(
+          "select has_function_privilege($1,'public.reserve_dom_sandbox_payment(uuid)','EXECUTE') allowed",
+          [role],
+        )
+      ).rows[0].allowed,
+      false,
+    );
   assert.equal(
     (await db.query("select reserve_midtrans_payment($1) value", [online.id]))
       .rows[0].value.reserved,
@@ -435,6 +585,149 @@ try {
     (await db.query("select stock from products where id=$1", [product]))
       .rows[0].stock,
     2,
+  );
+  // Decisions are append-only and replay-safe; resolving a case never changes paid/stock.
+  await db.exec("begin");
+  const decisionStock = (
+    await db.query("select stock from products where id=$1", [product])
+  ).rows;
+  const decide = (
+    id,
+    actor,
+    action,
+    key,
+    reason = "Synthetic verified handling",
+    reference = "QA-REFERENCE",
+  ) =>
+    db.query("select record_dom_order_decision($1,$2,$3,$4,$5,$6) id", [
+      id,
+      actor,
+      action,
+      reason,
+      reference,
+      key,
+    ]);
+  const decisionKey = "70000000-0000-4000-8000-000000000001";
+  const firstDecision = (await decide(online.id, admin, "resolve", decisionKey))
+    .rows[0].id;
+  assert.equal(
+    (await decide(online.id, admin, "resolve", decisionKey)).rows[0].id,
+    firstDecision,
+  );
+  assert.equal(
+    (await db.query("select count(*)::int n from dom_order_decisions")).rows[0]
+      .n,
+    1,
+  );
+  assert.deepEqual(
+    (
+      await db.query(
+        "select payment_status,requires_review from payments where order_id=$1",
+        [online.id],
+      )
+    ).rows[0],
+    { payment_status: "paid", requires_review: false },
+  );
+  await decide(
+    online.id,
+    admin,
+    "reopen",
+    "70000000-0000-4000-8000-000000000002",
+  );
+  assert.equal(
+    (
+      await db.query("select requires_review from payments where order_id=$1", [
+        online.id,
+      ])
+    ).rows[0].requires_review,
+    true,
+  );
+  for (const [actor, action, key, reason, reference, pattern] of [
+    [
+      cashier,
+      "note",
+      "70000000-0000-4000-8000-000000000003",
+      "Synthetic attempted access",
+      "",
+      /admin/,
+    ],
+    [
+      admin,
+      "resolve",
+      decisionKey,
+      "Changed decision payload",
+      "QA-REFERENCE",
+      /berbeda/,
+    ],
+    [
+      admin,
+      "classify_operational",
+      "70000000-0000-4000-8000-000000000004",
+      "Synthetic classification",
+      "",
+      /sandbox/,
+    ],
+    [
+      admin,
+      "resolve",
+      "70000000-0000-4000-8000-000000000005",
+      "Synthetic handling",
+      "",
+      /referensi/,
+    ],
+  ]) {
+    await db.exec("savepoint denied_decision");
+    await assert.rejects(
+      decide(online.id, actor, action, key, reason, reference),
+      pattern,
+    );
+    await db.exec("rollback to denied_decision");
+  }
+  await decide(
+    order.id,
+    admin,
+    "classify_test",
+    "70000000-0000-4000-8000-000000000006",
+  );
+  assert.equal(
+    (await db.query("select is_test from orders where id=$1", [order.id]))
+      .rows[0].is_test,
+    true,
+  );
+  await decide(
+    order.id,
+    admin,
+    "classify_operational",
+    "70000000-0000-4000-8000-000000000007",
+  );
+  assert.equal(
+    (await db.query("select is_test from orders where id=$1", [order.id]))
+      .rows[0].is_test,
+    false,
+  );
+  assert.deepEqual(
+    (await db.query("select stock from products where id=$1", [product])).rows,
+    decisionStock,
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select has_table_privilege('service_role','dom_order_decisions','UPDATE') n",
+      )
+    ).rows[0].n,
+    false,
+  );
+  assert.equal(
+    (
+      await db.query(
+        "select has_function_privilege('authenticated','record_dom_order_decision(uuid,uuid,text,text,text,uuid)','EXECUTE') n",
+      )
+    ).rows[0].n,
+    false,
+  );
+  await db.exec("rollback");
+  console.log(
+    "PASS: case resolve/reopen, cash QA classification, audit replay, role/grants and sandbox classification protection; stock and paid unchanged",
   );
   console.log(
     "PASS: single gateway reservation, amount mismatch rejected, expiry idempotent, late paid retained and flagged, no downgrade",

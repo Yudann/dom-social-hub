@@ -32,7 +32,11 @@ export default function PaymentSettingsClient({
   const dirty = settings.some(
     (s, i) =>
       s.enabled !== saved[i].enabled ||
-      s.customer_enabled !== saved[i].customer_enabled,
+      s.customer_enabled !== saved[i].customer_enabled ||
+      s.instructions !== saved[i].instructions ||
+      s.bank_name !== saved[i].bank_name ||
+      s.account_name !== saved[i].account_name ||
+      s.account_number !== saved[i].account_number,
   );
 
   function change(
@@ -60,6 +64,7 @@ export default function PaymentSettingsClient({
   }
 
   async function save() {
+    if (saving) return;
     if (
       !settings.some((setting) => setting.customer_enabled) ||
       !settings.some((setting) => setting.enabled)
@@ -76,11 +81,25 @@ export default function PaymentSettingsClient({
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          settings.map(({ code, enabled, customer_enabled }) => ({
-            code,
-            enabled,
-            customer_enabled,
-          })),
+          settings.map(
+            ({
+              code,
+              enabled,
+              customer_enabled,
+              instructions,
+              bank_name,
+              account_name,
+              account_number,
+            }) => ({
+              code,
+              enabled,
+              customer_enabled,
+              instructions,
+              bank_name,
+              account_name,
+              account_number,
+            }),
+          ),
         ),
       });
       const result = (await response.json()) as { message?: string };
@@ -127,6 +146,7 @@ export default function PaymentSettingsClient({
           type="button"
           role="switch"
           aria-checked={active}
+          disabled={saving}
           aria-label={`${title}: ${active ? "aktif" : "nonaktif"}`}
           onClick={() => change(code, field, !active)}
           className={`relative h-8 w-14 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 ${active ? "bg-brand-red" : "bg-neutral-300"}`}
@@ -179,6 +199,74 @@ export default function PaymentSettingsClient({
           "Bayar sekarang",
           "Pilih QRIS atau Virtual Account BCA melalui Midtrans Snap.",
         )}
+      </section>
+      <section className="space-y-4" aria-labelledby="manual-details">
+        <div>
+          <h2 id="manual-details" className="text-lg font-bold">
+            Informasi pembayaran manual
+          </h2>
+          <p className="text-sm text-neutral-600">
+            Lengkapi rekening sebelum mengaktifkan transfer manual. Kredensial
+            Midtrans tetap dikelola pada server.
+          </p>
+        </div>
+        {settings
+          .filter((setting) => setting.code !== "midtrans")
+          .map((setting) => (
+            <fieldset
+              key={setting.code}
+              disabled={saving}
+              className="space-y-3 rounded-2xl border bg-white p-4"
+            >
+              <legend className="px-2 font-semibold">{setting.label}</legend>
+              {setting.code === "transfer" &&
+                (
+                  [
+                    ["bank_name", "Nama bank", 100],
+                    ["account_name", "Nama pemilik rekening", 150],
+                    ["account_number", "Nomor rekening", 80],
+                  ] as const
+                ).map(([field, label, max]) => (
+                  <label key={field} className="block text-sm">
+                    {label}
+                    <input
+                      value={setting[field]}
+                      maxLength={max}
+                      onChange={(event) => {
+                        setSettings((rows) =>
+                          rows.map((row) =>
+                            row.code === setting.code
+                              ? { ...row, [field]: event.target.value }
+                              : row,
+                          ),
+                        );
+                        setMessage("");
+                      }}
+                      className="mt-1 block min-h-11 w-full rounded-xl border px-3"
+                    />
+                  </label>
+                ))}
+              <label className="block text-sm">
+                Instruksi {setting.label}
+                <textarea
+                  value={setting.instructions}
+                  maxLength={1000}
+                  rows={3}
+                  onChange={(event) => {
+                    setSettings((rows) =>
+                      rows.map((row) =>
+                        row.code === setting.code
+                          ? { ...row, instructions: event.target.value }
+                          : row,
+                      ),
+                    );
+                    setMessage("");
+                  }}
+                  className="mt-1 block w-full rounded-xl border p-3"
+                />
+              </label>
+            </fieldset>
+          ))}
       </section>
       <section className="space-y-3" aria-labelledby="cashier-methods">
         <div>

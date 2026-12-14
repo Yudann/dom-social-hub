@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -18,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 import { Product } from "@/types/product";
 
-import { deleteProductService } from "@/services/product.service";
+import { setProductActiveService } from "@/services/product.service";
 
 import { useRouter } from "next/navigation";
 import Notification from "@/components/ui/Notification";
@@ -26,6 +25,8 @@ import Notification from "@/components/ui/Notification";
 export default function ProductDeleteDialog({ product }: { product: Product }) {
   const router = useRouter();
 
+  const [open, setOpen] = useState(false);
+  const reactivating = product.status === "inactive";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -33,7 +34,8 @@ export default function ProductDeleteDialog({ product }: { product: Product }) {
     try {
       setLoading(true);
 
-      await deleteProductService(product.id);
+      await setProductActiveService(product.id, reactivating);
+      setOpen(false);
 
       router.refresh();
     } catch (error) {
@@ -46,30 +48,31 @@ export default function ProductDeleteDialog({ product }: { product: Product }) {
   }
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
-        Delete
+        {reactivating ? "Aktifkan" : "Nonaktifkan"}
       </AlertDialogTrigger>
 
       <AlertDialogContent>
         {error && <Notification type="error" message={error} />}
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Product?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {reactivating ? "Aktifkan menu?" : "Nonaktifkan menu?"}
+          </AlertDialogTitle>
 
           <AlertDialogDescription>
-            Are you sure you want to delete <strong>{product.name}</strong>
-            ?
-            <br />
-            This action cannot be undone.
+            {reactivating ? "Tampilkan kembali" : "Sembunyikan"}{" "}
+            <strong>{product.name}</strong> pada menu pelanggan. Saldo stok dan
+            riwayat transaksi tetap dipertahankan.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>Batal</AlertDialogCancel>
 
-          <AlertDialogAction onClick={handleDelete} disabled={loading}>
-            {loading ? "Deleting..." : "Delete"}
-          </AlertDialogAction>
+          <Button type="button" onClick={handleDelete} disabled={loading}>
+            {loading ? "Menyimpan…" : reactivating ? "Aktifkan" : "Nonaktifkan"}
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

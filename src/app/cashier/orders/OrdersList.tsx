@@ -64,7 +64,12 @@ export default function OrdersList({
 
   return (
     <>
-      {connection === "recovering" && <p role="status" className="mt-3 text-sm">Pembaruan langsung terputus. Daftar diperiksa berkala dan saat kembali ke tab ini.</p>}
+      {connection === "recovering" && (
+        <p role="status" className="mt-3 text-sm">
+          Pembaruan langsung terputus. Daftar diperiksa berkala dan saat kembali
+          ke tab ini.
+        </p>
+      )}
       <div className="mt-6 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
         <form method="get" className="contents">
           <div className="flex flex-wrap items-center gap-2 md:col-span-3">
@@ -119,7 +124,12 @@ export default function OrdersList({
             >
               Terapkan filter
             </button>
-            <select name="scope" defaultValue={scope} aria-label="Jenis data pesanan" className="h-11 rounded-xl border px-3">
+            <select
+              name="scope"
+              defaultValue={scope}
+              aria-label="Jenis data pesanan"
+              className="h-11 rounded-xl border px-3"
+            >
               <option value="operational">Operasional</option>
               <option value="test">Uji / sandbox</option>
               <option value="all">Semua termasuk uji</option>
@@ -137,8 +147,11 @@ export default function OrdersList({
       </div>
 
       <p className="mt-3 text-sm text-muted-foreground">
-        {scope === "operational" ? "Data operasional; transaksi uji dikecualikan." : "Termasuk data uji/sandbox; nominal simulasi bukan penerimaan uang nyata."}
-        {totalCount > orders.length && ` Daftar menampilkan ${orders.length} dari ${totalCount} pesanan; ringkasan tetap lengkap. Persempit periode atau buka laporan admin untuk rincian berhalaman.`}
+        {scope === "operational"
+          ? "Data operasional; transaksi uji dikecualikan."
+          : "Termasuk data uji/sandbox; nominal simulasi bukan penerimaan uang nyata."}
+        {totalCount > orders.length &&
+          ` Daftar menampilkan ${orders.length} dari ${totalCount} pesanan; ringkasan tetap lengkap. Gunakan navigasi halaman untuk pesanan lainnya. Pencarian seluruh periode tersedia di atas.`}
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -162,8 +175,8 @@ export default function OrdersList({
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari nomor order, customer, atau meja..."
-          aria-label="Cari order"
+          placeholder="Saring cepat halaman ini..."
+          aria-label="Saring cepat halaman ini"
           className="h-11 rounded-xl border px-3 outline-none focus:ring-2 focus:ring-brand-ink/20"
         />
         <select

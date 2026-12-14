@@ -6,6 +6,12 @@ const cases = [
   ["GET", "/api/admin/users", 403],
   ["PATCH", "/api/admin/users", 403],
   ["POST", "/api/admin/stocks", 403],
+  ["POST", "/api/admin/order-decisions", 403],
+  [
+    "PATCH",
+    "/api/admin/products/00000000-0000-4000-8000-000000000000/active",
+    403,
+  ],
   ["PUT", "/api/admin/payment-settings", 403],
   ["POST", "/api/payments/manual-confirm", 403],
   ["DELETE", "/api/orders/00000000-0000-4000-8000-000000000000", 403],

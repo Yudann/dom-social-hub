@@ -43,6 +43,7 @@ const groups = [
       ["Orders", "/admin/orders", ShoppingCart],
       ["Payment Settings", "/admin/payments", CreditCard],
       ["Rekonsiliasi", "/admin/reconciliation", FileText],
+      ["Keputusan pesanan", "/admin/order-decisions", FileText],
     ],
   ],
   [

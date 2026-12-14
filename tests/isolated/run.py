@@ -32,6 +32,7 @@ MIGRATIONS = [
     "20261210013030_dom_order_integrity.sql", "20261210013035_dom_midtrans_snap.sql",
     "20261210020241_dom_access_cutover.sql", "20261210161932_dom_validate_constraints.sql",
     "20261210224412_dom_reporting_test_orders.sql", "20261210225427_dom_sandbox_payment_classification.sql",
+    "20261214091236_dom_admin_workflows.sql", "20261214095000_dom_case_decisions.sql",
 ]
 
 
@@ -210,6 +211,9 @@ def main():
                 else:
                     report["network"]["blocked_external_requests"] += 1
             assert report["network"]["blocked_external_requests"] == 0, "App attempted an external destination"
+        from restore import run as restore_run
+        report["restore"] = restore_run(config, pg_bin, suffix)
+        print("Synthetic backup restored to a new retained database; schema/data/permissions match", flush=True)
         report["success"] = True
     except Exception as error:
         report["success"] = False
@@ -240,6 +244,8 @@ def main():
             public["mixed_http"] = report["mixed_http"]
         if "network" in report:
             public["network"] = report["network"]
+        if "restore" in report:
+            public["restore"] = report["restore"]
         if not public["success"]:
             public["failure_type"] = report.get("failure", {}).get("type", "unknown")
         evidence = ROOT / "output/isolated" / run_dir.name

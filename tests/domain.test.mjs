@@ -22,7 +22,8 @@ test("report scope defaults to operational and pagination rejects malformed inpu
   assert.throws(() => reportScope("guess-by-name"));
   assert.equal(reportPage(), 1);
   assert.equal(reportPage("201"), 201);
-  for (const value of ["0", "-1", "1.2", "1e2", "1000001", "01"]) assert.throws(() => reportPage(value));
+  for (const value of ["0", "-1", "1.2", "1e2", "1000001", "01"])
+    assert.throws(() => reportPage(value));
   assert.doesNotThrow(() => validateReportFilters("customer", "midtrans"));
   assert.throws(() => validateReportFilters("browser-admin", "cash"));
   assert.throws(() => validateReportFilters("customer", "fake"));
@@ -228,4 +229,95 @@ test("guest order ownership requires device proof; legacy UUID links remain comp
     true,
   );
   assert.equal(canReadCustomerOrder({ source: "cashier" }, null, true), true);
+});
+
+import {
+  reuseUpload,
+  matchesCreatedProduct,
+} from "../src/lib/upload-recovery.ts";
+import { listSearch, listPage, pageHref } from "../src/lib/list-navigation.ts";
+test("upload retry reuses successful or in-flight receipt, failed upload can retry", async () => {
+  const file = {};
+  let calls = 0;
+  const upload = async () => {
+    calls++;
+    return "https://example.test/new.webp";
+  };
+  const results = await Promise.all([
+    reuseUpload(file, upload),
+    reuseUpload(file, upload),
+  ]);
+  assert.equal(results[0], results[1]);
+  assert.equal(await reuseUpload(file, upload), results[0]);
+  assert.equal(calls, 1);
+  const bad = {};
+  await assert.rejects(
+    reuseUpload(bad, async () => {
+      throw new Error("failed");
+    }),
+  );
+  assert.equal(await reuseUpload(bad, upload), results[0]);
+  assert.equal(calls, 2);
+});
+test("list search removes PostgREST syntax and pagination preserves filters", () => {
+  assert.equal(listSearch("Ada,role.eq.admin%_()"), "Adarole.eq.admin");
+  assert.equal(listPage("-2"), 1);
+  assert.equal(listPage("2"), 2);
+  assert.equal(
+    new URL(
+      pageHref("/admin/stocks", { product: "id", from: "2026-12-14" }, 2),
+      "http://localhost",
+    ).searchParams.get("product"),
+    "id",
+  );
+});
+
+import { readListPage } from "../src/lib/read-list-page.ts";
+test("out-of-range PostgREST page remains empty with accurate total; real errors retained", async () => {
+  const calls = [];
+  const result = await readListPage(async (from, to) => {
+    calls.push([from, to]);
+    return from
+      ? { data: null, error: { code: "PGRST103" }, count: null }
+      : { data: [{ id: 1 }], error: null, count: 3 };
+  }, 99);
+  assert.deepEqual(result, { data: [], error: null, count: 3 });
+  assert.deepEqual(calls, [
+    [4900, 4949],
+    [0, 0],
+  ]);
+  const failed = await readListPage(
+    async () => ({ data: null, error: { code: "42501" }, count: null }),
+    1,
+  );
+  assert.equal(failed.error.code, "42501");
+});
+
+test("uncertain create recovery never silently accepts changed metadata or rewrites sold stock", () => {
+  const expected = { name: "Tea", price: 10000, station: "bar", stock: 5 };
+  const existing = {
+    ...expected,
+    stock: 2,
+    image_url: "https://example.test/new.webp",
+  };
+  assert.equal(
+    matchesCreatedProduct(existing, expected, existing.image_url),
+    true,
+  );
+  assert.equal(
+    matchesCreatedProduct(
+      existing,
+      { ...expected, name: "Changed" },
+      existing.image_url,
+    ),
+    false,
+  );
+  assert.equal(
+    matchesCreatedProduct(
+      existing,
+      expected,
+      "https://example.test/another.webp",
+    ),
+    false,
+  );
 });

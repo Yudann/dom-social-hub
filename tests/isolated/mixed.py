@@ -93,6 +93,30 @@ def run(db, config, users, rounds):
     guest.request("guest-manual-denied", "/api/payments/manual-confirm", "POST", {}, expected=(403,))
     guest.request("invalid-signature", "/api/payments/midtrans/notification", "POST", {}, expected=(401,))
     guest.request("menu-warmup", "/menu")
+    admin_client = Client(config, metrics, "admin")
+    cashier_client = Client(config, metrics, "cashier")
+    guest.request("guest-decision-denied", "/api/admin/order-decisions", "POST", {}, expected=(403,))
+    cashier_client.request("cashier-decision-denied", "/api/admin/order-decisions", "POST", {}, expected=(403,))
+    guest.request("guest-active-denied", "/api/admin/products/" + str(food) + "/active", "PATCH", {"active": False}, expected=(403,))
+    before_stock = db.row("select stock from products where id=%s", (food,))["stock"]
+    admin_client.request("product-deactivate", "/api/admin/products/" + str(food) + "/active", "PATCH", {"active": False})
+    html = admin_client.request("admin-inactive-catalogue", "/admin/products")
+    assert "HTTP synthetic food" in html
+    admin_client.request("product-reactivate", "/api/admin/products/" + str(food) + "/active", "PATCH", {"active": True})
+    assert db.row("select stock from products where id=%s", (food,))["stock"] == before_stock
+    settings = [{"code": code, "enabled": True, "customer_enabled": code in ("cash", "midtrans"), "instructions": "Synthetic instructions", "bank_name": "Synthetic Bank", "account_name": "QA synthetic", "account_number": "000123"} for code in ("cash", "transfer", "qris", "midtrans")]
+    admin_client.request("manual-settings-save", "/api/admin/payment-settings", "PUT", settings)
+    users_page = admin_client.request("users-page", "/api/admin/users?page=1&q=admin")
+    assert users_page["total"] >= 1 and all("admin" in ((r.get("email") or "") + (r.get("name") or "")).lower() for r in users_page["rows"])
+    assert admin_client.request("users-beyond-end", "/api/admin/users?page=999999")["rows"] == []
+    for path in ("/admin/stocks?page=2", "/admin/reconciliation?state=all&page=2", "/admin/order-decisions", "/admin/orders?page=2", "/account/privacy"):
+        admin_client.request("new-page-render", path)
+    session = config["staff"]["kitchen"]["session"]
+    previous_expiry = db.row("select not_after from auth.sessions where id=%s", (session,))["not_after"]
+    db.row("update auth.sessions set not_after=now()-interval '1 second' where id=%s returning id", (session,))
+    Client(config, metrics, "kitchen").request("expired-session-denied", "/api/auth/me", expected=(401,))
+    db.row("update auth.sessions set not_after=%s where id=%s returning id", (previous_expiry, session))
+    Client(config, metrics, "kitchen").request("restored-fixture-session", "/api/auth/me")
     warmup_requests = len(metrics)
     barrier = threading.Barrier(users)
     order_ids = []
@@ -192,6 +216,16 @@ def run(db, config, users, rounds):
       from orders where id=any(%s)""", ([uuid.UUID(value) for value in order_ids],))
     assert state["total"] == users * rounds and state["completed"] == expected_used
     assert state["cancelled"] == cases["3"] + cases["4"] and state["unmarked_sandbox"] == 0
+    cash_order = db.row("select id from orders where id=any(%s) and payment_method='cash' and payment_status='paid' limit 1", ([uuid.UUID(value) for value in order_ids],))["id"]
+    key = str(uuid.uuid4())
+    decision = {"orderId": str(cash_order), "requestKey": key, "action": "classify_test", "reason": "Synthetic isolated QA classification", "reference": "SYNTHETIC"}
+    first_decision = admin_client.request("decision-save", "/api/admin/order-decisions", "POST", decision)
+    assert admin_client.request("decision-replay", "/api/admin/order-decisions", "POST", decision) == first_decision
+    assert db.row("select count(*)::int n from dom_order_decisions where request_key=%s", (key,))["n"] == 1
+    assert db.row("select is_test from orders where id=%s", (cash_order,))["is_test"]
+    decision.update(requestKey=str(uuid.uuid4()), action="classify_operational")
+    admin_client.request("decision-restore-classification", "/api/admin/order-decisions", "POST", decision)
+    assert_integrity(db)
     summaries = {}
     for label in sorted({m["operation"] for m in metrics}):
         samples = [m for m in metrics if m["operation"] == label]

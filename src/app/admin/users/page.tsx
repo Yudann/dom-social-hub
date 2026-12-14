@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 type Staff = {
   id: string;
@@ -9,25 +9,36 @@ type Staff = {
   active: boolean;
 };
 export default function UsersPage() {
+  const loadSequence = useRef(0);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [staff, setStaff] = useState<Staff[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current;
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/users");
+      const res = await fetch(
+        `/api/admin/users?page=${page}&q=${encodeURIComponent(query)}`,
+      );
       const data = await res.json();
+      if (sequence !== loadSequence.current) return;
       if (!res.ok) throw new Error(data.message);
-      setStaff(data);
+      setStaff(data.rows);
+      setTotal(data.total);
     } catch (cause) {
+      if (sequence !== loadSequence.current) return;
       setMessage(
         cause instanceof Error ? cause.message : "Daftar staf gagal dimuat.",
       );
     } finally {
-      setLoading(false);
+      if (sequence === loadSequence.current) setLoading(false);
     }
-  }, []);
+  }, [page, query]);
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
@@ -72,6 +83,25 @@ export default function UsersPage() {
           sampai diaktifkan admin.
         </p>
       </div>
+      <form
+        className="flex flex-wrap gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPage(1);
+          setQuery(search);
+        }}
+      >
+        <input
+          aria-label="Cari nama atau email staf"
+          placeholder="Nama atau email staf"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="min-h-11 rounded-xl border px-3"
+        />
+        <Button type="submit" disabled={loading || saving !== null}>
+          Cari staf
+        </Button>
+      </form>
       {message && (
         <p role="status" className="rounded-xl border bg-white p-4">
           {message}
@@ -81,7 +111,7 @@ export default function UsersPage() {
         <p role="status">Memuat pengguna…</p>
       ) : !staff.length ? (
         <p className="rounded-xl border bg-white p-6">
-          Belum ada pengguna Google.
+          Tidak ada pengguna yang cocok.
         </p>
       ) : (
         <div className="space-y-3">
@@ -138,6 +168,29 @@ export default function UsersPage() {
           ))}
         </div>
       )}
+      <nav
+        aria-label="Halaman staf"
+        className="flex flex-wrap items-center gap-3"
+      >
+        <span>
+          {total} pengguna · halaman {page} dari{" "}
+          {Math.max(1, Math.ceil(total / 50))}
+        </span>
+        <Button
+          variant="outline"
+          disabled={loading || saving !== null || page <= 1}
+          onClick={() => setPage((p) => p - 1)}
+        >
+          Sebelumnya
+        </Button>
+        <Button
+          variant="outline"
+          disabled={loading || saving !== null || page * 50 >= total}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Berikutnya
+        </Button>
+      </nav>
       <Button variant="outline" disabled={loading} onClick={() => void load()}>
         Muat ulang
       </Button>

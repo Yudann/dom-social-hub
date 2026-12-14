@@ -1,3 +1,4 @@
+import { matchesCreatedProduct } from "@/lib/upload-recovery";
 import { supabase } from "@/lib/supabase";
 import { uploadProductImage } from "./image.service";
 import { CreateProductPayload, UpdateProductPayload } from "@/types/product";
@@ -87,6 +88,7 @@ export async function getProductById(id: string) {
 export async function createProductService(
   payload: CreateProductPayload,
   file?: File,
+  creationId?: string,
 ) {
   const validated = productSchema.safeParse(payload);
   if (!validated.success)
@@ -103,13 +105,35 @@ export async function createProductService(
     .from("products")
     .insert({
       ...validated.data,
+      ...(creationId ? { id: creationId } : {}),
       image_url,
       status: calculateStockStatus(validated.data.stock),
     })
     .select()
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // The previous attempt may have committed before its HTTP response was lost.
+    // Recover that exact row; never insert a new ID or alter stock on retry.
+    if (creationId) {
+      const recovered = await supabase
+        .from("products")
+        .select()
+        .eq("id", creationId)
+        .maybeSingle();
+      if (recovered.data) {
+        if (!matchesCreatedProduct(recovered.data, validated.data, image_url))
+          throw new Error(
+            "Produk dari percobaan sebelumnya sudah tersimpan dengan data berbeda. Periksa katalog dan buka Edit untuk mengubahnya; jangan membuat produk baru.",
+          );
+        return recovered.data;
+      }
+    }
+    throw new Error(
+      "Produk belum terkonfirmasi tersimpan. Coba kembali pada form yang sama; gambar yang berhasil diunggah akan dipakai ulang. " +
+        error.message,
+    );
+  }
 
   return data;
 }
@@ -146,16 +170,19 @@ export async function updateProductService(
 }
 
 export async function deleteProductService(id: string) {
-  const { error } = await supabase
-    .from("products")
-    .update({
-      status: "inactive",
-    })
-    .eq("id", id);
+  return setProductActiveService(id, false);
+}
 
-  if (error) throw new Error(error.message);
-
-  return true;
+export async function setProductActiveService(id: string, active: boolean) {
+  const response = await fetch(`/api/admin/products/${id}/active`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ active }),
+  });
+  const data = await response.json();
+  if (!response.ok)
+    throw new Error(data.message || "Status menu gagal diubah.");
+  return data;
 }
 
 export async function getProductStats() {

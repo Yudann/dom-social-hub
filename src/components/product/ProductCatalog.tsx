@@ -8,6 +8,7 @@ import ProductTable from "./ProductTable";
 export default function ProductCatalog({ products }: { products: Product[] }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [status, setStatus] = useState("active");
   const categories = Array.from(
     new Map(
       products.map((product) => [
@@ -22,6 +23,10 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
   const query = search.trim().toLocaleLowerCase("id-ID");
   const visible = products.filter(
     (product) =>
+      (status === "all" ||
+        (status === "inactive"
+          ? product.status === "inactive"
+          : product.status !== "inactive")) &&
       (!category || product.category_id === category) &&
       (!query ||
         `${product.name} ${product.description || ""} ${product.category?.name || ""}`
@@ -39,8 +44,22 @@ export default function ProductCatalog({ products }: { products: Product[] }) {
         onReset={() => {
           setSearch("");
           setCategory("");
+          setStatus("active");
         }}
       />
+      <label className="flex items-center gap-3 text-sm font-medium">
+        Status menu
+        <select
+          aria-label="Status menu"
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          className="min-h-11 rounded-xl border bg-white px-3"
+        >
+          <option value="active">Aktif</option>
+          <option value="inactive">Nonaktif</option>
+          <option value="all">Semua</option>
+        </select>
+      </label>
       <p role="status" className="text-sm text-neutral-600">
         Menampilkan {visible.length} dari {products.length} menu.
       </p>

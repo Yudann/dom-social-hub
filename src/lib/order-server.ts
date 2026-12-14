@@ -1,4 +1,7 @@
+import { readListPage } from "@/lib/read-list-page";
 import "server-only";
+import type { Order } from "@/types/order";
+import { listSearch } from "@/lib/list-navigation";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import { canReadCustomerOrder, OrderNotFoundError } from "@/lib/order-access";
@@ -68,21 +71,23 @@ export async function getOrderById(id: string) {
     requires_review: payment.data?.requires_review ?? false,
   };
 }
-export async function getOrders(
-  options: {
-    from?: string;
-    to?: string;
-    source?: string;
-    paymentMethod?: string;
-    scope?: "operational" | "test" | "all";
-    activePaid?: boolean;
-  } = {},
-) {
-  if (!(await getCurrentUser())) throw new Error("Akses staf diperlukan");
+type OrderFilters = {
+  from?: string;
+  to?: string;
+  source?: string;
+  paymentMethod?: string;
+  scope?: "operational" | "test" | "all";
+  activePaid?: boolean;
+  search?: string;
+  status?: string;
+  paymentStatus?: string;
+};
+function orderQuery(options: OrderFilters) {
   let query = getSupabaseAdmin()
     .from("orders")
     .select(
       "*,payment:payments(requires_review),items:order_items(*,product:products(name,station,category:categories(name)))",
+      { count: "exact" },
     );
   if (options.from)
     query = query.gte("created_at", options.from + "T00:00:00+07:00");
@@ -91,27 +96,23 @@ export async function getOrders(
   if (options.source) query = query.eq("source", options.source);
   if (options.paymentMethod)
     query = query.eq("payment_method", options.paymentMethod);
-  if (options.scope && options.scope !== "all") query = query.eq("is_test", options.scope === "test");
-  if (options.activePaid) query = query.eq("payment_status", "paid").in("status", ["pending", "processing", "ready"]);
-  const firstPage = await query
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .range(0, 999);
-  if (firstPage.error) throw new Error("Pesanan belum dapat dimuat");
-  const data = firstPage.data ?? [];
-  for (
-    let offset = 1000;
-    firstPage.data?.length === 1000 && offset < 10000;
-    offset += 1000
-  ) {
-    const page = await query
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(offset, offset + 999);
-    if (page.error) throw new Error("Pesanan belum dapat dimuat");
-    data.push(...(page.data ?? []));
-    if (!page.data || page.data.length < 1000) break;
-  }
+  if (options.scope && options.scope !== "all")
+    query = query.eq("is_test", options.scope === "test");
+  if (options.activePaid)
+    query = query
+      .eq("payment_status", "paid")
+      .in("status", ["pending", "processing", "ready"]);
+  if (options.status) query = query.eq("status", options.status);
+  if (options.paymentStatus)
+    query = query.eq("payment_status", options.paymentStatus);
+  const q = listSearch(options.search);
+  if (q)
+    query = query.or(
+      `order_number.ilike.%${q}%,customer_name.ilike.%${q}%,table_number.ilike.%${q}%`,
+    );
+  return query;
+}
+function safeOrders(data: Record<string, unknown>[]) {
   return data.map(
     ({
       customer_device_hash: hash,
@@ -122,7 +123,45 @@ export async function getOrders(
       void hash;
       void key;
       void fingerprint;
-      return row;
+      return row as unknown as Order;
     },
   );
+}
+export async function getOrdersPage(options: OrderFilters, page: number) {
+  if (!(await getCurrentUser())) throw new Error("Akses staf diperlukan");
+  const { data, error, count } = await readListPage(
+    (from, to) =>
+      orderQuery(options)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, to),
+    page,
+  );
+  if (error) throw new Error("Pesanan belum dapat dimuat");
+  return { orders: safeOrders(data ?? []), total: count ?? 0 };
+}
+// Boards request only active paid orders. Keyset traversal avoids a fixed 10,000-row ceiling.
+export async function getOrders(options: OrderFilters = {}) {
+  if (!(await getCurrentUser())) throw new Error("Akses staf diperlukan");
+  const rows: Record<string, unknown>[] = [];
+  let cursor: { created_at: string; id: string } | undefined;
+  for (;;) {
+    let query = orderQuery(options);
+    if (cursor)
+      query = query.or(
+        `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
+      );
+    const { data, error } = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(500);
+    if (error) throw new Error("Pesanan belum dapat dimuat");
+    rows.push(...(data ?? []));
+    if (!data || data.length < 500) break;
+    cursor = {
+      created_at: data[data.length - 1].created_at,
+      id: data[data.length - 1].id,
+    };
+  }
+  return safeOrders(rows);
 }

@@ -1,7 +1,11 @@
+import { reuseUpload } from "@/lib/upload-recovery";
 import imageCompression from "browser-image-compression";
 import { supabase } from "@/lib/supabase";
 
-export async function uploadProductImage(file: File) {
+export function uploadProductImage(file: File) {
+  return reuseUpload(file, () => uploadOnce(file));
+}
+async function uploadOnce(file: File) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 10 * 1024 * 1024
